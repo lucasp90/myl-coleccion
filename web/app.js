@@ -147,7 +147,7 @@ async function exportPng() {
   document.body.append(frame);
   await Promise.all([...frame.querySelectorAll('img')].map((img) => img.decode().catch(() => {})));
   try {
-    const url = await toPng(frame, { pixelRatio: 2, cacheBust: false });
+    const url = await toPng(frame, { pixelRatio: 2, cacheBust: false, style: { position: 'static', left: '0', top: '0' } });
     const a = document.createElement('a');
     a.href = url;
     a.download = `carpeta-pagina-${state.page + 1}.png`;
