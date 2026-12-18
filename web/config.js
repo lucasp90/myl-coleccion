@@ -1,5 +1,5 @@
 // Configuración pública de la web. La anon key de Supabase es pública por diseño:
-// la seguridad la dan las políticas RLS de supabase/schema.sql.
+// la seguridad la dan las políticas RLS de supabase/migrations/20261218150000_collection.sql.
 export const config = {
   title: 'Mi colección de Mitos y Leyendas',
   supabaseUrl: '',
