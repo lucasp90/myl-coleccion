@@ -2,7 +2,7 @@
 // la seguridad la dan las políticas RLS de supabase/migrations/20261218150000_collection.sql.
 export const config = {
   title: 'Mi colección de Mitos y Leyendas',
-  supabaseUrl: '',
+  supabaseUrl: 'https://ntrpfwzqqmktkpkjvowc.supabase.co',
   supabaseAnonKey: '',
   // Dueño a mostrar (auth.users.id). Vacío = todas las filas visibles.
   ownerId: '',
