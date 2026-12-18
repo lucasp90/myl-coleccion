@@ -3,7 +3,7 @@
 export const config = {
   title: 'Mi colección de Mitos y Leyendas',
   supabaseUrl: 'https://ntrpfwzqqmktkpkjvowc.supabase.co',
-  supabaseAnonKey: '',
+  supabaseAnonKey: 'sb_publishable_I5WzjCnEUDioUnaQ8tPG_g_xM10y1GF',
   // Dueño a mostrar (auth.users.id). Vacío = todas las filas visibles.
   ownerId: '',
 };
