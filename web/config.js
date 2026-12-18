@@ -5,5 +5,5 @@ export const config = {
   supabaseUrl: 'https://ntrpfwzqqmktkpkjvowc.supabase.co',
   supabaseAnonKey: 'sb_publishable_I5WzjCnEUDioUnaQ8tPG_g_xM10y1GF',
   // Dueño a mostrar (auth.users.id). Vacío = todas las filas visibles.
-  ownerId: '',
+  ownerId: '13015e54-3c1d-4b6b-bfe5-4cdc1e069dae',
 };
