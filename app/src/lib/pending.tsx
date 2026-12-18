@@ -53,7 +53,7 @@ export function PendingProvider({ children }: { children: ReactNode }) {
   const subtract = useCallback((saved: PendingItem[]) => {
     setItems((prev) =>
       prev.flatMap((i) => {
-        const s = saved.find((x) => x.key === i.key && x.printing.id === i.printing.id);
+        const s = saved.find((x) => x.key === i.key);
         if (!s) return [i];
         const quantity = i.quantity - s.quantity;
         return quantity > 0 ? [{ ...i, quantity }] : [];

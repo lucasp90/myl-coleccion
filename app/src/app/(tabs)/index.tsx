@@ -193,7 +193,7 @@ export default function ScanScreen() {
         renderItem={({ item }) => (
           <CardRow
             printing={item.printing}
-            onPress={() => setEditing(item)}
+            onPress={() => !saving && setEditing(item)}
             right={<Stepper value={item.quantity} onChange={(q) => setQuantity(item.key, q)} />}
           />
         )}
