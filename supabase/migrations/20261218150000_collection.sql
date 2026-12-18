@@ -15,6 +15,9 @@ create table if not exists public.collection (
 
 alter table public.collection enable row level security;
 
+grant select on public.collection to anon, authenticated;
+grant insert, update, delete on public.collection to authenticated;
+
 drop policy if exists "Colección visible públicamente" on public.collection;
 create policy "Colección visible públicamente" on public.collection
   for select using (true);
