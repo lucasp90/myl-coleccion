@@ -19,7 +19,7 @@ export default function ScanScreen() {
   const [permission, requestPermission] = useCameraPermissions();
   const camera = useRef<CameraView>(null);
   const focused = useIsFocused();
-  const { items, add, setQuantity, replace, clear } = usePending();
+  const { items, add, setQuantity, replace, subtract } = usePending();
 
   const [ready, setReady] = useState(false);
   const [busy, setBusy] = useState(false);
@@ -89,13 +89,13 @@ export default function ScanScreen() {
 
   async function save() {
     if (!items.length) return;
+    const batch = items;
     setSaving(true);
     try {
-      await addToCollection(items.map((i) => ({ printing_id: i.printing.id, quantity: i.quantity })));
-      const total = items.reduce((n, i) => n + i.quantity, 0);
-      clear();
+      await addToCollection(batch.map((i) => ({ printing_id: i.printing.id, quantity: i.quantity })));
+      const total = batch.reduce((n, i) => n + i.quantity, 0);
+      subtract(batch);
       setSuggestions([]);
-      lastAdded.current = null;
       Alert.alert('Colección actualizada', `Se guardaron ${total} cartas.`);
     } catch (e) {
       Alert.alert('No se pudo guardar', (e as Error).message);
@@ -105,50 +105,51 @@ export default function ScanScreen() {
   }
 
   if (!permission) return <View style={styles.container} />;
-  if (!permission.granted) {
-    return (
-      <SafeAreaView style={[styles.container, styles.center]}>
-        <Text style={styles.text}>Necesito permiso para usar la cámara.</Text>
-        <Pressable style={styles.primary} onPress={requestPermission}>
-          <Text style={styles.primaryTxt}>Dar permiso</Text>
-        </Pressable>
-      </SafeAreaView>
-    );
-  }
 
   const pendingCount = items.reduce((n, i) => n + i.quantity, 0);
 
   return (
     <SafeAreaView style={styles.container} edges={['top']}>
       <View style={styles.cameraBox}>
-        {focused && <CameraView ref={camera} style={StyleSheet.absoluteFill} facing="back" />}
-        <View pointerEvents="none" style={styles.frame} />
-        <View style={styles.overlayTop}>
-          <Text style={styles.overlayTxt} numberOfLines={2}>
-            {ready ? message : 'Cargando catálogo…'}
-          </Text>
-        </View>
-        <View style={styles.controls}>
-          <View style={styles.autoBox}>
-            <Text style={styles.text}>Ráfaga</Text>
-            <Switch
-              value={auto}
-              onValueChange={(v) => {
-                setAuto(v);
-                setSuggestions([]);
-                lastAdded.current = null;
-                setMessage(v ? 'Pasá las cartas de a una frente a la cámara' : 'Apuntá a la carta y tocá Escanear');
-              }}
-              trackColor={{ true: colors.accent }}
-            />
-          </View>
-          {!auto && (
-            <Pressable style={styles.shutter} onPress={() => scan(false)} disabled={!ready || busy}>
-              {busy ? <ActivityIndicator color={colors.bg} /> : <Text style={styles.primaryTxt}>Escanear</Text>}
+        {!permission.granted ? (
+          <View style={[StyleSheet.absoluteFill, styles.center]}>
+            <Text style={styles.text}>Necesito permiso para usar la cámara.</Text>
+            <Pressable style={styles.primary} onPress={requestPermission}>
+              <Text style={styles.primaryTxt}>Dar permiso</Text>
             </Pressable>
-          )}
-          {auto && busy && <ActivityIndicator color={colors.accent} />}
-        </View>
+          </View>
+        ) : (
+          <>
+            {focused && <CameraView ref={camera} style={StyleSheet.absoluteFill} facing="back" />}
+            <View pointerEvents="none" style={styles.frame} />
+            <View style={styles.overlayTop}>
+              <Text style={styles.overlayTxt} numberOfLines={2}>
+                {ready ? message : 'Cargando catálogo…'}
+              </Text>
+            </View>
+            <View style={styles.controls}>
+              <View style={styles.autoBox}>
+                <Text style={styles.text}>Ráfaga</Text>
+                <Switch
+                  value={auto}
+                  onValueChange={(v) => {
+                    setAuto(v);
+                    setSuggestions([]);
+                    lastAdded.current = null;
+                    setMessage(v ? 'Pasá las cartas de a una frente a la cámara' : 'Apuntá a la carta y tocá Escanear');
+                  }}
+                  trackColor={{ true: colors.accent }}
+                />
+              </View>
+              {!auto && (
+                <Pressable style={styles.shutter} onPress={() => scan(false)} disabled={!ready || busy}>
+                  {busy ? <ActivityIndicator color={colors.bg} /> : <Text style={styles.primaryTxt}>Escanear</Text>}
+                </Pressable>
+              )}
+              {auto && busy && <ActivityIndicator color={colors.accent} />}
+            </View>
+          </>
+        )}
       </View>
 
       {suggestions.length > 0 && (

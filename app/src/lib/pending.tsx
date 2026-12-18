@@ -15,6 +15,8 @@ type PendingState = {
   setQuantity: (key: string, quantity: number) => void;
   replace: (key: string, printing: Printing) => void;
   clear: () => void;
+  /** Descuenta lo ya guardado, conservando lo que se sumó mientras tanto. */
+  subtract: (saved: PendingItem[]) => void;
 };
 
 const Ctx = createContext<PendingState | null>(null);
@@ -48,7 +50,21 @@ export function PendingProvider({ children }: { children: ReactNode }) {
 
   const clear = useCallback(() => setItems([]), []);
 
-  const value = useMemo(() => ({ items, add, setQuantity, replace, clear }), [items, add, setQuantity, replace, clear]);
+  const subtract = useCallback((saved: PendingItem[]) => {
+    setItems((prev) =>
+      prev.flatMap((i) => {
+        const s = saved.find((x) => x.key === i.key && x.printing.id === i.printing.id);
+        if (!s) return [i];
+        const quantity = i.quantity - s.quantity;
+        return quantity > 0 ? [{ ...i, quantity }] : [];
+      }),
+    );
+  }, []);
+
+  const value = useMemo(
+    () => ({ items, add, setQuantity, replace, clear, subtract }),
+    [items, add, setQuantity, replace, clear, subtract],
+  );
   return <Ctx.Provider value={value}>{children}</Ctx.Provider>;
 }
 
