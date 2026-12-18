@@ -18,3 +18,15 @@ npx expo run:android                       # build de desarrollo
 ```
 
 Supabase: vincular el repo (GitHub integration, working directory `.`, "Deploy to production" activo) para que las migraciones de `supabase/migrations/` se apliquen al mergear a `main`. Luego, crear tu usuario (Auth) y completar `web/config.js` con URL, anon key y tu `ownerId`.
+
+## Publicar una versión del APK
+
+`.github/workflows/release.yml` compila el APK firmado y lo publica en GitHub Releases al crear un tag `v*`:
+
+```bash
+git tag v0.2.0 && git push origin v0.2.0
+```
+
+Necesita dos secrets del repo (Settings → Secrets and variables → Actions):
+`ANDROID_KEYSTORE_BASE64` (keystore en base64, alias `myl`) y `ANDROID_KEYSTORE_PASSWORD`.
+Para recibir actualizaciones automáticas, agregar el repo en [Obtainium](https://obtainium.imranr.dev/).
