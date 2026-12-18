@@ -1,0 +1,191 @@
+"""Descarga el catálogo completo de Mitos y Leyendas desde api.myl.cl y lo normaliza.
+
+Uso: python catalog/build_catalog.py [--refresh]
+
+Genera:
+  catalog/dist/catalog.json      catálogo completo (ediciones, cartas e impresiones)
+  app/assets/catalog.json        versión compacta para la app y la web
+  (la web usa el mismo archivo; el deploy de Pages lo copia)
+"""
+import argparse
+import json
+import re
+import sys
+import time
+import unicodedata
+import urllib.error
+import urllib.parse
+import urllib.request
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parent.parent
+RAW = ROOT / "catalog" / "raw"
+DIST = ROOT / "catalog" / "dist"
+EDITIONS_PAGE = "https://tor.myl.cl/views/cards.html"
+EDITION_API = "https://api.myl.cl/cards/edition/{}"
+IMAGE_URL = "https://api.myl.cl/static/cards/{}/{}.png"
+UA = {"User-Agent": "myl-coleccion catalog builder"}
+
+
+def fetch(url, retries=5):
+    for attempt in range(retries):
+        try:
+            req = urllib.request.Request(url, headers=UA)
+            with urllib.request.urlopen(req, timeout=60) as r:
+                return r.read().decode("utf-8")
+        except urllib.error.HTTPError as e:
+            if e.code < 500 or attempt == retries - 1:
+                raise
+            print(f"  reintento {attempt + 1} ({e})", file=sys.stderr)
+            time.sleep(2 * (attempt + 1))
+        except Exception as e:  # noqa: BLE001
+            if attempt == retries - 1:
+                raise
+            print(f"  reintento {attempt + 1} ({e})", file=sys.stderr)
+            time.sleep(2 * (attempt + 1))
+
+
+def edition_slugs():
+    html = fetch(EDITIONS_PAGE)
+    slugs = set(re.findall(r'value="([^"]+)"', html))
+    return sorted(s for s in slugs - {"Todo", "todas", ""} if "{" not in s)
+
+
+def fetch_edition(slug, refresh):
+    path = RAW / f"{slug}.json"
+    if path.exists() and not refresh:
+        return json.loads(path.read_text("utf-8"))
+    for attempt in range(4):
+        try:
+            text = fetch(EDITION_API.format(urllib.parse.quote(slug)))
+        except urllib.error.HTTPError:
+            return None
+        try:
+            data = json.loads(text)
+            break
+        except json.JSONDecodeError:
+            time.sleep(3 * (attempt + 1))
+    else:
+        return None
+    if data.get("status") == "OK":
+        path.write_text(json.dumps(data, ensure_ascii=False), "utf-8")
+    time.sleep(0.5)
+    return data
+
+
+def clean(s):
+    return re.sub(r"\s+", " ", (s or "").replace("\r", " ")).strip()
+
+
+def title(name):
+    name = clean(name)
+    return name[:1].upper() + name[1:] if name.islower() else name
+
+
+def normalize_key(s):
+    s = unicodedata.normalize("NFKD", s.lower())
+    s = "".join(c for c in s if not unicodedata.combining(c))
+    return re.sub(r"[^a-z0-9]+", " ", s).strip()
+
+
+def to_int(v):
+    try:
+        return int(v)
+    except (TypeError, ValueError):
+        return None
+
+
+def build(refresh=False):
+    RAW.mkdir(parents=True, exist_ok=True)
+    DIST.mkdir(parents=True, exist_ok=True)
+    slugs = edition_slugs()
+    print(f"{len(slugs)} ediciones listadas")
+
+    editions, printings, missing = {}, [], []
+    lookups = {"races": {}, "rarities": {}, "types": {}, "keywords": {}}
+    for i, slug in enumerate(slugs, 1):
+        data = fetch_edition(slug, refresh)
+        if not data or data.get("status") != "OK":
+            missing.append(slug)
+            continue
+        ed = data["edition"]
+        ed_id = int(ed["id"])
+        for key in ("races", "rarities", "types"):
+            for item in data.get(key, []):
+                lookups[key][int(item["id"])] = item["name"]
+        for kw in data.get("keywords", []):
+            lookups["keywords"][int(kw["id"])] = kw["title"]
+        cards = data.get("cards", [])
+        editions[ed_id] = {
+            "id": ed_id,
+            "slug": ed["slug"],
+            "title": clean(ed["title"]),
+            "release_date": ed.get("date_release"),
+            "image": ed.get("image"),
+            "card_count": len(cards),
+        }
+        for c in cards:
+            printings.append({
+                "id": int(c["id"]),
+                "edition_id": ed_id,
+                "number": c["edid"],
+                "slug": c["slug"],
+                "name": title(c["name"]),
+                "rarity_id": to_int(c.get("rarity")),
+                "race_id": to_int(c.get("race")),
+                "type_id": to_int(c.get("type")),
+                "cost": to_int(c.get("cost")),
+                "damage": to_int(c.get("damage")),
+                "ability": clean(c.get("ability")),
+                "flavour": clean(c.get("flavour")),
+                "image": IMAGE_URL.format(ed_id, c["edid"]),
+            })
+        print(f"[{i}/{len(slugs)}] {slug}: {len(cards)} cartas")
+
+    # Una "carta" agrupa todas las impresiones con el mismo nombre normalizado.
+    cards = {}
+    for p in printings:
+        key = normalize_key(p["name"])
+        card = cards.setdefault(key, {"id": len(cards) + 1, "name": p["name"], "printings": 0})
+        card["printings"] += 1
+        p["card_id"] = card["id"]
+
+    printings.sort(key=lambda p: (p["edition_id"], p["number"]))
+    catalog = {
+        "generated_at": time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime()),
+        "editions": sorted(editions.values(), key=lambda e: (e["release_date"] or "", e["id"])),
+        "races": lookups["races"],
+        "rarities": lookups["rarities"],
+        "types": lookups["types"],
+        "cards": list(cards.values()),
+        "printings": printings,
+        "missing_editions": missing,
+    }
+    (DIST / "catalog.json").write_text(json.dumps(catalog, ensure_ascii=False), "utf-8")
+
+    compact = {
+        "editions": [[e["id"], e["title"], e["card_count"]] for e in catalog["editions"]],
+        "races": lookups["races"],
+        "rarities": lookups["rarities"],
+        "types": lookups["types"],
+        # [id, edition_id, number, name, rarity, race, type, cost, damage, ability, flavour]
+        "printings": [
+            [p["id"], p["edition_id"], p["number"], p["name"], p["rarity_id"], p["race_id"],
+             p["type_id"], p["cost"], p["damage"], p["ability"], p["flavour"]]
+            for p in printings
+        ],
+    }
+    blob = json.dumps(compact, ensure_ascii=False, separators=(",", ":"))
+    for target in (ROOT / "app" / "assets" / "catalog.json",):
+        target.parent.mkdir(parents=True, exist_ok=True)
+        target.write_text(blob, "utf-8")
+
+    print(f"{len(editions)} ediciones, {len(printings)} impresiones, {len(cards)} cartas únicas")
+    if missing:
+        print(f"Sin datos: {', '.join(missing)}")
+
+
+if __name__ == "__main__":
+    ap = argparse.ArgumentParser()
+    ap.add_argument("--refresh", action="store_true", help="ignorar la caché en catalog/raw")
+    build(ap.parse_args().refresh)

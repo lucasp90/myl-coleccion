@@ -1,0 +1,33 @@
+:root { --bg:#14100d; --card:#221a14; --border:#3a2d22; --text:#f3e9dc; --muted:#a8998a; --accent:#e0a44a; }
+* { box-sizing: border-box; }
+body { margin: 0; background: var(--bg); color: var(--text); font: 15px/1.4 system-ui, sans-serif; }
+header { padding: 20px 16px 8px; text-align: center; }
+h1 { margin: 0; color: var(--accent); }
+.muted { color: var(--muted); margin: 4px 0; }
+.demo { color: #ffcf7a; font-size: 13px; }
+.toolbar { display: flex; flex-wrap: wrap; gap: 8px; padding: 6px 16px; align-items: center; }
+.spacer { flex: 1; }
+input, select, button { background: var(--card); color: var(--text); border: 1px solid var(--border); border-radius: 8px; padding: 8px 10px; font: inherit; }
+button { cursor: pointer; }
+button:hover { border-color: var(--accent); }
+input[type=search] { flex: 1 1 200px; }
+.check { display: flex; gap: 6px; align-items: center; color: var(--muted); }
+.tabs button.active { background: var(--accent); color: var(--bg); border-color: var(--accent); }
+main { padding: 8px 16px 40px; }
+.pager { display: flex; justify-content: center; gap: 12px; align-items: center; margin-bottom: 10px; }
+.binder { display: flex; gap: 16px; justify-content: center; flex-wrap: wrap; }
+.page { background: #2b2119; border: 1px solid var(--border); border-radius: 12px; padding: 12px; display: grid;
+  grid-template-columns: repeat(3, 1fr); gap: 10px; width: min(560px, 100%); }
+.slot { position: relative; aspect-ratio: 512 / 735; border-radius: 8px; background: #1b1410; border: 1px dashed var(--border); overflow: hidden; cursor: zoom-in; }
+.slot img { width: 100%; height: 100%; object-fit: cover; display: block; }
+.badge { position: absolute; right: 6px; bottom: 6px; background: var(--accent); color: var(--bg); font-weight: 800; border-radius: 12px; padding: 1px 8px; font-size: 13px; }
+.trade { position: absolute; left: 6px; top: 6px; background: #2e7d32; color: #fff; border-radius: 10px; padding: 1px 6px; font-size: 11px; font-weight: 700; }
+.export-frame { background: var(--bg); padding: 16px; }
+.export-frame h2 { margin: 0 0 10px; color: var(--accent); text-align: center; font-size: 18px; }
+table { width: 100%; border-collapse: collapse; }
+th, td { text-align: left; padding: 6px 8px; border-bottom: 1px solid var(--border); }
+th { color: var(--muted); font-weight: 600; position: sticky; top: 0; background: var(--bg); }
+td.num { text-align: right; }
+dialog { background: var(--bg); color: var(--text); border: 1px solid var(--border); border-radius: 12px; padding: 12px; max-width: 420px; }
+dialog img { width: 100%; border-radius: 10px; }
+dialog::backdrop { background: #000b; }
