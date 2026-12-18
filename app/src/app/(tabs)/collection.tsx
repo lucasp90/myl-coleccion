@@ -1,0 +1,134 @@
+import { useFocusEffect, useNavigation } from 'expo-router';
+import { useCallback, useLayoutEffect, useMemo, useState } from 'react';
+import { Alert, FlatList, Linking, Pressable, RefreshControl, StyleSheet, Text, TextInput, View } from 'react-native';
+
+import { CardRow, Stepper } from '../../components/CardRow';
+import { getPrinting } from '../../lib/catalog';
+import { normalize, type Printing } from '../../lib/matcher';
+import { deleteRow, fetchCollection, supabase, updateRow, type CollectionRow } from '../../lib/supabase';
+import { colors } from '../../lib/theme';
+
+type Entry = CollectionRow & { printing: Printing };
+
+const WEB_URL = process.env.EXPO_PUBLIC_WEB_URL;
+
+export default function CollectionScreen() {
+  const navigation = useNavigation();
+  const [rows, setRows] = useState<Entry[]>([]);
+  const [loading, setLoading] = useState(false);
+  const [filter, setFilter] = useState('');
+
+  const load = useCallback(async () => {
+    setLoading(true);
+    try {
+      const data = await fetchCollection();
+      const entries = data
+        .map((r) => ({ ...r, printing: getPrinting(r.printing_id) }))
+        .filter((r): r is Entry => Boolean(r.printing))
+        .sort((a, b) => a.printing.name.localeCompare(b.printing.name, 'es'));
+      setRows(entries);
+    } catch (e) {
+      Alert.alert('No se pudo cargar la colección', (e as Error).message);
+    } finally {
+      setLoading(false);
+    }
+  }, []);
+
+  useFocusEffect(
+    useCallback(() => {
+      load();
+    }, [load]),
+  );
+
+  useLayoutEffect(() => {
+    navigation.setOptions({
+      headerRight: () => (
+        <View style={{ flexDirection: 'row', gap: 16, marginRight: 12 }}>
+          {WEB_URL ? (
+            <Pressable onPress={() => Linking.openURL(WEB_URL)}>
+              <Text style={styles.link}>Web</Text>
+            </Pressable>
+          ) : null}
+          <Pressable onPress={() => supabase.auth.signOut()}>
+            <Text style={styles.link}>Salir</Text>
+          </Pressable>
+        </View>
+      ),
+    });
+  }, [navigation]);
+
+  const visible = useMemo(() => {
+    const q = normalize(filter);
+    if (!q) return rows;
+    return rows.filter((r) => normalize(`${r.printing.name} ${r.printing.editionTitle}`).includes(q));
+  }, [rows, filter]);
+
+  const totals = useMemo(
+    () => ({ cards: rows.reduce((n, r) => n + r.quantity, 0), unique: rows.length }),
+    [rows],
+  );
+
+  async function changeQty(entry: Entry, quantity: number) {
+    const previous = rows;
+    setRows((rs) => (quantity <= 0 ? rs.filter((r) => r !== entry) : rs.map((r) => (r === entry ? { ...r, quantity } : r))));
+    try {
+      if (quantity <= 0) await deleteRow(entry.printing_id);
+      else await updateRow(entry.printing_id, { quantity });
+    } catch (e) {
+      setRows(previous);
+      Alert.alert('No se pudo actualizar', (e as Error).message);
+    }
+  }
+
+  return (
+    <View style={styles.container}>
+      <Text style={styles.totals}>
+        {totals.cards} cartas · {totals.unique} distintas
+      </Text>
+      <TextInput
+        style={styles.input}
+        placeholder="Filtrar por nombre o edición…"
+        placeholderTextColor={colors.muted}
+        value={filter}
+        onChangeText={setFilter}
+      />
+      <FlatList
+        data={visible}
+        keyExtractor={(r) => String(r.printing_id)}
+        contentContainerStyle={{ gap: 6, paddingBottom: 24 }}
+        refreshControl={<RefreshControl refreshing={loading} onRefresh={load} tintColor={colors.accent} />}
+        ListEmptyComponent={loading ? undefined : <Text style={styles.empty}>Todavía no hay cartas. ¡Escaneá algunas!</Text>}
+        renderItem={({ item }) => (
+          <CardRow
+            printing={item.printing}
+            onPress={() =>
+              Alert.alert('¿Ofrecer para cambio/venta?', item.printing.name, [
+                { text: 'Cancelar', style: 'cancel' },
+                { text: 'No ofrecer', onPress: () => updateRow(item.printing_id, { for_trade: 0 }).then(load) },
+                { text: `Ofrecer ${item.quantity}`, onPress: () => updateRow(item.printing_id, { for_trade: item.quantity }).then(load) },
+              ])
+            }
+            subtitle={item.for_trade ? `Ofrecida: ${item.for_trade}` : undefined}
+            right={<Stepper value={item.quantity} onChange={(q) => changeQty(item, q)} />}
+          />
+        )}
+      />
+    </View>
+  );
+}
+
+const styles = StyleSheet.create({
+  container: { flex: 1, padding: 8, gap: 8, backgroundColor: colors.bg },
+  totals: { color: colors.muted, textAlign: 'center' },
+  input: {
+    backgroundColor: colors.card,
+    color: colors.text,
+    borderRadius: 10,
+    borderWidth: 1,
+    borderColor: colors.border,
+    padding: 12,
+    fontSize: 16,
+  },
+  link: { color: colors.accent, fontSize: 16, fontWeight: '600' },
+  empty: { color: colors.muted, textAlign: 'center', marginTop: 24 },
+});
