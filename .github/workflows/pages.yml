@@ -26,8 +26,7 @@ jobs:
       - name: Armar sitio
         run: |
           mkdir _site
-          cp -r web/* _site/
-          cp app/assets/catalog.json _site/catalog.json
+          cp -rL web/. _site/
       - uses: actions/configure-pages@v5
       - uses: actions/upload-pages-artifact@v3
         with:
