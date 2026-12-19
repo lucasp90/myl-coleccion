@@ -71,7 +71,8 @@ export function imageUrl(editionId: number, number: string): string {
 
 /** Busca "12 - 236" / "12/236" y devuelve [número, total]. */
 export function parseCollectorNumber(text: string): [number, number] | null {
-  const re = /(?<!\d)(\d{1,3})\s*[-–—/:.]\s*(?=(\d{2,3})(?!\d))/g;
+  // El total no puede ser el comienzo de otro par ("LPB4 - 355/320" no es 4/355).
+  const re = /(?<!\d)(\d{1,3})\s*[-–—/:.]\s*(?=(\d{2,3})(?!\d)(?!\s*[-–—/:.]\s*\d))/g;
   let best: [number, number] | null = null;
   let extra: [number, number] | null = null;
   for (const m of text.matchAll(re)) {

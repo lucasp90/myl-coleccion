@@ -3672,6 +3672,54 @@
     "25C",
     "Novias de Drácula",
     "https://blog.myl.cl/wp-content/uploads/2026/05/APB5-25-C.png"
+   ],
+   [
+    1010005,
+    "29",
+    "Lady Calvaur",
+    "https://blog.myl.cl/wp-content/uploads/2026/05/Shogun-2026-1.png"
+   ],
+   [
+    1010006,
+    "33",
+    "Melchor",
+    "https://blog.myl.cl/wp-content/uploads/2026/05/Shogun-2026-5.png"
+   ],
+   [
+    1010007,
+    "47",
+    "Renpet",
+    "https://blog.myl.cl/wp-content/uploads/2026/05/Shogun-2026-19.png"
+   ],
+   [
+    1010008,
+    "57A",
+    "Hobgoblin",
+    "https://blog.myl.cl/wp-content/uploads/2026/05/Shogun-2026-29.png"
+   ],
+   [
+    1010009,
+    "57B",
+    "Hobgoblin",
+    "https://blog.myl.cl/wp-content/uploads/2026/05/Shogun-2026-30.png"
+   ],
+   [
+    1010010,
+    "57C",
+    "Hobgoblin",
+    "https://blog.myl.cl/wp-content/uploads/2026/05/Shogun-2026-31.png"
+   ],
+   [
+    1010011,
+    "SM01",
+    "Vínculo del Aullido",
+    "https://blog.myl.cl/wp-content/uploads/2026/05/Shogun-2026-34-2.png"
+   ],
+   [
+    1010012,
+    "SM02",
+    "Ib-Mut",
+    "https://blog.myl.cl/wp-content/uploads/2026/05/Shogun-2026-35.png"
    ]
   ]
  },
@@ -4942,10 +4990,28 @@
     "https://blog.myl.cl/wp-content/uploads/2026/10/CRPB26_07.png"
    ],
    [
+    1018049,
+    "08",
+    "Lady Rachel",
+    "https://blog.myl.cl/wp-content/uploads/2026/11/8-Lady-Rachel.png"
+   ],
+   [
+    1018050,
+    "09",
+    "Sir Tor",
+    "https://blog.myl.cl/wp-content/uploads/2026/11/9-Sir-Tor.png"
+   ],
+   [
     1018004,
     "10",
     "Sir Galehodin",
     "https://blog.myl.cl/wp-content/uploads/2026/10/CRPB26_10.png"
+   ],
+   [
+    1018051,
+    "11",
+    "Sir Bleoberis",
+    "https://blog.myl.cl/wp-content/uploads/2026/11/11-Sir-Bleoberis.png"
    ],
    [
     1018005,
@@ -4966,10 +5032,28 @@
     "https://blog.myl.cl/wp-content/uploads/2026/10/19-Draco-Aguila.png"
    ],
    [
+    1018052,
+    "20",
+    "Dragón del Agua",
+    "https://blog.myl.cl/wp-content/uploads/2026/11/qweqwq.png"
+   ],
+   [
     1018008,
     "21",
     "Draco de Inverness",
     "https://blog.myl.cl/wp-content/uploads/2026/10/21-Draco-de-Inverness.png"
+   ],
+   [
+    1018053,
+    "22",
+    "Y Ddraig Ddall",
+    "https://blog.myl.cl/wp-content/uploads/2026/11/dfggdfgdfd.png"
+   ],
+   [
+    1018054,
+    "23",
+    "Nathair-Teine",
+    "https://blog.myl.cl/wp-content/uploads/2026/11/sdfsfsfsfdsfs.png"
    ],
    [
     1018010,
@@ -4996,6 +5080,18 @@
     "https://blog.myl.cl/wp-content/uploads/2026/10/23-Goblin-Berserker.png"
    ],
    [
+    1018055,
+    "34",
+    "Jared el Mago",
+    "https://blog.myl.cl/wp-content/uploads/2026/11/gfdshgfdsfds.png"
+   ],
+   [
+    1018056,
+    "35",
+    "Fiodhain",
+    "https://blog.myl.cl/wp-content/uploads/2026/11/gfdsatrewqgfwq.png"
+   ],
+   [
     1018013,
     "38",
     "Rey Minos",
@@ -5014,10 +5110,28 @@
     "https://blog.myl.cl/wp-content/uploads/2026/10/43-Atalanta-la-Amazona.png"
    ],
    [
+    1018057,
+    "44",
+    "Amazonas Guerreras",
+    "https://blog.myl.cl/wp-content/uploads/2026/10/44-Amazonas-Guerreras.png"
+   ],
+   [
     1018016,
     "45",
     "Telestris",
     "https://blog.myl.cl/wp-content/uploads/2026/10/45-Telestris.png"
+   ],
+   [
+    1018058,
+    "46",
+    "Anfiarao",
+    "https://blog.myl.cl/wp-content/uploads/2026/10/46-Anfiarao.png"
+   ],
+   [
+    1018059,
+    "47",
+    "Pélope",
+    "https://blog.myl.cl/wp-content/uploads/2026/10/47-Pelope.png"
    ],
    [
     1018017,
@@ -5032,6 +5146,12 @@
     "https://blog.myl.cl/wp-content/uploads/2026/10/54-Gea.png"
    ],
    [
+    1018060,
+    "55",
+    "Musa Calíope",
+    "https://blog.myl.cl/wp-content/uploads/2026/10/55-Musa-Caliope-1.png"
+   ],
+   [
     1018019,
     "56",
     "Las musas",
@@ -5042,6 +5162,18 @@
     "57",
     "Musa Urania",
     "https://blog.myl.cl/wp-content/uploads/2026/10/57-Musa-Urania.png"
+   ],
+   [
+    1018061,
+    "58",
+    "Enialio",
+    "https://blog.myl.cl/wp-content/uploads/2026/10/58-Enialio.png"
+   ],
+   [
+    1018062,
+    "59",
+    "Men",
+    "https://blog.myl.cl/wp-content/uploads/2026/10/59-Men.png"
    ],
    [
     1018021,
@@ -5062,10 +5194,28 @@
     "https://blog.myl.cl/wp-content/uploads/2026/10/67-Tea.png"
    ],
    [
+    1018063,
+    "68",
+    "Talos",
+    "https://blog.myl.cl/wp-content/uploads/2026/10/68-Talos.png"
+   ],
+   [
     1018024,
     "69",
     "Minotauro del Hades",
     "https://blog.myl.cl/wp-content/uploads/2026/10/69-Minotauro-del-Hades.png"
+   ],
+   [
+    1018064,
+    "70",
+    "Aqueloo",
+    "https://blog.myl.cl/wp-content/uploads/2026/10/70-Aqueloo.png"
+   ],
+   [
+    1018065,
+    "71",
+    "Taumante",
+    "https://blog.myl.cl/wp-content/uploads/2026/10/71-Taumante.png"
    ],
    [
     1018025,
@@ -5210,6 +5360,342 @@
     "168",
     "Behemot",
     "https://blog.myl.cl/wp-content/uploads/2026/10/168-Behemot.png"
+   ]
+  ]
+ },
+ {
+  "id": 1019,
+  "slug": "kits_batalla_lpb_4.0",
+  "title": "Leyendas PB 4.0: Kits de Batalla Draco y Sidhe",
+  "release_date": "2026-06-12",
+  "printed_total": 320,
+  "source": "https://blog.myl.cl/leyendas-primer-bloque-4-0/",
+  "printings": [
+   [
+    1019001,
+    "328",
+    "Draco Zafiro",
+    "https://blog.myl.cl/wp-content/uploads/2026/05/LPB4-328-1.png"
+   ],
+   [
+    1019002,
+    "329",
+    "Draco Lich",
+    "https://blog.myl.cl/wp-content/uploads/2026/05/LPB4-329-1.png"
+   ],
+   [
+    1019003,
+    "330",
+    "Dragón de la Tormenta",
+    "https://blog.myl.cl/wp-content/uploads/2026/05/LPB4-330-1.png"
+   ],
+   [
+    1019004,
+    "331",
+    "Caballero Rojo",
+    "https://blog.myl.cl/wp-content/uploads/2026/05/LPB4-331-1.png"
+   ],
+   [
+    1019005,
+    "332",
+    "Ascenso Draco",
+    "https://blog.myl.cl/wp-content/uploads/2026/05/LPB4-332.png"
+   ],
+   [
+    1019006,
+    "333",
+    "Voluntad de Caballero",
+    "https://blog.myl.cl/wp-content/uploads/2026/05/LPB4-333.png"
+   ],
+   [
+    1019007,
+    "334",
+    "Joya de Dragón",
+    "https://blog.myl.cl/wp-content/uploads/2026/10/Joya-de-Dragon.png"
+   ],
+   [
+    1019008,
+    "335",
+    "Siabhra Sidhe",
+    "https://blog.myl.cl/wp-content/uploads/2026/05/LPB4-335.png"
+   ],
+   [
+    1019009,
+    "336",
+    "Fear Sidhe",
+    "https://blog.myl.cl/wp-content/uploads/2026/05/LPB4-336.png"
+   ],
+   [
+    1019010,
+    "337",
+    "Glaistig",
+    "https://blog.myl.cl/wp-content/uploads/2026/05/LPB4-337.png"
+   ],
+   [
+    1019011,
+    "338",
+    "Crom Tigernmas",
+    "https://blog.myl.cl/wp-content/uploads/2026/05/LPB4-338.png"
+   ],
+   [
+    1019012,
+    "339",
+    "Resplandor Sidhe",
+    "https://blog.myl.cl/wp-content/uploads/2026/05/LPB4-339.png"
+   ],
+   [
+    1019013,
+    "340",
+    "Sacrificio de Tigernmas",
+    "https://blog.myl.cl/wp-content/uploads/2026/05/LPB4-340.png"
+   ],
+   [
+    1019014,
+    "342",
+    "Draco Sangre",
+    "https://blog.myl.cl/wp-content/uploads/2026/05/LPB4-342.png"
+   ],
+   [
+    1019015,
+    "343",
+    "Talsoi",
+    "https://blog.myl.cl/wp-content/uploads/2026/05/LPB4-343.png"
+   ],
+   [
+    1019016,
+    "344",
+    "Tótem del Draco",
+    "https://blog.myl.cl/wp-content/uploads/2026/05/LPB4-344.png"
+   ],
+   [
+    1019017,
+    "345",
+    "Hechizo de Niebla",
+    "https://blog.myl.cl/wp-content/uploads/2026/05/LPB4-345.png"
+   ],
+   [
+    1019018,
+    "346",
+    "Sidhe Guerrero",
+    "https://blog.myl.cl/wp-content/uploads/2026/05/LPB4-346.png"
+   ],
+   [
+    1019019,
+    "347",
+    "Leanan Sidhe",
+    "https://blog.myl.cl/wp-content/uploads/2026/05/LPB4-347.png"
+   ],
+   [
+    1019020,
+    "348",
+    "Guardián Incesante",
+    "https://blog.myl.cl/wp-content/uploads/2026/05/LPB4-348.png"
+   ],
+   [
+    1019021,
+    "349",
+    "Tótem Sidhe",
+    "https://blog.myl.cl/wp-content/uploads/2026/05/LPB4-349.png"
+   ]
+  ]
+ },
+ {
+  "id": 1020,
+  "slug": "leyendas_pb_4.5",
+  "title": "Leyendas PB 4.5",
+  "release_date": "2026-11-13",
+  "printed_total": 320,
+  "source": "https://blog.myl.cl/novedades-primer-bloque-noviembre-2026/",
+  "printings": [
+   [
+    1020001,
+    "350",
+    "Estrella de Belén",
+    "https://blog.myl.cl/wp-content/uploads/2026/10/350-Estrella-de-Belen_Secreta.png"
+   ],
+   [
+    1020002,
+    "351",
+    "Diente de la Bestia",
+    "https://blog.myl.cl/wp-content/uploads/2026/10/351-Diente-de-la-Bestia_Secreta.png"
+   ],
+   [
+    1020003,
+    "352",
+    "Torc Fianna",
+    "https://blog.myl.cl/wp-content/uploads/2026/10/352-Torc-Fianna_Secreta.png"
+   ],
+   [
+    1020004,
+    "353",
+    "Nudo de Isis",
+    "https://blog.myl.cl/wp-content/uploads/2026/10/353-Nudo-de-Isis_Secreta.png"
+   ],
+   [
+    1020005,
+    "354",
+    "Luna de Sangre",
+    "https://blog.myl.cl/wp-content/uploads/2026/10/354-Luna-de-Sangre_Secreta.png"
+   ],
+   [
+    1020006,
+    "355",
+    "Lady Calvaur",
+    "https://blog.myl.cl/wp-content/uploads/2026/10/355-Lady-Calvaur_Legendaria.png"
+   ],
+   [
+    1020007,
+    "356",
+    "Melchor",
+    "https://blog.myl.cl/wp-content/uploads/2026/10/356-Melchor_Legendaria.png"
+   ],
+   [
+    1020008,
+    "357",
+    "Vínculo del Aullido",
+    "https://blog.myl.cl/wp-content/uploads/2026/10/357-Vinculo-del-Aullido_Legendaria.png"
+   ],
+   [
+    1020009,
+    "358",
+    "Rey Minos",
+    "https://blog.myl.cl/wp-content/uploads/2026/10/358-Rey-Minos_Legendaria.png"
+   ],
+   [
+    1020010,
+    "359",
+    "Minotauro de Cartago",
+    "https://blog.myl.cl/wp-content/uploads/2026/10/359-Minotauro-de-Cartago_Legendaria.png"
+   ],
+   [
+    1020011,
+    "360",
+    "La Odisea",
+    "https://blog.myl.cl/wp-content/uploads/2026/10/360-La-Odisea_Legendaria.png"
+   ],
+   [
+    1020012,
+    "361",
+    "Ceilican Seelie",
+    "https://blog.myl.cl/wp-content/uploads/2026/10/361-Ceilican-Seelie_Legendaria.png"
+   ],
+   [
+    1020013,
+    "362",
+    "Oillipheist",
+    "https://blog.myl.cl/wp-content/uploads/2026/10/362-Oillipheist_Legendaria.png"
+   ],
+   [
+    1020014,
+    "363",
+    "Clochafarmore",
+    "https://blog.myl.cl/wp-content/uploads/2026/10/363-Clochafarmore_Legendaria.png"
+   ],
+   [
+    1020015,
+    "364",
+    "Ramsés IX",
+    "https://blog.myl.cl/wp-content/uploads/2026/10/364-Ramses-IX_Legendaria.png"
+   ],
+   [
+    1020016,
+    "365",
+    "Mut",
+    "https://blog.myl.cl/wp-content/uploads/2026/10/365-Mut_Legendaria.png"
+   ],
+   [
+    1020017,
+    "366",
+    "Abismo",
+    "https://blog.myl.cl/wp-content/uploads/2026/10/366-Abismo_Legendaria.png"
+   ],
+   [
+    1020018,
+    "367",
+    "Forma de Niebla",
+    "https://blog.myl.cl/wp-content/uploads/2026/10/367-Forma-de-Niebla_Legendaria.png"
+   ]
+  ]
+ },
+ {
+  "id": 1021,
+  "slug": "coleccionista_especial_lpb_4.0",
+  "title": "Leyendas PB 4.0: Coleccionista Especial (Display)",
+  "release_date": "2026-06-12",
+  "printed_total": null,
+  "source": "https://blog.myl.cl/leyendas-primer-bloque-4-0/",
+  "printings": [
+   [
+    1021001,
+    "ES01",
+    "Herrero",
+    "https://blog.myl.cl/wp-content/uploads/2026/05/01-Herrero.png"
+   ],
+   [
+    1021002,
+    "ES02",
+    "Corona de Arturo",
+    "https://blog.myl.cl/wp-content/uploads/2026/05/02-Corona-de-Arturo.png"
+   ],
+   [
+    1021003,
+    "ES03",
+    "Vínculo del Aullido",
+    "https://blog.myl.cl/wp-content/uploads/2026/05/03-Vinculo-del-Aullido.png"
+   ],
+   [
+    1021004,
+    "HE07",
+    "La Ilíada",
+    "https://blog.myl.cl/wp-content/uploads/2026/05/04-La-Iliada.png"
+   ],
+   [
+    1021005,
+    "HE08",
+    "Ofrenda a los Dioses",
+    "https://blog.myl.cl/wp-content/uploads/2026/05/05-Ofrenda-a-los-Dioses.png"
+   ],
+   [
+    1021006,
+    "HE09",
+    "La Odisea",
+    "https://blog.myl.cl/wp-content/uploads/2026/05/06-La-Odisea.png"
+   ],
+   [
+    1021007,
+    "HD07",
+    "Ceangal an Fhanaigh",
+    "https://blog.myl.cl/wp-content/uploads/2026/05/07-Ceangal-an-Fhanaigh.png"
+   ],
+   [
+    1021008,
+    "HD08",
+    "Clochafarmore",
+    "https://blog.myl.cl/wp-content/uploads/2026/05/08-Clochafarmore.png"
+   ],
+   [
+    1021009,
+    "HD09",
+    "Cerveza Verde",
+    "https://blog.myl.cl/wp-content/uploads/2026/05/09-Cerveza-Negra.png"
+   ],
+   [
+    1021010,
+    "RA08",
+    "Escarabeo",
+    "https://blog.myl.cl/wp-content/uploads/2026/05/10-Escarabeo.png"
+   ],
+   [
+    1021011,
+    "RA09",
+    "Biblioteca Eterna",
+    "https://blog.myl.cl/wp-content/uploads/2026/05/11-Escarabeo.png"
+   ],
+   [
+    1021012,
+    "RA10",
+    "Ib-Mut",
+    "https://blog.myl.cl/wp-content/uploads/2026/05/12-Ib-Mut.png"
    ]
   ]
  }
