@@ -235,7 +235,7 @@ async function exportPdf() {
     }));
 
     const doc = new jsPDF({ unit: 'mm', format: 'a4' });
-    const W = 58, H = 81, GAP = 4, ROW = H + 9, X0 = (210 - 3 * W - 2 * GAP) / 2, Y0 = 18;
+    const W = 58, H = 81, GAP = 4, ROW = H + 11, X0 = (210 - 3 * W - 2 * GAP) / 2, Y0 = 18;
     const pages = Math.ceil(entries.length / PER_PAGE);
     const title = state.source === 'wishlist' ? `${config.title} — Deseados` : config.title;
     for (let page = 0; page < pages; page++) {
@@ -252,9 +252,10 @@ async function exportPdf() {
           doc.setDrawColor(170).roundedRect(x, y, W, H, 3, 3);
           doc.setFontSize(10).setTextColor(60).text(doc.splitTextToSize(e.p.name, W - 8), x + W / 2, y + H / 2, { align: 'center' });
         }
-        doc.setFontSize(7.5).setTextColor(40).text(doc.splitTextToSize(`${e.p.name} · ${e.p.edition.title} #${e.p.number}`, W)[0], x, y + H + 3.5);
+        doc.setFontSize(7.5).setTextColor(40).text(doc.splitTextToSize(e.p.name, W)[0], x, y + H + 3.3);
+        doc.setTextColor(110).text(doc.splitTextToSize(`#${e.p.number} · ${e.p.edition.title}`, W)[0], x, y + H + 6.3);
         const info = [`x${e.quantity}`, e.for_trade ? `Ofrece ${e.for_trade}` : '', price(e)].filter(Boolean).join(' · ');
-        doc.setTextColor(110).text(info, x, y + H + 7);
+        doc.text(info, x, y + H + 9.3);
       }
     }
     doc.save(`${state.source === 'wishlist' ? 'deseados' : 'carpeta'}-myl-${new Date().toISOString().slice(0, 10)}.pdf`);
