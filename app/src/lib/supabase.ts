@@ -79,12 +79,19 @@ async function ownerId() {
 }
 
 export async function fetchWishlist(): Promise<WishlistRow[]> {
-  const { data, error } = await supabase
-    .from('wishlist')
-    .select('printing_id, quantity, notes')
-    .eq('owner', await ownerId());
-  if (error) throw error;
-  return data ?? [];
+  const owner = await ownerId();
+  const rows: WishlistRow[] = [];
+  const page = 1000;
+  for (let from = 0; ; from += page) {
+    const { data, error } = await supabase
+      .from('wishlist')
+      .select('printing_id, quantity, notes')
+      .eq('owner', owner)
+      .range(from, from + page - 1);
+    if (error) throw error;
+    rows.push(...(data ?? []));
+    if (!data || data.length < page) return rows;
+  }
 }
 
 /** Agrega la impresión a deseados; si ya estaba, la deja como está. */
