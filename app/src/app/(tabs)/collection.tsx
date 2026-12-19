@@ -84,10 +84,15 @@ export default function CollectionScreen() {
 
   async function saveDetail(entry: Entry, value: CardDetailValue) {
     setEditing(null);
+    // Solo lo que cambió, para no pisar con datos viejos lo que otro dispositivo haya actualizado.
+    const patch: Partial<CardDetailValue> = {};
+    if (value.price !== entry.price) patch.price = value.price;
+    if (value.for_trade !== entry.for_trade) patch.for_trade = value.for_trade;
+    if (!Object.keys(patch).length) return;
     const previous = rows;
-    setRows((rs) => rs.map((r) => (r === entry ? { ...r, ...value } : r)));
+    setRows((rs) => rs.map((r) => (r === entry ? { ...r, ...patch } : r)));
     try {
-      await updateRow(entry.printing_id, value);
+      await updateRow(entry.printing_id, patch);
     } catch (e) {
       setRows(previous);
       Alert.alert('No se pudo actualizar', (e as Error).message);
