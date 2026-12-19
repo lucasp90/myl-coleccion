@@ -173,6 +173,7 @@ export class Matcher {
     const collector = parseCollectorNumber(text);
 
     const scores = new Map<number, number>();
+    const numberHits = new Set<number>(); // ids de impresión
     for (const t of ocrTokens) {
       const list = this.index.get(t);
       const idf = this.idf.get(t);
@@ -187,10 +188,14 @@ export class Matcher {
         if (n !== num || this.editionCount.get(p.editionId) !== total) return;
         if (variant && letter && letter !== variant) return;
         scores.set(i, (scores.get(i) ?? 0) + 8);
+        numberHits.add(this.printings[i].id);
       });
     }
     for (const code of prefixedNumbers(flat)) {
-      for (const i of this.prefixed.get(code) ?? []) scores.set(i, (scores.get(i) ?? 0) + 8);
+      for (const i of this.prefixed.get(code) ?? []) {
+        scores.set(i, (scores.get(i) ?? 0) + 8);
+        numberHits.add(this.printings[i].id);
+      }
     }
 
     const results: Match[] = [];
@@ -203,6 +208,17 @@ export class Matcher {
       const key = this.nameKeys[i];
       if (key.length >= 3 && flat.includes(` ${key} `)) score += 3 + key.length / 4;
       results.push({ printing: this.printings[i], score });
+    }
+    // Si el pie leído coincide con una impresión, las otras de la misma carta no pueden superarla
+    // aunque cubran mejor el texto (p. ej. un reprint sin ambientación: Thor 202 vs 003 de Furia).
+    const hitScore = new Map<string, number>();
+    for (const r of results) {
+      if (!numberHits.has(r.printing.id)) continue;
+      hitScore.set(r.printing.name, Math.max(hitScore.get(r.printing.name) ?? 0, r.score));
+    }
+    for (const r of results) {
+      const best = hitScore.get(r.printing.name);
+      if (best !== undefined && !numberHits.has(r.printing.id)) r.score = Math.min(r.score, best * 0.95);
     }
     results.sort((a, b) => b.score - a.score);
     return results.slice(0, limit);
