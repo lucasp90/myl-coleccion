@@ -19,13 +19,22 @@ type Props = {
 
 export const formatPrice = (price: number) => `$ ${price.toLocaleString('es-AR')}`;
 
+/** "2.000", "2.000,50", "2000.5" → número; "" → null. El punto es de miles solo si separa grupos de 3. */
+export function parsePrice(text: string): number | null {
+  let s = text.replace(/[^\d.,]/g, '');
+  if (!/\d/.test(s)) return null;
+  if (s.includes(',')) s = s.replace(/\./g, '').replace(',', '.');
+  else if (/^\d{1,3}(\.\d{3})+$/.test(s)) s = s.replace(/\./g, '');
+  const n = Number(s);
+  return Number.isFinite(n) ? n : null;
+}
+
 /** Precio en ARS, cantidad ofrecida y referencia de Tradeck de una carta de la colección. */
 export function CardDetail({ printing, quantity, price: initialPrice, forTrade: initialForTrade, onClose, onSave }: Props) {
   const [price, setPrice] = useState(initialPrice != null ? String(initialPrice) : '');
   const [forTrade, setForTrade] = useState(initialForTrade);
 
   const url = tradeckUrl(printing);
-  const parsed = price.replace(/\D/g, '');
 
   return (
     <Modal visible transparent animationType="fade" onRequestClose={onClose}>
@@ -39,7 +48,7 @@ export function CardDetail({ printing, quantity, price: initialPrice, forTrade: 
           <Text style={styles.label}>Precio (ARS)</Text>
           <TextInput
             style={styles.input}
-            keyboardType="number-pad"
+            keyboardType="decimal-pad"
             placeholder="Sin precio"
             placeholderTextColor={colors.muted}
             value={price}
@@ -62,7 +71,7 @@ export function CardDetail({ printing, quantity, price: initialPrice, forTrade: 
               <Text style={styles.cancel}>Cancelar</Text>
             </Pressable>
             <Pressable
-              onPress={() => onSave({ price: parsed ? Number(parsed) : null, for_trade: forTrade })}
+              onPress={() => onSave({ price: parsePrice(price), for_trade: forTrade })}
               style={[styles.button, styles.primary]}>
               <Text style={styles.save}>Guardar</Text>
             </Pressable>
