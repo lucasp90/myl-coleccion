@@ -5,6 +5,7 @@
  *  - palabras del nombre y la habilidad (ponderadas por rareza, estilo TF-IDF)
  *  - el nombre completo apareciendo en el texto
  *  - el número de colección impreso ("12 - 236"), que identifica la impresión exacta
+ *  - la leyenda "JUEGO ORGANIZADO" / "EDICIÓN LIMITADA JO" de las promos, que no tienen número
  */
 
 export type CompactCatalog = {
@@ -99,11 +100,27 @@ export function parseCollectorNumber(text: string): [number, number, string?] | 
   return best ?? extra;
 }
 
+const isOrganizedPlay = (p: Printing) => p.editionTitle.startsWith('Juego Organizado');
+
 /** Números con prefijo de letras ("SM 01", "TKPB26 S01", "ESPECIAL HE 07"), normalizados como "sm 01". */
 function prefixedNumbers(flat: string): Set<string> {
   const found = new Set<string>();
   for (const m of flat.matchAll(/(?<![a-z0-9])([a-z]{1,2}) ?(\d{2})(?![a-z0-9])/g)) found.add(`${m[1]} ${m[2]}`);
   return found;
+}
+
+/** Las impresiones que no cumplen `preferred` quedan por debajo de la mejor que sí, entre las de la misma carta. */
+function capOthers(results: Match[], preferred: (p: Printing) => boolean) {
+  const best = new Map<string, number>();
+  for (const r of results) {
+    if (!preferred(r.printing)) continue;
+    const key = normalize(r.printing.name);
+    best.set(key, Math.max(best.get(key) ?? 0, r.score));
+  }
+  for (const r of results) {
+    const top = best.get(normalize(r.printing.name));
+    if (top !== undefined && !preferred(r.printing)) r.score = Math.min(r.score, top * 0.95);
+  }
 }
 
 export class Matcher {
@@ -180,6 +197,7 @@ export class Matcher {
     const flat = ` ${normalize(text)} `;
     const ocrTokens = new Set(tokens(text));
     const collector = parseCollectorNumber(text);
+    const organizedPlay = / juego organizado | limitada jo /.test(flat);
 
     const scores = new Map<number, number>();
     const numberHits = new Set<number>(); // ids de impresión
@@ -206,6 +224,9 @@ export class Matcher {
         numberHits.add(this.printings[i].id);
       }
     }
+    if (organizedPlay) {
+      for (const i of scores.keys()) if (isOrganizedPlay(this.printings[i])) scores.set(i, scores.get(i)! + 8);
+    }
 
     const results: Match[] = [];
     for (const [i, raw] of scores) {
@@ -220,15 +241,9 @@ export class Matcher {
     }
     // Si el pie leído coincide con una impresión, las otras de la misma carta no pueden superarla
     // aunque cubran mejor el texto (p. ej. un reprint sin ambientación: Thor 202 vs 003 de Furia).
-    const hitScore = new Map<string, number>();
-    for (const r of results) {
-      if (!numberHits.has(r.printing.id)) continue;
-      hitScore.set(r.printing.name, Math.max(hitScore.get(r.printing.name) ?? 0, r.score));
-    }
-    for (const r of results) {
-      const best = hitScore.get(r.printing.name);
-      if (best !== undefined && !numberHits.has(r.printing.id)) r.score = Math.min(r.score, best * 0.95);
-    }
+    capOthers(results, (p) => numberHits.has(p.id));
+    // Las promos de JO no tienen número: las identifica la leyenda. Sin ella, gana la impresión común.
+    capOthers(results, (p) => isOrganizedPlay(p) === organizedPlay);
     results.sort((a, b) => b.score - a.score);
     return results.slice(0, limit);
   }
