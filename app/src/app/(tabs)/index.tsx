@@ -57,7 +57,8 @@ export default function ScanScreen() {
         const top = matches[0];
         if (automatic) {
           if (!isConfident(matches)) {
-            lastAdded.current = null;
+            // Si el arte ya sumado sigue empatado (letra no leída), no es un cambio de carta.
+            if (!matches.some((m) => m.printing.id === lastAdded.current && m.score === top.score)) lastAdded.current = null;
             setMessage('Buscando…');
             return;
           }
