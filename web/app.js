@@ -217,6 +217,7 @@ function cardImage(url) {
 
 async function exportPdf() {
   const entries = state.filtered;
+  const wishlist = state.source === 'wishlist';
   if (!entries.length) return;
   if (entries.length > 300 && !confirm(`Son ${entries.length} cartas: el PDF puede tardar y pesar bastante. Podés filtrar antes. ¿Seguir?`)) return;
   const button = $('#export-pdf');
@@ -237,7 +238,7 @@ async function exportPdf() {
     const doc = new jsPDF({ unit: 'mm', format: 'a4' });
     const W = 58, H = 81, GAP = 4, ROW = H + 11, X0 = (210 - 3 * W - 2 * GAP) / 2, Y0 = 18;
     const pages = Math.ceil(entries.length / PER_PAGE);
-    const title = state.source === 'wishlist' ? `${config.title} — Deseados` : config.title;
+    const title = wishlist ? `${config.title} — Deseados` : config.title;
     for (let page = 0; page < pages; page++) {
       if (page) doc.addPage();
       doc.setFontSize(12).setTextColor(40).text(title, X0, 11);
@@ -258,7 +259,7 @@ async function exportPdf() {
         doc.text(info, x, y + H + 9.3);
       }
     }
-    doc.save(`${state.source === 'wishlist' ? 'deseados' : 'carpeta'}-myl-${new Date().toISOString().slice(0, 10)}.pdf`);
+    doc.save(`${wishlist ? 'deseados' : 'carpeta'}-myl-${new Date().toISOString().slice(0, 10)}.pdf`);
   } catch (e) {
     alert(`No se pudo generar el PDF: ${e.message}`);
   } finally {
