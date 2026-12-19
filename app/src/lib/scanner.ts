@@ -24,10 +24,13 @@ export async function identify(photoUri: string, limit = 5): Promise<{ matches: 
   return { matches: getMatcher().match(lines, limit), lines };
 }
 
-/** La primera candidata es confiable si supera un mínimo y se separa de las demás cartas. */
+/**
+ * La primera candidata es confiable si supera un mínimo y se separa de las demás cartas
+ * y de los otros artes de la misma edición (57A/57B/57C cuando el OCR no leyó la letra).
+ */
 export function isConfident(matches: Match[]): boolean {
   const [first, ...rest] = matches;
   if (!first || first.score < 14) return false;
-  const rival = rest.find((m) => m.printing.name !== first.printing.name);
+  const rival = rest.find((m) => m.printing.name !== first.printing.name || m.printing.editionId === first.printing.editionId);
   return !rival || first.score > rival.score * 1.35;
 }
