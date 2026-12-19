@@ -69,21 +69,34 @@ export function imageUrl(editionId: number, number: string): string {
   return `https://api.myl.cl/static/cards/${editionId}/${number}.png`;
 }
 
-/** Busca "12 - 236" / "12/236" y devuelve [número, total]. */
-export function parseCollectorNumber(text: string): [number, number] | null {
-  // El total no puede ser el comienzo de otro par ("LPB4 - 355/320" no es 4/355).
-  const re = /(?<!\d)(\d{1,3})\s*[-–—/:.]\s*(?=(\d{2,3})(?!\d)(?!\s*[-–—/:.]\s*\d))/g;
-  let best: [number, number] | null = null;
-  let extra: [number, number] | null = null;
+/**
+ * Busca "12 - 236" / "12/236" y devuelve [número, total, variante?].
+ * La variante es la letra de los artes alternativos: "15A - 15" o "57-25 A".
+ */
+export function parseCollectorNumber(text: string): [number, number, string?] | null {
+  // El número no puede ser parte del código de edición ("LPB4 - 355/320" no es 4/355)
+  // y el total no puede ser el comienzo de otro par.
+  const re =
+    /(?<![\dA-Za-z])(\d{1,3})([A-C])?\s*[-–—/:.]\s*(?=(\d{2,3})(?!\d)(?!\s*[-–—/:.]\s*\d)(?: ?([A-C])(?![A-Za-z]))?)/g;
+  let best: [number, number, string?] | null = null;
+  let extra: [number, number, string?] | null = null;
   for (const m of text.matchAll(re)) {
     const n = Number(m[1]);
-    const total = Number(m[2]);
+    const total = Number(m[3]);
     if (total < 10) continue;
+    const found: [number, number, string?] = m[2] || m[4] ? [n, total, m[2] || m[4]] : [n, total];
     // Algunas ediciones numeran desde 000 o tienen cartas extra por encima del total ("380 - 364").
-    if (n <= total) best = [n, total];
-    else extra = [n, total];
+    if (n <= total) best = found;
+    else extra = found;
   }
   return best ?? extra;
+}
+
+/** Números con prefijo de letras ("SM 01", "TKPB26 S01", "ESPECIAL HE 07"), normalizados como "sm 01". */
+function prefixedNumbers(flat: string): Set<string> {
+  const found = new Set<string>();
+  for (const m of flat.matchAll(/(?<![a-z0-9])([a-z]{1,2}) ?(\d{2})(?![a-z0-9])/g)) found.add(`${m[1]} ${m[2]}`);
+  return found;
 }
 
 export class Matcher {
@@ -93,6 +106,8 @@ export class Matcher {
   private index = new Map<string, number[]>();
   private idf = new Map<string, number>();
   private editionCount = new Map<number, number>();
+  private numberParts: [number, string][] = [];
+  private prefixed = new Map<string, number[]>();
 
   constructor(catalog: CompactCatalog) {
     const editions = new Map(catalog.editions.map(([id, title, count]) => [id, title]));
@@ -118,6 +133,17 @@ export class Matcher {
       for (const t of set) {
         let list = this.index.get(t);
         if (!list) this.index.set(t, (list = []));
+        list.push(i);
+      }
+    });
+    this.printings.forEach((p, i) => {
+      const m = /^(\d+)([A-Z]?)$/.exec(p.number);
+      this.numberParts.push(m ? [Number(m[1]), m[2]] : [NaN, '']);
+      const code = /^([A-Z]{1,2})(\d{2})$/.exec(p.number);
+      if (code) {
+        const key = `${code[1].toLowerCase()} ${code[2]}`;
+        let list = this.prefixed.get(key);
+        if (!list) this.prefixed.set(key, (list = []));
         list.push(i);
       }
     });
@@ -155,12 +181,16 @@ export class Matcher {
     }
 
     if (collector) {
-      const [num, total] = collector;
+      const [num, total, variant] = collector;
       this.printings.forEach((p, i) => {
-        if (Number(p.number) === num && this.editionCount.get(p.editionId) === total) {
-          scores.set(i, (scores.get(i) ?? 0) + 8);
-        }
+        const [n, letter] = this.numberParts[i];
+        if (n !== num || this.editionCount.get(p.editionId) !== total) return;
+        if (variant && letter && letter !== variant) return;
+        scores.set(i, (scores.get(i) ?? 0) + 8);
       });
+    }
+    for (const code of prefixedNumbers(flat)) {
+      for (const i of this.prefixed.get(code) ?? []) scores.set(i, (scores.get(i) ?? 0) + 8);
     }
 
     const results: Match[] = [];
