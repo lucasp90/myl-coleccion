@@ -97,13 +97,14 @@ def to_int(v):
         return None
 
 
-def add_blog_editions(editions, printings, missing, pb_slugs):
+def add_blog_editions(editions, printings, missing, pb_slugs, rarities):
     """Ediciones que la API no tiene, transcritas de las imágenes de blog.myl.cl."""
     # Raza y tipo se copian de una impresión con el mismo nombre; las de Primer Bloque tienen prioridad.
     pb_ids = {e["id"] for e in editions.values() if e["slug"] in pb_slugs}
     known = {}
     for p in sorted(printings, key=lambda p: p["edition_id"] in pb_ids):
         known[normalize_key(p["name"])] = p
+    rarity_ids = {name: rid for rid, name in rarities.items()}
     for ed in json.loads(BLOG_EDITIONS.read_text("utf-8")):
         if any(e["slug"] == ed["slug"] for e in editions.values()):
             continue
@@ -119,7 +120,8 @@ def add_blog_editions(editions, printings, missing, pb_slugs):
             "printed_total": ed.get("printed_total"),
             "source": ed["source"],
         }
-        for pid, number, name, image in ed["printings"]:
+        # [id, número, nombre, imagen, rareza?] — la rareza solo cuando el pie la imprime ("350/320 S").
+        for pid, number, name, image, *rarity in ed["printings"]:
             ref = known.get(normalize_key(name), {})
             printings.append({
                 "id": pid,
@@ -127,7 +129,7 @@ def add_blog_editions(editions, printings, missing, pb_slugs):
                 "number": number,
                 "slug": None,
                 "name": name,
-                "rarity_id": None,
+                "rarity_id": rarity_ids[rarity[0]] if rarity else None,
                 "race_id": ref.get("race_id"),
                 "type_id": ref.get("type_id"),
                 "cost": None,
@@ -185,7 +187,7 @@ def build(refresh=False):
             })
         print(f"[{i}/{len(slugs)}] {slug}: {len(cards)} cartas")
 
-    add_blog_editions(editions, printings, missing, pb_slugs)
+    add_blog_editions(editions, printings, missing, pb_slugs, lookups["rarities"])
 
     # Una "carta" agrupa todas las impresiones con el mismo nombre normalizado.
     cards = {}
