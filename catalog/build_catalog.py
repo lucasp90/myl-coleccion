@@ -49,7 +49,8 @@ def fetch(url, retries=5):
 def edition_slugs():
     html = fetch(EDITIONS_PAGE)
     slugs = set(re.findall(r'value="([^"]+)"', html))
-    return sorted(s for s in slugs - {"Todo", "todas", ""} if "{" not in s)
+    pb = set(re.findall(r'value="([^"]+)"[^>]*>\s*PB - ', html))
+    return sorted(s for s in slugs - {"Todo", "todas", ""} if "{" not in s), pb
 
 
 def fetch_edition(slug, refresh):
@@ -96,15 +97,18 @@ def to_int(v):
         return None
 
 
-def add_blog_editions(editions, printings, missing):
+def add_blog_editions(editions, printings, missing, pb_slugs):
     """Ediciones que la API no tiene, transcritas de las imágenes de blog.myl.cl."""
+    # Raza y tipo se copian de una impresión con el mismo nombre; las de Primer Bloque tienen prioridad.
+    pb_ids = {e["id"] for e in editions.values() if e["slug"] in pb_slugs}
     known = {}
-    for p in printings:
+    for p in sorted(printings, key=lambda p: p["edition_id"] in pb_ids):
         known[normalize_key(p["name"])] = p
     for ed in json.loads(BLOG_EDITIONS.read_text("utf-8")):
-        if ed["slug"] not in missing:
+        if any(e["slug"] == ed["slug"] for e in editions.values()):
             continue
-        missing.remove(ed["slug"])
+        if ed["slug"] in missing:
+            missing.remove(ed["slug"])
         editions[ed["id"]] = {
             "id": ed["id"],
             "slug": ed["slug"],
@@ -137,7 +141,7 @@ def add_blog_editions(editions, printings, missing):
 def build(refresh=False):
     RAW.mkdir(parents=True, exist_ok=True)
     DIST.mkdir(parents=True, exist_ok=True)
-    slugs = edition_slugs()
+    slugs, pb_slugs = edition_slugs()
     print(f"{len(slugs)} ediciones listadas")
 
     editions, printings, missing = {}, [], []
@@ -181,7 +185,7 @@ def build(refresh=False):
             })
         print(f"[{i}/{len(slugs)}] {slug}: {len(cards)} cartas")
 
-    add_blog_editions(editions, printings, missing)
+    add_blog_editions(editions, printings, missing, pb_slugs)
 
     # Una "carta" agrupa todas las impresiones con el mismo nombre normalizado.
     cards = {}
