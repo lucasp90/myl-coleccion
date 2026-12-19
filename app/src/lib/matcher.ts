@@ -8,7 +8,7 @@
  */
 
 export type CompactCatalog = {
-  editions: [id: number, title: string, cardCount: number][];
+  editions: [id: number, title: string, cardCount: number, printedTotal?: number][];
   races: Record<string, string>;
   rarities: Record<string, string>;
   types: Record<string, string>;
@@ -24,6 +24,7 @@ export type CompactCatalog = {
     damage: number | null,
     ability: string,
     flavour: string,
+    image?: string,
   ][];
 };
 
@@ -70,14 +71,18 @@ export function imageUrl(editionId: number, number: string): string {
 
 /** Busca "12 - 236" / "12/236" y devuelve [número, total]. */
 export function parseCollectorNumber(text: string): [number, number] | null {
-  const re = /(?:^|[^\d])(\d{1,3})\s*[-–—/:.]\s*(\d{2,3})(?!\d)/g;
+  const re = /(?<!\d)(\d{1,3})\s*[-–—/:.]\s*(?=(\d{2,3})(?!\d))/g;
   let best: [number, number] | null = null;
+  let extra: [number, number] | null = null;
   for (const m of text.matchAll(re)) {
     const n = Number(m[1]);
     const total = Number(m[2]);
-    if (n >= 1 && total >= 10 && n <= total) best = [n, total];
+    if (total < 10) continue;
+    // Algunas ediciones numeran desde 000 o tienen cartas extra por encima del total ("380 - 364").
+    if (n <= total) best = [n, total];
+    else extra = [n, total];
   }
-  return best;
+  return best ?? extra;
 }
 
 export class Matcher {
@@ -90,7 +95,7 @@ export class Matcher {
 
   constructor(catalog: CompactCatalog) {
     const editions = new Map(catalog.editions.map(([id, title, count]) => [id, title]));
-    catalog.editions.forEach(([id, , count]) => this.editionCount.set(id, count));
+    catalog.editions.forEach(([id, , count, printed]) => this.editionCount.set(id, printed ?? count));
     this.printings = catalog.printings.map((p) => ({
       id: p[0],
       editionId: p[1],
@@ -104,7 +109,7 @@ export class Matcher {
       damage: p[8],
       ability: p[9],
       flavour: p[10],
-      image: imageUrl(p[1], p[2]),
+      image: p[11] ?? imageUrl(p[1], p[2]),
     }));
     this.nameKeys = this.printings.map((p) => normalize(p.name));
     this.tokenSets = this.printings.map((p) => new Set([...tokens(p.name), ...tokens(p.ability), ...tokens(p.flavour)]));
@@ -150,9 +155,8 @@ export class Matcher {
 
     if (collector) {
       const [num, total] = collector;
-      const padded = String(num).padStart(3, '0');
       this.printings.forEach((p, i) => {
-        if (p.number === padded && this.editionCount.get(p.editionId) === total) {
+        if (Number(p.number) === num && this.editionCount.get(p.editionId) === total) {
           scores.set(i, (scores.get(i) ?? 0) + 8);
         }
       });
