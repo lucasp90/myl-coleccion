@@ -4,9 +4,21 @@
 -- Devuelve lo que no se pudo quitar porque no estaba: [{"printing_id": 123, "missing": 1}, ...]
 create or replace function public.remove_from_collection(items jsonb)
 returns jsonb
-language sql
+language plpgsql
 security invoker
 as $$
+declare
+  result jsonb;
+begin
+  -- Bloquea las filas antes de leerlas: con dos guardados simultáneos, el segundo
+  -- espera y la consulta siguiente (snapshot nuevo) ve las cantidades ya restadas.
+  perform 1
+  from public.collection c
+  where c.owner = auth.uid()
+    and c.printing_id in (select (i ->> 'printing_id')::integer from jsonb_array_elements(items) as i)
+  order by c.printing_id
+  for update;
+
   with req as (
     select (i ->> 'printing_id')::integer as printing_id, sum((i ->> 'quantity')::integer) as quantity
     from jsonb_array_elements(items) as i
@@ -31,7 +43,10 @@ as $$
                                                'missing', r.quantity - coalesce(c.quantity, 0))), '[]'::jsonb)
   from req r
   left join public.collection c on c.owner = auth.uid() and c.printing_id = r.printing_id
-  where r.quantity > coalesce(c.quantity, 0);
+  where r.quantity > coalesce(c.quantity, 0)
+  into result;
+  return result;
+end;
 $$;
 
 grant execute on function public.remove_from_collection(jsonb) to authenticated;
