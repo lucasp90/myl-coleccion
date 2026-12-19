@@ -43,6 +43,8 @@ export type Printing = {
   ability: string;
   flavour: string;
   image: string;
+  /** WebP de 360 px en el espejo (lucasp90/mitos-y-leyendas-cards); puede no existir todavía. */
+  thumb: string;
 };
 
 export type Match = { printing: Printing; score: number };
@@ -68,6 +70,10 @@ function tokens(text: string): string[] {
 
 export function imageUrl(editionId: number, number: string): string {
   return `https://api.myl.cl/static/cards/${editionId}/${number}.png`;
+}
+
+export function thumbUrl(editionId: number, number: string): string {
+  return `https://cdn.jsdelivr.net/gh/lucasp90/mitos-y-leyendas-cards@main/webp/${editionId}/${number}.webp`;
 }
 
 /**
@@ -128,6 +134,7 @@ export class Matcher {
       ability: p[9],
       flavour: p[10],
       image: p[11] ?? imageUrl(p[1], p[2]),
+      thumb: thumbUrl(p[1], p[2]),
     }));
     this.nameKeys = this.printings.map((p) => normalize(p.name));
     this.tokenSets = this.printings.map((p) => new Set([...tokens(p.name), ...tokens(p.ability), ...tokens(p.flavour)]));

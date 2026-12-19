@@ -7,6 +7,8 @@ const state = { entries: [], filtered: [], page: 0, view: 'binder', source: 'col
 const norm = (s) => s.toLowerCase().normalize('NFKD').replace(/[\u0300-\u036f]/g, '');
 const price = (e) => (e.price != null ? `$ ${Number(e.price).toLocaleString('es-AR')}` : '');
 const imageUrl = (ed, num) => `https://api.myl.cl/static/cards/${ed}/${num}.png`;
+// WebP de 360 px en el espejo; mientras no esté copiada se usa la original.
+const thumbUrl = (ed, num) => `https://cdn.jsdelivr.net/gh/lucasp90/mitos-y-leyendas-cards@main/webp/${ed}/${num}.webp`;
 
 async function loadCatalog() {
   const c = await (await fetch('catalog.json')).json();
@@ -19,6 +21,7 @@ async function loadCatalog() {
       edition: editions.get(ed),
       rarity: c.rarities[rarity] ?? '', race: c.races[race] ?? '', type: c.types[type] ?? '',
       image: image ?? imageUrl(ed, number),
+      thumb: thumbUrl(ed, number),
     });
   }
   return { editions, printings };
@@ -105,9 +108,21 @@ function slot(e) {
   div.className = 'slot';
   if (!e) return div;
   div.innerHTML = `<img alt="">${e.quantity > 1 ? `<span class="badge">x${e.quantity}</span>` : ''}${e.for_trade ? '<span class="trade">Ofrece</span>' : ''}`;
-  // blog.myl.cl no manda CORS: con crossorigin la imagen no carga (y queda fuera del PNG exportado).
-  if (e.p.image.startsWith('https://api.myl.cl/')) div.querySelector('img').crossOrigin = 'anonymous';
-  div.querySelector('img').src = e.p.image;
+  const img = div.querySelector('img');
+  img.crossOrigin = 'anonymous';
+  let fellBack = false;
+  // Se resuelve cuando la imagen final (espejo u original) cargó o falló: exportPng espera esto.
+  img.settled = new Promise((resolve) => {
+    img.onload = resolve;
+    img.onerror = () => {
+      if (fellBack) return resolve();
+      fellBack = true;
+      // blog.myl.cl no manda CORS: con crossorigin la imagen no carga (y queda fuera del PNG exportado).
+      if (!e.p.image.startsWith('https://api.myl.cl/')) img.removeAttribute('crossorigin');
+      img.src = e.p.image;
+    };
+  });
+  img.src = e.p.thumb;
   div.querySelector('img').alt = e.p.name;
   div.title = `${e.p.name} — ${e.p.edition.title} #${e.p.number}`;
   div.onclick = () => {
@@ -230,7 +245,7 @@ async function exportPdf() {
     await Promise.all(Array.from({ length: 8 }, async () => {
       while (next < entries.length) {
         const i = next++;
-        images[i] = await cardImage(entries[i].p.image);
+        images[i] = (await cardImage(entries[i].p.thumb)) ?? (await cardImage(entries[i].p.image));
         button.textContent = `PDF ${++done}/${entries.length}`;
       }
     }));
@@ -276,7 +291,7 @@ async function exportPng() {
   frame.innerHTML = `<h2>${state.source === 'wishlist' ? 'Busco' : config.title} — página ${state.page + 1}</h2>`;
   frame.append(binderPage(state.page));
   document.body.append(frame);
-  await Promise.all([...frame.querySelectorAll('img')].map((img) => img.decode().catch(() => {})));
+  await Promise.all([...frame.querySelectorAll('img')].map((img) => img.settled.then(() => img.decode()).catch(() => {})));
   try {
     const url = await toPng(frame, { pixelRatio: 2, cacheBust: false, style: { position: 'static', left: '0', top: '0' } });
     const a = document.createElement('a');

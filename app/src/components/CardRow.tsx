@@ -1,9 +1,9 @@
-import { Image } from 'expo-image';
 import type { ReactNode } from 'react';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
 
 import type { Printing } from '../lib/matcher';
 import { colors } from '../lib/theme';
+import { CardImage } from './CardImage';
 
 type Props = { printing: Printing; right?: ReactNode; onPress?: () => void; subtitle?: string; danger?: boolean };
 
@@ -12,7 +12,7 @@ export function CardRow({ printing, right, onPress, subtitle, danger }: Props) {
     <Pressable
       onPress={onPress}
       style={({ pressed }) => [styles.row, danger && { borderColor: colors.danger }, pressed && onPress && { opacity: 0.7 }]}>
-      <Image source={printing.image} style={styles.thumb} contentFit="cover" transition={150} />
+      <CardImage key={printing.id} printing={printing} style={styles.thumb} contentFit="cover" />
       <View style={styles.info}>
         <Text style={styles.name} numberOfLines={1}>
           {printing.name}
