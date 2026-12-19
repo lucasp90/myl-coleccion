@@ -85,7 +85,7 @@ export default function CollectionScreen() {
   const visible = useMemo(() => {
     const q = normalize(filter);
     if (!q) return rows;
-    return rows.filter((r) => normalize(`${r.printing.name} ${r.printing.saga ?? ''} ${r.printing.editionTitle}`).includes(q));
+    return rows.filter((r) => normalize(`${r.printing.name} ${r.printing.editionTitle} ${r.printing.saga ?? ''}`).includes(q));
   }, [rows, filter]);
 
   const totals = useMemo(
