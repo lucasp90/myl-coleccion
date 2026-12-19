@@ -13,12 +13,14 @@ const thumbUrl = (ed, num) => `https://cdn.jsdelivr.net/gh/lucasp90/mitos-y-leye
 async function loadCatalog() {
   const c = await (await fetch('catalog.json')).json();
   const editions = new Map(c.editions.map(([id, title], order) => [id, { id, title, order }]));
+  const sagas = new Map(Object.entries(c.sagas ?? {}).flatMap(([saga, ids]) => ids.map((id) => [id, saga])));
   const printings = new Map();
   for (const p of c.printings) {
     const [id, ed, number, name, rarity, race, type, , , , , image] = p;
     printings.set(id, {
       id, number, name,
       edition: editions.get(ed),
+      saga: sagas.get(id) ?? '',
       rarity: c.rarities[rarity] ?? '', race: c.races[race] ?? '', type: c.types[type] ?? '',
       image: image ?? imageUrl(ed, number),
       thumb: thumbUrl(ed, number),
@@ -71,11 +73,11 @@ function fillSelect(sel, values) {
 
 function applyFilters() {
   const q = norm($('#q').value.trim());
-  const ed = $('#edition').value, type = $('#type').value, race = $('#race').value, rarity = $('#rarity').value;
+  const saga = $('#saga').value, ed = $('#edition').value, type = $('#type').value, race = $('#race').value, rarity = $('#rarity').value;
   const trade = state.source === 'collection' && $('#trade').checked;
   state.filtered = state.entries.filter(({ p, for_trade }) =>
     (!q || norm(p.name).includes(q)) &&
-    (!ed || p.edition.title === ed) && (!type || p.type === type) &&
+    (!saga || p.saga === saga) && (!ed || p.edition.title === ed) && (!type || p.type === type) &&
     (!race || p.race === race) && (!rarity || p.rarity === rarity) && (!trade || for_trade > 0));
   state.page = 0;
   syncUrl();
@@ -83,7 +85,7 @@ function applyFilters() {
 }
 
 // Los filtros viajan en la URL, así el link compartido abre la carpeta igual que se ve.
-const PARAMS = [['q', '#q'], ['edicion', '#edition'], ['tipo', '#type'], ['raza', '#race'], ['rareza', '#rarity']];
+const PARAMS = [['q', '#q'], ['edicion', '#saga'], ['producto', '#edition'], ['tipo', '#type'], ['raza', '#race'], ['rareza', '#rarity']];
 
 function syncUrl() {
   const params = new URLSearchParams();
@@ -99,6 +101,8 @@ function readUrl() {
   document.querySelectorAll('.tabs button[data-source]').forEach((x) => x.classList.toggle('active', x.dataset.source === source));
   setSource(source);
   for (const [key, sel] of PARAMS) if (params.has(key)) $(sel).value = params.get(key);
+  // Links viejos: "edicion" era el producto.
+  if (params.has('edicion') && !$('#saga').value && !params.has('producto')) $('#edition').value = params.get('edicion');
   $('#trade').checked = params.get('ofrece') === '1';
   applyFilters();
 }
@@ -144,7 +148,7 @@ function binderPage(index) {
 function render() {
   const total = state.filtered.reduce((n, e) => n + e.quantity, 0);
   const what = state.source === 'wishlist' ? 'cartas buscadas' : 'cartas';
-  $('#stats').textContent = `${total} ${what} · ${state.filtered.length} distintas · ${new Set(state.filtered.map((e) => e.p.edition.id)).size} ediciones`;
+  $('#stats').textContent = `${total} ${what} · ${state.filtered.length} distintas · ${new Set(state.filtered.map((e) => e.p.edition.id)).size} productos`;
   $('#binder-view').hidden = state.view !== 'binder';
   $('#list-view').hidden = state.view !== 'list';
 
@@ -163,7 +167,7 @@ function render() {
   const tbody = $('#list');
   tbody.replaceChildren(...state.filtered.map((e) => {
     const tr = document.createElement('tr');
-    for (const [v, cls] of [[e.p.name], [e.p.edition.title], [e.p.number], [e.p.type], [e.p.race], [e.p.rarity], [e.quantity, 'num'], [e.for_trade || '', 'num'], [price(e), 'num']]) {
+    for (const [v, cls] of [[e.p.name], [e.p.saga], [e.p.edition.title], [e.p.number], [e.p.type], [e.p.race], [e.p.rarity], [e.quantity, 'num'], [e.for_trade || '', 'num'], [price(e), 'num']]) {
       const td = document.createElement('td');
       td.textContent = v;
       if (cls) td.className = cls;
@@ -176,11 +180,11 @@ function render() {
 async function exportXlsx() {
   const XLSX = await import('https://cdn.sheetjs.com/xlsx-0.20.3/package/xlsx.mjs');
   const rows = state.filtered.map((e) => ({
-    Carta: e.p.name, Edición: e.p.edition.title, Número: e.p.number, Tipo: e.p.type, Raza: e.p.race,
+    Carta: e.p.name, Edición: e.p.saga, Producto: e.p.edition.title, Número: e.p.number, Tipo: e.p.type, Raza: e.p.race,
     Rareza: e.p.rarity, Cantidad: e.quantity, 'Para cambio': e.for_trade || 0, Precio: e.price ?? '', Imagen: e.p.image,
   }));
   const ws = XLSX.utils.json_to_sheet(rows);
-  ws['!cols'] = [{ wch: 28 }, { wch: 28 }, { wch: 8 }, { wch: 12 }, { wch: 14 }, { wch: 14 }, { wch: 9 }, { wch: 11 }, { wch: 8 }, { wch: 50 }];
+  ws['!cols'] = [{ wch: 28 }, { wch: 16 }, { wch: 28 }, { wch: 8 }, { wch: 12 }, { wch: 14 }, { wch: 14 }, { wch: 9 }, { wch: 11 }, { wch: 8 }, { wch: 50 }];
   const wb = XLSX.utils.book_new();
   const wishlist = state.source === 'wishlist';
   XLSX.utils.book_append_sheet(wb, ws, wishlist ? 'Deseados' : 'Colección');
@@ -318,7 +322,7 @@ async function main() {
   ]);
   state.sources = { collection: toEntries(collection), wishlist: toEntries(wishlist.map((r) => ({ ...r, for_trade: 0 }))) };
 
-  for (const id of ['#q', '#edition', '#type', '#race', '#rarity', '#trade']) $(id).addEventListener('input', applyFilters);
+  for (const id of ['#q', '#saga', '#edition', '#type', '#race', '#rarity', '#trade']) $(id).addEventListener('input', applyFilters);
   document.querySelectorAll('.tabs button[data-source]').forEach((b) => b.addEventListener('click', () => {
     document.querySelectorAll('.tabs button[data-source]').forEach((x) => x.classList.toggle('active', x === b));
     setSource(b.dataset.source);
@@ -343,7 +347,7 @@ function setSource(source) {
   state.source = source;
   state.entries = state.sources[source];
   $('#trade-filter').hidden = source !== 'collection';
-  for (const [sel, key] of [['#edition', (p) => p.edition.title], ['#type', (p) => p.type], ['#race', (p) => p.race], ['#rarity', (p) => p.rarity]]) {
+  for (const [sel, key] of [['#saga', (p) => p.saga], ['#edition', (p) => p.edition.title], ['#type', (p) => p.type], ['#race', (p) => p.race], ['#rarity', (p) => p.rarity]]) {
     const el = $(sel);
     const current = el.value;
     el.replaceChildren(el.options[0]);

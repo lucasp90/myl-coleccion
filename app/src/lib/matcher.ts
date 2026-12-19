@@ -13,6 +13,8 @@ export type CompactCatalog = {
   races: Record<string, string>;
   rarities: Record<string, string>;
   types: Record<string, string>;
+  /** Saga de Primer Bloque → ids de impresión. */
+  sagas?: Record<string, number[]>;
   printings: [
     id: number,
     editionId: number,
@@ -34,6 +36,8 @@ export type Printing = {
   editionId: number;
   editionTitle: string;
   block: string | null;
+  /** Saga de Primer Bloque (Espada Sagrada, Helénica, Hijos de Daana, Dominios de Ra, Halloween). */
+  saga: string | null;
   number: string;
   name: string;
   rarity: string;
@@ -139,11 +143,14 @@ export class Matcher {
   constructor(catalog: CompactCatalog) {
     const editions = new Map(catalog.editions.map(([id, title, , , block]) => [id, { title, block }]));
     catalog.editions.forEach(([id, , count, printed]) => this.editionCount.set(id, printed ?? count));
+    const sagas = new Map<number, string>();
+    for (const [saga, ids] of Object.entries(catalog.sagas ?? {})) for (const id of ids) sagas.set(id, saga);
     this.printings = catalog.printings.map((p) => ({
       id: p[0],
       editionId: p[1],
       editionTitle: editions.get(p[1])?.title ?? '',
       block: editions.get(p[1])?.block ?? null,
+      saga: sagas.get(p[0]) ?? null,
       number: p[2],
       name: p[3],
       rarity: catalog.rarities[String(p[4])] ?? '',

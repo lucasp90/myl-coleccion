@@ -152,6 +152,39 @@ def add_blog_editions(editions, printings, missing, lookups):
             })
 
 
+# Sagas de Primer Bloque. Halloween son los productos de borde rojo; las demás se deducen de la raza
+# o del producto, y las cartas sin raza (oros, armas, tótems, talismanes) heredan la de su nombre.
+RACE_SAGA = {
+    "Caballero": "Espada Sagrada", "Dragón": "Espada Sagrada", "Faerie": "Espada Sagrada",
+    "Héroe": "Helénica", "Olímpico": "Helénica", "Titán": "Helénica",
+    "Defensor": "Hijos de Daana", "Desafiante": "Hijos de Daana", "Sombra": "Hijos de Daana",
+    "Eterno": "Dominios de Ra", "Faraón": "Dominios de Ra", "Sacerdote": "Dominios de Ra",
+}
+HALLOWEEN = {111, 145, 1012}  # Drácula, Inferno: El Camino de Dante, Colmillos del Inframundo
+PRODUCT_SAGA = {
+    **dict.fromkeys([19, 43, 93, 1002], "Espada Sagrada"),
+    **dict.fromkeys([20, 44, 109, 110, 1004, 1005, 1006], "Helénica"),
+    **dict.fromkeys([45, 46, 1001, 1007], "Hijos de Daana"),
+    **dict.fromkeys([21, 47, 1008], "Dominios de Ra"),
+}
+
+
+def assign_sagas(editions, printings, races):
+    pb = [p for p in printings if editions[p["edition_id"]]["block"] == "PB"]
+    by_name = {}
+    for p in pb:
+        if p["edition_id"] in HALLOWEEN:
+            p["saga"] = "Halloween"
+        else:
+            p["saga"] = RACE_SAGA.get(races.get(p["race_id"])) or PRODUCT_SAGA.get(p["edition_id"])
+        if p["saga"]:
+            by_name.setdefault(normalize_key(p["name"]), []).append(p["saga"])
+    for p in pb:
+        sagas = by_name.get(normalize_key(p["name"]))
+        if not p["saga"] and sagas:
+            p["saga"] = max(set(sagas), key=sagas.count)
+
+
 def build(refresh=False):
     RAW.mkdir(parents=True, exist_ok=True)
     DIST.mkdir(parents=True, exist_ok=True)
@@ -201,6 +234,7 @@ def build(refresh=False):
         print(f"[{i}/{len(slugs)}] {slug}: {len(cards)} cartas")
 
     add_blog_editions(editions, printings, missing, lookups)
+    assign_sagas(editions, printings, lookups["races"])
 
     # Una "carta" agrupa todas las impresiones con el mismo nombre normalizado.
     cards = {}
@@ -240,6 +274,11 @@ def build(refresh=False):
             + ([p["image"]] if p["image"] != IMAGE_URL.format(p["edition_id"], p["number"]) else [])
             for p in printings
         ],
+        # Saga de Primer Bloque → ids de impresión.
+        "sagas": {
+            saga: [p["id"] for p in printings if p.get("saga") == saga]
+            for saga in [*dict.fromkeys(RACE_SAGA.values()), "Halloween"]
+        },
     }
     blob = json.dumps(compact, ensure_ascii=False, separators=(",", ":"))
     for target in (ROOT / "app" / "assets" / "catalog.json",):
