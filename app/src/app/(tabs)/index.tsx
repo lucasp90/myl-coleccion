@@ -6,11 +6,11 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 
 import { CardRow, Stepper } from '../../components/CardRow';
 import { PrintingPicker } from '../../components/PrintingPicker';
-import { getMatcher } from '../../lib/catalog';
+import { getMatcher, getPrinting } from '../../lib/catalog';
 import type { Match } from '../../lib/matcher';
 import { usePending, type PendingItem } from '../../lib/pending';
 import { identify, isConfident } from '../../lib/scanner';
-import { addToCollection } from '../../lib/supabase';
+import { addToCollection, removeFromCollection } from '../../lib/supabase';
 import { colors } from '../../lib/theme';
 
 const AUTO_INTERVAL_MS = 1200;
@@ -19,7 +19,8 @@ export default function ScanScreen() {
   const [permission, requestPermission] = useCameraPermissions();
   const camera = useRef<CameraView>(null);
   const focused = useIsFocused();
-  const { items, add, setQuantity, replace, subtract } = usePending();
+  const { items, mode, setMode, add, setQuantity, replace, subtract } = usePending();
+  const sign = mode === 'remove' ? '−1' : '+1';
 
   const [ready, setReady] = useState(false);
   const [busy, setBusy] = useState(false);
@@ -67,7 +68,7 @@ export default function ScanScreen() {
           lastAdded.current = top.printing.id;
           add(top.printing, matches.map((m) => m.printing));
           Vibration.vibrate(60);
-          setMessage(`+1 ${top.printing.name} (${top.printing.editionTitle})`);
+          setMessage(`${sign} ${top.printing.name} (${top.printing.editionTitle})`);
         } else {
           setSuggestions(matches);
           setMessage(isConfident(matches) ? 'Tocá la carta para sumarla' : '¿Es alguna de estas?');
@@ -79,7 +80,7 @@ export default function ScanScreen() {
         setBusy(false);
       }
     },
-    [add],
+    [add, sign],
   );
 
   useEffect(() => {
@@ -90,14 +91,33 @@ export default function ScanScreen() {
 
   async function save() {
     if (!items.length) return;
-    const batch = items;
+    const adds = items.filter((i) => !i.remove);
+    const removes = items.filter((i) => i.remove);
+    const rows = (list: PendingItem[]) => list.map((i) => ({ printing_id: i.printing.id, quantity: i.quantity }));
+    const count = (list: PendingItem[]) => list.reduce((n, i) => n + i.quantity, 0);
     setSaving(true);
     try {
-      await addToCollection(batch.map((i) => ({ printing_id: i.printing.id, quantity: i.quantity })));
-      const total = batch.reduce((n, i) => n + i.quantity, 0);
-      subtract(batch);
+      const done: string[] = [];
+      if (adds.length) {
+        await addToCollection(rows(adds));
+        subtract(adds);
+        done.push(`Se sumaron ${count(adds)} cartas.`);
+      }
+      if (removes.length) {
+        const missing = await removeFromCollection(rows(removes));
+        subtract(removes);
+        const absent = missing.reduce((n, m) => n + m.missing, 0);
+        done.push(`Se quitaron ${count(removes) - absent} cartas.`);
+        if (missing.length) {
+          const names = missing.map((m) => {
+            const p = getPrinting(m.printing_id);
+            return `• ${p ? `${p.name} (${p.editionTitle})` : m.printing_id}: ${m.missing}`;
+          });
+          done.push(`No estaban en tu colección:\n${names.join('\n')}`);
+        }
+      }
       setSuggestions([]);
-      Alert.alert('Colección actualizada', `Se guardaron ${total} cartas.`);
+      Alert.alert('Colección actualizada', done.join('\n\n'));
     } catch (e) {
       Alert.alert('No se pudo guardar', (e as Error).message);
     } finally {
@@ -107,7 +127,15 @@ export default function ScanScreen() {
 
   if (!permission) return <View style={styles.container} />;
 
-  const pendingCount = items.reduce((n, i) => n + i.quantity, 0);
+  const addCount = items.reduce((n, i) => n + (i.remove ? 0 : i.quantity), 0);
+  const removeCount = items.reduce((n, i) => n + (i.remove ? i.quantity : 0), 0);
+
+  function changeMode(next: typeof mode) {
+    setMode(next);
+    setSuggestions([]);
+    lastAdded.current = null;
+    setMessage(next === 'remove' ? 'Modo quitar: las cartas que escanees se restan de tu colección' : 'Apuntá a la carta y tocá Escanear');
+  }
 
   return (
     <SafeAreaView style={styles.container} edges={['top']}>
@@ -122,7 +150,7 @@ export default function ScanScreen() {
         ) : (
           <>
             {focused && <CameraView ref={camera} style={StyleSheet.absoluteFill} facing="back" />}
-            <View pointerEvents="none" style={styles.frame} />
+            <View pointerEvents="none" style={[styles.frame, mode === 'remove' && { borderColor: colors.danger }]} />
             <View style={styles.overlayTop}>
               <Text style={styles.overlayTxt} numberOfLines={2}>
                 {ready ? message : 'Cargando catálogo…'}
@@ -166,7 +194,7 @@ export default function ScanScreen() {
               onPress={() => {
                 add(item.printing, suggestions.map((m) => m.printing));
                 setSuggestions([]);
-                setMessage(`+1 ${item.printing.name}`);
+                setMessage(`${sign} ${item.printing.name}`);
               }}>
               <Text style={styles.suggestionName} numberOfLines={1}>
                 {item.printing.name}
@@ -180,7 +208,18 @@ export default function ScanScreen() {
       )}
 
       <View style={styles.pendingHeader}>
-        <Text style={styles.sectionTitle}>Para agregar ({pendingCount})</Text>
+        <View style={styles.modes}>
+          {(['add', 'remove'] as const).map((m) => (
+            <Pressable
+              key={m}
+              style={[styles.mode, mode === m && { backgroundColor: m === 'remove' ? colors.danger : colors.accent }]}
+              onPress={() => changeMode(m)}>
+              <Text style={[styles.modeTxt, mode === m && { color: colors.bg }]}>
+                {m === 'add' ? `Agregar (${addCount})` : `Quitar (${removeCount})`}
+              </Text>
+            </Pressable>
+          ))}
+        </View>
         <Pressable style={[styles.primary, !items.length && { opacity: 0.4 }]} onPress={save} disabled={!items.length || saving}>
           {saving ? <ActivityIndicator color={colors.bg} /> : <Text style={styles.primaryTxt}>Guardar</Text>}
         </Pressable>
@@ -195,7 +234,9 @@ export default function ScanScreen() {
           <CardRow
             printing={item.printing}
             onPress={() => !saving && setEditing(item)}
-            right={<Stepper value={item.quantity} onChange={(q) => setQuantity(item.key, q)} />}
+            subtitle={item.remove ? 'Se quita de la colección' : undefined}
+            danger={item.remove}
+            right={<Stepper value={item.quantity} onChange={(q) => !saving && setQuantity(item.key, q)} />}
           />
         )}
       />
@@ -255,7 +296,9 @@ const styles = StyleSheet.create({
     paddingHorizontal: 10,
     paddingTop: 8,
   },
-  sectionTitle: { color: colors.text, fontSize: 16, fontWeight: '700' },
+  modes: { flexDirection: 'row', borderRadius: 8, borderWidth: 1, borderColor: colors.border, overflow: 'hidden' },
+  mode: { paddingVertical: 8, paddingHorizontal: 12 },
+  modeTxt: { color: colors.text, fontWeight: '600' },
   list: { flex: 1 },
   empty: { color: colors.muted, textAlign: 'center', marginTop: 16, paddingHorizontal: 24 },
 });

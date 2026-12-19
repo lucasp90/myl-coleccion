@@ -34,6 +34,15 @@ export async function addToCollection(items: { printing_id: number; quantity: nu
   if (error) throw error;
 }
 
+/** Resta del lote lo que haya; devuelve lo que no estaba en la colección. */
+export async function removeFromCollection(
+  items: { printing_id: number; quantity: number }[],
+): Promise<{ printing_id: number; missing: number }[]> {
+  const { data, error } = await supabase.rpc('remove_from_collection', { items });
+  if (error) throw error;
+  return data ?? [];
+}
+
 export async function fetchCollection(): Promise<CollectionRow[]> {
   const { data: auth } = await supabase.auth.getUser();
   const rows: CollectionRow[] = [];

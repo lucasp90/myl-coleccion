@@ -5,11 +5,13 @@ import { Pressable, StyleSheet, Text, View } from 'react-native';
 import type { Printing } from '../lib/matcher';
 import { colors } from '../lib/theme';
 
-type Props = { printing: Printing; right?: ReactNode; onPress?: () => void; subtitle?: string };
+type Props = { printing: Printing; right?: ReactNode; onPress?: () => void; subtitle?: string; danger?: boolean };
 
-export function CardRow({ printing, right, onPress, subtitle }: Props) {
+export function CardRow({ printing, right, onPress, subtitle, danger }: Props) {
   return (
-    <Pressable onPress={onPress} style={({ pressed }) => [styles.row, pressed && onPress && { opacity: 0.7 }]}>
+    <Pressable
+      onPress={onPress}
+      style={({ pressed }) => [styles.row, danger && { borderColor: colors.danger }, pressed && onPress && { opacity: 0.7 }]}>
       <Image source={printing.image} style={styles.thumb} contentFit="cover" transition={150} />
       <View style={styles.info}>
         <Text style={styles.name} numberOfLines={1}>
@@ -18,7 +20,7 @@ export function CardRow({ printing, right, onPress, subtitle }: Props) {
         <Text style={styles.meta} numberOfLines={1}>
           {printing.editionTitle} · #{printing.number}
         </Text>
-        <Text style={styles.meta} numberOfLines={1}>
+        <Text style={[styles.meta, danger && { color: colors.danger }]} numberOfLines={1}>
           {subtitle ?? [printing.type, printing.race, printing.rarity].filter(Boolean).join(' · ')}
         </Text>
       </View>
