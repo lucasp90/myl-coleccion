@@ -46,11 +46,18 @@ def fetch(url, retries=5):
             time.sleep(2 * (attempt + 1))
 
 
+BLOCKS = {"PB", "PE", "FX", "2B", "LBF", "IMP"}
+
+
 def edition_slugs():
+    """Slugs de edición y su bloque, tomado del prefijo del selector ("PB - Helénica")."""
     html = fetch(EDITIONS_PAGE)
     slugs = set(re.findall(r'value="([^"]+)"', html))
-    pb = set(re.findall(r'value="([^"]+)"[^>]*>\s*PB - ', html))
-    return sorted(s for s in slugs - {"Todo", "todas", ""} if "{" not in s), pb
+    blocks = {}
+    for slug, code in re.findall(r'value="([^"]+)"[^>]*>\s*([A-Z0-9]+) - ', html):
+        if code in BLOCKS:
+            blocks.setdefault(slug, code)
+    return sorted(s for s in slugs - {"Todo", "todas", ""} if "{" not in s), blocks
 
 
 def fetch_edition(slug, refresh):
@@ -97,10 +104,10 @@ def to_int(v):
         return None
 
 
-def add_blog_editions(editions, printings, missing, pb_slugs, rarities):
+def add_blog_editions(editions, printings, missing, rarities):
     """Ediciones que la API no tiene, transcritas de las imágenes de blog.myl.cl."""
     # Raza y tipo se copian de una impresión con el mismo nombre; las de Primer Bloque tienen prioridad.
-    pb_ids = {e["id"] for e in editions.values() if e["slug"] in pb_slugs}
+    pb_ids = {e["id"] for e in editions.values() if e["block"] == "PB"}
     known = {}
     for p in sorted(printings, key=lambda p: p["edition_id"] in pb_ids):
         known[normalize_key(p["name"])] = p
@@ -118,6 +125,7 @@ def add_blog_editions(editions, printings, missing, pb_slugs, rarities):
             "image": None,
             "card_count": len(ed["printings"]),
             "printed_total": ed.get("printed_total"),
+            "block": "PB",
             "source": ed["source"],
         }
         # [id, número, nombre, imagen, rareza?] — la rareza solo cuando el pie la imprime ("350/320 S").
@@ -143,7 +151,7 @@ def add_blog_editions(editions, printings, missing, pb_slugs, rarities):
 def build(refresh=False):
     RAW.mkdir(parents=True, exist_ok=True)
     DIST.mkdir(parents=True, exist_ok=True)
-    slugs, pb_slugs = edition_slugs()
+    slugs, blocks = edition_slugs()
     print(f"{len(slugs)} ediciones listadas")
 
     editions, printings, missing = {}, [], []
@@ -168,6 +176,7 @@ def build(refresh=False):
             "release_date": ed.get("date_release"),
             "image": ed.get("image"),
             "card_count": len(cards),
+            "block": blocks.get(slug) or ("IMP" if ed["title"].startswith("IMP - ") else None),
         }
         for c in cards:
             printings.append({
@@ -187,7 +196,7 @@ def build(refresh=False):
             })
         print(f"[{i}/{len(slugs)}] {slug}: {len(cards)} cartas")
 
-    add_blog_editions(editions, printings, missing, pb_slugs, lookups["rarities"])
+    add_blog_editions(editions, printings, missing, lookups["rarities"])
 
     # Una "carta" agrupa todas las impresiones con el mismo nombre normalizado.
     cards = {}
@@ -211,9 +220,9 @@ def build(refresh=False):
     (DIST / "catalog.json").write_text(json.dumps(catalog, ensure_ascii=False), "utf-8")
 
     compact = {
-        # [id, title, card_count, printed_total?]
+        # [id, title, card_count, printed_total, block] (printed_total y block pueden ser null)
         "editions": [
-            [e["id"], e["title"], e["card_count"]] + ([e["printed_total"]] if e.get("printed_total") else [])
+            [e["id"], e["title"], e["card_count"], e.get("printed_total"), e["block"]]
             for e in catalog["editions"]
         ],
         "races": lookups["races"],

@@ -1,12 +1,13 @@
 import { useFocusEffect } from 'expo-router';
 import { useCallback, useMemo, useState } from 'react';
-import { Alert, FlatList, RefreshControl, StyleSheet, Text, View } from 'react-native';
+import { Alert, FlatList, Linking, RefreshControl, StyleSheet, Text, View } from 'react-native';
 
 import { CardRow, Stepper } from '../../components/CardRow';
 import { getPrinting } from '../../lib/catalog';
 import type { Printing } from '../../lib/matcher';
 import { fetchCollection, fetchWishlist, setWishlistQuantity, type WishlistRow } from '../../lib/supabase';
 import { colors } from '../../lib/theme';
+import { tradeckUrl } from '../../lib/tradeck';
 
 type Entry = WishlistRow & { printing: Printing; owned: number };
 
@@ -67,6 +68,10 @@ export default function WishlistScreen() {
         renderItem={({ item }) => (
           <CardRow
             printing={item.printing}
+            onPress={() => {
+              const url = tradeckUrl(item.printing);
+              if (url) Linking.openURL(url);
+            }}
             subtitle={item.owned ? `Ya tenés ${item.owned}` : undefined}
             right={<Stepper value={item.quantity} onChange={(q) => changeQty(item, q)} />}
           />

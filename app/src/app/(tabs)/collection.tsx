@@ -2,6 +2,7 @@ import { useFocusEffect, useNavigation } from 'expo-router';
 import { useCallback, useLayoutEffect, useMemo, useState } from 'react';
 import { Alert, FlatList, Linking, Pressable, RefreshControl, StyleSheet, Text, TextInput, View } from 'react-native';
 
+import { CardDetail, formatPrice, type CardDetailValue } from '../../components/CardDetail';
 import { CardRow, Stepper } from '../../components/CardRow';
 import { getPrinting } from '../../lib/catalog';
 import { normalize, type Printing } from '../../lib/matcher';
@@ -17,6 +18,7 @@ export default function CollectionScreen() {
   const [rows, setRows] = useState<Entry[]>([]);
   const [loading, setLoading] = useState(false);
   const [filter, setFilter] = useState('');
+  const [editing, setEditing] = useState<Entry | null>(null);
 
   const load = useCallback(async () => {
     setLoading(true);
@@ -80,6 +82,23 @@ export default function CollectionScreen() {
     }
   }
 
+  async function saveDetail(entry: Entry, value: CardDetailValue) {
+    setEditing(null);
+    // Solo lo que cambió, para no pisar con datos viejos lo que otro dispositivo haya actualizado.
+    const patch: Partial<CardDetailValue> = {};
+    if (value.price !== entry.price) patch.price = value.price;
+    if (value.for_trade !== entry.for_trade) patch.for_trade = value.for_trade;
+    if (!Object.keys(patch).length) return;
+    const previous = rows;
+    setRows((rs) => rs.map((r) => (r === entry ? { ...r, ...patch } : r)));
+    try {
+      await updateRow(entry.printing_id, patch);
+    } catch (e) {
+      setRows(previous);
+      Alert.alert('No se pudo actualizar', (e as Error).message);
+    }
+  }
+
   return (
     <View style={styles.container}>
       <Text style={styles.totals}>
@@ -101,18 +120,29 @@ export default function CollectionScreen() {
         renderItem={({ item }) => (
           <CardRow
             printing={item.printing}
-            onPress={() =>
-              Alert.alert('¿Ofrecer para cambio/venta?', item.printing.name, [
-                { text: 'Cancelar', style: 'cancel' },
-                { text: 'No ofrecer', onPress: () => updateRow(item.printing_id, { for_trade: 0 }).then(load) },
-                { text: `Ofrecer ${item.quantity}`, onPress: () => updateRow(item.printing_id, { for_trade: item.quantity }).then(load) },
-              ])
+            onPress={() => setEditing(item)}
+            subtitle={
+              item.for_trade || item.price != null
+                ? [item.for_trade ? `Ofrecida: ${item.for_trade}` : '', item.price != null ? formatPrice(item.price) : '']
+                    .filter(Boolean)
+                    .join(' · ')
+                : undefined
             }
-            subtitle={item.for_trade ? `Ofrecida: ${item.for_trade}` : undefined}
             right={<Stepper value={item.quantity} onChange={(q) => changeQty(item, q)} />}
           />
         )}
       />
+      {editing ? (
+        <CardDetail
+          key={editing.printing_id}
+          printing={editing.printing}
+          quantity={editing.quantity}
+          price={editing.price}
+          forTrade={editing.for_trade}
+          onClose={() => setEditing(null)}
+          onSave={(value) => saveDetail(editing, value)}
+        />
+      ) : null}
     </View>
   );
 }
