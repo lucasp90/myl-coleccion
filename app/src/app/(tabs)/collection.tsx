@@ -44,7 +44,10 @@ export default function CollectionScreen() {
 
   const share = useCallback(() => {
     const cards = rows.reduce((n, r) => n + r.quantity, 0);
-    const offered = rows.filter((r) => r.for_trade > 0);
+    // Si bajaste la cantidad con el stepper, no se puede ofrecer más de lo que tenés.
+    const offered = rows
+      .map((r) => ({ ...r, for_trade: Math.min(r.for_trade, r.quantity) }))
+      .filter((r) => r.for_trade > 0);
     const MAX = 30;
     const lines = offered.slice(0, MAX).map((r) => {
       const p = r.printing;
