@@ -1,9 +1,9 @@
-import { Image } from 'expo-image';
 import { FlatList, Modal, Pressable, StyleSheet, Text, View } from 'react-native';
 
 import { otherPrintings } from '../lib/catalog';
 import type { Printing } from '../lib/matcher';
 import { colors } from '../lib/theme';
+import { CardImage } from './CardImage';
 
 type Props = {
   current: Printing | null;
@@ -32,7 +32,7 @@ export function PrintingPicker({ current, candidates, onPick, onClose }: Props) 
               <Pressable
                 style={[styles.option, item.id === current.id && styles.selected]}
                 onPress={() => onPick(item)}>
-                <Image source={item.image} style={styles.img} contentFit="contain" />
+                <CardImage printing={item} style={styles.img} contentFit="contain" />
                 <Text style={styles.name} numberOfLines={1}>
                   {item.name}
                 </Text>
