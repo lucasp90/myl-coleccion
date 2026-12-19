@@ -2,7 +2,7 @@ import { config } from './config.js';
 
 const PER_PAGE = 9;
 const $ = (s) => document.querySelector(s);
-const state = { entries: [], filtered: [], page: 0, view: 'binder', catalog: null };
+const state = { entries: [], filtered: [], page: 0, view: 'binder', source: 'collection', sources: {} };
 
 const norm = (s) => s.toLowerCase().normalize('NFKD').replace(/[\u0300-\u036f]/g, '');
 const imageUrl = (ed, num) => `https://api.myl.cl/static/cards/${ed}/${num}.png`;
@@ -23,13 +23,21 @@ async function loadCatalog() {
   return { editions, printings };
 }
 
-async function loadCollection(catalog) {
-  if (!config.supabaseUrl || !config.supabaseAnonKey) return demoCollection(catalog);
-  const { createClient } = await import('https://esm.sh/@supabase/supabase-js@2');
-  const sb = createClient(config.supabaseUrl, config.supabaseAnonKey);
+let client;
+async function supabaseClient() {
+  if (!client) {
+    const { createClient } = await import('https://esm.sh/@supabase/supabase-js@2');
+    client = createClient(config.supabaseUrl, config.supabaseAnonKey);
+  }
+  return client;
+}
+
+async function loadRows(catalog, table, columns) {
+  if (!config.supabaseUrl || !config.supabaseAnonKey) return demoCollection(catalog, table === 'wishlist' ? 15 : 60);
+  const sb = await supabaseClient();
   const rows = [];
   for (let from = 0; ; from += 1000) {
-    let q = sb.from('collection').select('printing_id, quantity, for_trade, price').gt('quantity', 0).range(from, from + 999);
+    let q = sb.from(table).select(columns).gt('quantity', 0).range(from, from + 999);
     if (config.ownerId) q = q.eq('owner', config.ownerId);
     const { data, error } = await q;
     if (error) throw error;
@@ -39,13 +47,13 @@ async function loadCollection(catalog) {
   return rows;
 }
 
-function demoCollection(catalog) {
+function demoCollection(catalog, count) {
   $('#demo').hidden = false;
   const ids = [...catalog.printings.keys()];
   const rows = [];
-  let seed = 42;
+  let seed = 42 + count;
   const rand = () => ((seed = (seed * 16807) % 2147483647) / 2147483647);
-  for (let i = 0; i < 60; i++) {
+  for (let i = 0; i < count; i++) {
     rows.push({ printing_id: ids[Math.floor(rand() * ids.length)], quantity: 1 + Math.floor(rand() * 3), for_trade: rand() > 0.7 ? 1 : 0 });
   }
   return rows;
@@ -60,7 +68,7 @@ function fillSelect(sel, values) {
 function applyFilters() {
   const q = norm($('#q').value.trim());
   const ed = $('#edition').value, type = $('#type').value, race = $('#race').value, rarity = $('#rarity').value;
-  const trade = $('#trade').checked;
+  const trade = state.source === 'collection' && $('#trade').checked;
   state.filtered = state.entries.filter(({ p, for_trade }) =>
     (!q || norm(p.name).includes(q)) &&
     (!ed || p.edition.title === ed) && (!type || p.type === type) &&
@@ -97,7 +105,8 @@ function binderPage(index) {
 
 function render() {
   const total = state.filtered.reduce((n, e) => n + e.quantity, 0);
-  $('#stats').textContent = `${total} cartas · ${state.filtered.length} distintas · ${new Set(state.filtered.map((e) => e.p.edition.id)).size} ediciones`;
+  const what = state.source === 'wishlist' ? 'cartas buscadas' : 'cartas';
+  $('#stats').textContent = `${total} ${what} · ${state.filtered.length} distintas · ${new Set(state.filtered.map((e) => e.p.edition.id)).size} ediciones`;
   $('#binder-view').hidden = state.view !== 'binder';
   $('#list-view').hidden = state.view !== 'list';
 
@@ -135,8 +144,9 @@ async function exportXlsx() {
   const ws = XLSX.utils.json_to_sheet(rows);
   ws['!cols'] = [{ wch: 28 }, { wch: 28 }, { wch: 8 }, { wch: 12 }, { wch: 14 }, { wch: 14 }, { wch: 9 }, { wch: 11 }, { wch: 8 }, { wch: 50 }];
   const wb = XLSX.utils.book_new();
-  XLSX.utils.book_append_sheet(wb, ws, 'Colección');
-  XLSX.writeFile(wb, `coleccion-myl-${new Date().toISOString().slice(0, 10)}.xlsx`);
+  const wishlist = state.source === 'wishlist';
+  XLSX.utils.book_append_sheet(wb, ws, wishlist ? 'Deseados' : 'Colección');
+  XLSX.writeFile(wb, `${wishlist ? 'deseados' : 'coleccion'}-myl-${new Date().toISOString().slice(0, 10)}.xlsx`);
 }
 
 async function exportPng() {
@@ -144,7 +154,7 @@ async function exportPng() {
   const frame = document.createElement('div');
   frame.className = 'export-frame';
   frame.style.cssText = 'position:fixed;left:-10000px;top:0;width:620px';
-  frame.innerHTML = `<h2>${config.title} — página ${state.page + 1}</h2>`;
+  frame.innerHTML = `<h2>${state.source === 'wishlist' ? 'Busco' : config.title} — página ${state.page + 1}</h2>`;
   frame.append(binderPage(state.page));
   document.body.append(frame);
   await Promise.all([...frame.querySelectorAll('img')].map((img) => img.decode().catch(() => {})));
@@ -163,19 +173,24 @@ async function main() {
   document.title = config.title;
   $('#title').textContent = config.title;
   const catalog = await loadCatalog();
-  const rows = await loadCollection(catalog);
-  state.entries = rows
+  const toEntries = (rows) => rows
     .map((r) => ({ ...r, p: catalog.printings.get(r.printing_id) }))
     .filter((e) => e.p)
     .sort((a, b) => a.p.edition.order - b.p.edition.order || a.p.number.localeCompare(b.p.number));
+  const [collection, wishlist] = await Promise.all([
+    loadRows(catalog, 'collection', 'printing_id, quantity, for_trade, price'),
+    // Si la tabla todavía no existe (migración sin aplicar), la colección se muestra igual.
+    loadRows(catalog, 'wishlist', 'printing_id, quantity').catch((e) => { console.warn(e); return []; }),
+  ]);
+  state.sources = { collection: toEntries(collection), wishlist: toEntries(wishlist.map((r) => ({ ...r, for_trade: 0 }))) };
 
-  fillSelect($('#edition'), new Set(state.entries.map((e) => e.p.edition.title)));
-  fillSelect($('#type'), new Set(state.entries.map((e) => e.p.type)));
-  fillSelect($('#race'), new Set(state.entries.map((e) => e.p.race)));
-  fillSelect($('#rarity'), new Set(state.entries.map((e) => e.p.rarity)));
   for (const id of ['#q', '#edition', '#type', '#race', '#rarity', '#trade']) $(id).addEventListener('input', applyFilters);
-  document.querySelectorAll('.tabs button').forEach((b) => b.addEventListener('click', () => {
-    document.querySelectorAll('.tabs button').forEach((x) => x.classList.toggle('active', x === b));
+  document.querySelectorAll('.tabs button[data-source]').forEach((b) => b.addEventListener('click', () => {
+    document.querySelectorAll('.tabs button[data-source]').forEach((x) => x.classList.toggle('active', x === b));
+    setSource(b.dataset.source);
+  }));
+  document.querySelectorAll('.tabs button[data-view]').forEach((b) => b.addEventListener('click', () => {
+    document.querySelectorAll('.tabs button[data-view]').forEach((x) => x.classList.toggle('active', x === b));
     state.view = b.dataset.view;
     render();
   }));
@@ -185,6 +200,20 @@ async function main() {
   $('#export-png').onclick = exportPng;
   $('#zoom').onclick = () => $('#zoom').close();
   window.addEventListener('resize', render);
+  setSource('collection');
+}
+
+function setSource(source) {
+  state.source = source;
+  state.entries = state.sources[source];
+  $('#trade-filter').hidden = source !== 'collection';
+  for (const [sel, key] of [['#edition', (p) => p.edition.title], ['#type', (p) => p.type], ['#race', (p) => p.race], ['#rarity', (p) => p.rarity]]) {
+    const el = $(sel);
+    const current = el.value;
+    el.replaceChildren(el.options[0]);
+    fillSelect(el, new Set(state.entries.map((e) => key(e.p))));
+    el.value = [...el.options].some((o) => o.value === current) ? current : '';
+  }
   applyFilters();
 }
 
