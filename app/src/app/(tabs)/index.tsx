@@ -236,7 +236,7 @@ export default function ScanScreen() {
             onPress={() => !saving && setEditing(item)}
             subtitle={item.remove ? 'Se quita de la colección' : undefined}
             danger={item.remove}
-            right={<Stepper value={item.quantity} onChange={(q) => setQuantity(item.key, q)} />}
+            right={<Stepper value={item.quantity} onChange={(q) => !saving && setQuantity(item.key, q)} />}
           />
         )}
       />
