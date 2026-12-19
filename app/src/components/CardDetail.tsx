@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { Linking, Modal, Pressable, StyleSheet, Text, TextInput, View } from 'react-native';
+import { Alert, Linking, Modal, Pressable, StyleSheet, Text, TextInput, View } from 'react-native';
 
 import type { Printing } from '../lib/matcher';
 import { colors } from '../lib/theme';
@@ -71,7 +71,11 @@ export function CardDetail({ printing, quantity, price: initialPrice, forTrade: 
               <Text style={styles.cancel}>Cancelar</Text>
             </Pressable>
             <Pressable
-              onPress={() => onSave({ price: parsePrice(price), for_trade: forTrade })}
+              onPress={() => {
+                const parsed = parsePrice(price);
+                if (price.trim() && parsed === null) return Alert.alert('Precio inválido', 'Usá un formato como 2.000 o 2.000,50.');
+                onSave({ price: parsed, for_trade: forTrade });
+              }}
               style={[styles.button, styles.primary]}>
               <Text style={styles.save}>Guardar</Text>
             </Pressable>
