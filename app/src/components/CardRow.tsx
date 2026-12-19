@@ -18,7 +18,7 @@ export function CardRow({ printing, right, onPress, subtitle, danger }: Props) {
           {printing.name}
         </Text>
         <Text style={styles.meta} numberOfLines={1}>
-          {printing.editionTitle} · #{printing.number}
+          {[printing.saga, printing.editionTitle, `#${printing.number}`].filter(Boolean).join(' · ')}
         </Text>
         <Text style={[styles.meta, danger && { color: colors.danger }]} numberOfLines={1}>
           {subtitle ?? [printing.type, printing.race, printing.rarity].filter(Boolean).join(' · ')}
