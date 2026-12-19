@@ -70,3 +70,37 @@ export async function deleteRow(printingId: number) {
     .eq('printing_id', printingId);
   if (error) throw error;
 }
+
+export type WishlistRow = { printing_id: number; quantity: number; notes: string | null };
+
+async function ownerId() {
+  const { data: auth } = await supabase.auth.getUser();
+  return auth.user?.id ?? '';
+}
+
+export async function fetchWishlist(): Promise<WishlistRow[]> {
+  const { data, error } = await supabase
+    .from('wishlist')
+    .select('printing_id, quantity, notes')
+    .eq('owner', await ownerId());
+  if (error) throw error;
+  return data ?? [];
+}
+
+/** Agrega la impresión a deseados; si ya estaba, la deja como está. */
+export async function addToWishlist(printingId: number) {
+  const { error } = await supabase
+    .from('wishlist')
+    .upsert({ printing_id: printingId }, { onConflict: 'owner,printing_id', ignoreDuplicates: true });
+  if (error) throw error;
+}
+
+export async function setWishlistQuantity(printingId: number, quantity: number) {
+  const owner = await ownerId();
+  const query =
+    quantity > 0
+      ? supabase.from('wishlist').update({ quantity })
+      : supabase.from('wishlist').delete();
+  const { error } = await query.eq('owner', owner).eq('printing_id', printingId);
+  if (error) throw error;
+}

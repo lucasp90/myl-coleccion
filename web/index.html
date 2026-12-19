@@ -14,12 +14,19 @@
   </header>
 
   <section class="toolbar">
+    <div class="tabs" role="tablist">
+      <button data-source="collection" class="active">Colección</button>
+      <button data-source="wishlist">Deseados</button>
+    </div>
+  </section>
+
+  <section class="toolbar">
     <input id="q" type="search" placeholder="Buscar carta…" />
     <select id="edition"><option value="">Todas las ediciones</option></select>
     <select id="type"><option value="">Todos los tipos</option></select>
     <select id="race"><option value="">Todas las razas</option></select>
     <select id="rarity"><option value="">Todas las rarezas</option></select>
-    <label class="check"><input id="trade" type="checkbox" /> Solo ofrecidas</label>
+    <label id="trade-filter" class="check"><input id="trade" type="checkbox" /> Solo ofrecidas</label>
   </section>
 
   <section class="toolbar">

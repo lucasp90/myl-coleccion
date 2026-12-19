@@ -39,6 +39,13 @@ export default function TabLayout() {
         }}
       />
       <Tabs.Screen
+        name="wishlist"
+        options={{
+          title: 'Deseados',
+          tabBarIcon: ({ color, size }) => <Ionicons name="heart" color={color as string} size={size} />,
+        }}
+      />
+      <Tabs.Screen
         name="collection"
         options={{
           title: 'Mi colección',
