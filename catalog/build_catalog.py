@@ -104,14 +104,14 @@ def to_int(v):
         return None
 
 
-def add_blog_editions(editions, printings, missing, rarities):
+def add_blog_editions(editions, printings, missing, lookups):
     """Ediciones que la API no tiene, transcritas de las imágenes de blog.myl.cl."""
     # Raza y tipo se copian de una impresión con el mismo nombre; las de Primer Bloque tienen prioridad.
     pb_ids = {e["id"] for e in editions.values() if e["block"] == "PB"}
     known = {}
     for p in sorted(printings, key=lambda p: p["edition_id"] in pb_ids):
         known[normalize_key(p["name"])] = p
-    rarity_ids = {name: rid for rid, name in rarities.items()}
+    ids = {key: {name: i for i, name in lookups[key].items()} for key in ("rarities", "races", "types")}
     for ed in json.loads(BLOG_EDITIONS.read_text("utf-8")):
         if any(e["slug"] == ed["slug"] for e in editions.values()):
             continue
@@ -128,8 +128,12 @@ def add_blog_editions(editions, printings, missing, rarities):
             "block": "PB",
             "source": ed["source"],
         }
-        # [id, número, nombre, imagen, rareza?] — la rareza solo cuando el pie la imprime ("350/320 S").
-        for pid, number, name, image, *rarity in ed["printings"]:
+        # [id, número, nombre, imagen, extra?] — extra es la rareza cuando el pie la imprime ("350/320 S"),
+        # o {"race", "type", "rarity"} para cartas nuevas que no tienen otra impresión de donde copiarlos.
+        for pid, number, name, image, *rest in ed["printings"]:
+            extra = rest[0] if rest else {}
+            if isinstance(extra, str):
+                extra = {"rarity": extra}
             ref = known.get(normalize_key(name), {})
             printings.append({
                 "id": pid,
@@ -137,9 +141,9 @@ def add_blog_editions(editions, printings, missing, rarities):
                 "number": number,
                 "slug": None,
                 "name": name,
-                "rarity_id": rarity_ids[rarity[0]] if rarity else None,
-                "race_id": ref.get("race_id"),
-                "type_id": ref.get("type_id"),
+                "rarity_id": ids["rarities"][extra["rarity"]] if "rarity" in extra else None,
+                "race_id": ids["races"][extra["race"]] if "race" in extra else ref.get("race_id"),
+                "type_id": ids["types"][extra["type"]] if "type" in extra else ref.get("type_id"),
                 "cost": None,
                 "damage": None,
                 "ability": "",
@@ -196,7 +200,7 @@ def build(refresh=False):
             })
         print(f"[{i}/{len(slugs)}] {slug}: {len(cards)} cartas")
 
-    add_blog_editions(editions, printings, missing, lookups["rarities"])
+    add_blog_editions(editions, printings, missing, lookups)
 
     # Una "carta" agrupa todas las impresiones con el mismo nombre normalizado.
     cards = {}

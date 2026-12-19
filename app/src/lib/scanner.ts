@@ -2,7 +2,7 @@ import { ImageManipulator, SaveFormat } from 'expo-image-manipulator';
 import { extractTextFromImage } from 'expo-text-extractor';
 
 import { getMatcher } from './catalog';
-import type { Match } from './matcher';
+import { cardKey, type Match } from './matcher';
 
 async function render(uri: string, rotate: number) {
   const ctx = ImageManipulator.manipulate(uri);
@@ -31,7 +31,7 @@ export async function identify(photoUri: string, limit = 5): Promise<{ matches: 
 export function isConfident(matches: Match[]): boolean {
   const [first, ...rest] = matches;
   if (!first || first.score < 14) return false;
-  const sameCard = (m: Match) => m.printing.name === first.printing.name;
+  const sameCard = (m: Match) => cardKey(m.printing.name) === cardKey(first.printing.name);
   if (rest.some((m) => sameCard(m) && m.printing.editionId === first.printing.editionId && m.score >= first.score)) {
     return false;
   }
