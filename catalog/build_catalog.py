@@ -102,9 +102,10 @@ def add_blog_editions(editions, printings, missing):
     for p in printings:
         known[normalize_key(p["name"])] = p
     for ed in json.loads(BLOG_EDITIONS.read_text("utf-8")):
-        if ed["slug"] not in missing:
+        if any(e["slug"] == ed["slug"] for e in editions.values()):
             continue
-        missing.remove(ed["slug"])
+        if ed["slug"] in missing:
+            missing.remove(ed["slug"])
         editions[ed["id"]] = {
             "id": ed["id"],
             "slug": ed["slug"],
