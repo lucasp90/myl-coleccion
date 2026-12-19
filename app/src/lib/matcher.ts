@@ -77,14 +77,14 @@ export function parseCollectorNumber(text: string): [number, number, string?] | 
   // El número no puede ser parte del código de edición ("LPB4 - 355/320" no es 4/355)
   // y el total no puede ser el comienzo de otro par.
   const re =
-    /(?<![\dA-Za-z])(\d{1,3})([A-C])?\s*[-–—/:.]\s*(?=(\d{2,3})(?!\d)(?!\s*[-–—/:.]\s*\d)(?: ?([A-C])(?![A-Za-z]))?)/g;
+    /(?<![\dA-Za-z])(\d{1,3})([A-Ca-c])?\s*[-–—/:.]\s*(?=(\d{2,3})(?!\d)(?!\s*[-–—/:.]\s*\d)(?: ?([A-Ca-c])(?![A-Za-z]))?)/g;
   let best: [number, number, string?] | null = null;
   let extra: [number, number, string?] | null = null;
   for (const m of text.matchAll(re)) {
     const n = Number(m[1]);
     const total = Number(m[3]);
     if (total < 10) continue;
-    const found: [number, number, string?] = m[2] || m[4] ? [n, total, m[2] || m[4]] : [n, total];
+    const found: [number, number, string?] = m[2] || m[4] ? [n, total, (m[2] || m[4]).toUpperCase()] : [n, total];
     // Algunas ediciones numeran desde 000 o tienen cartas extra por encima del total ("380 - 364").
     if (n <= total) best = found;
     else extra = found;
