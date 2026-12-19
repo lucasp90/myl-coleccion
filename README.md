@@ -7,6 +7,7 @@ Colección personal de Mitos y Leyendas: escáner Android, catálogo normalizado
 | `catalog/` | `build_catalog.py`: baja todas las ediciones de api.myl.cl y genera `app/assets/catalog.json` (ediciones, razas, rarezas, tipos e impresiones). |
 | `app/` | App Expo (Android): escáner OCR en el dispositivo, búsqueda, lista de pendientes y colección en Supabase. |
 | `supabase/migrations/20261218150000_collection.sql` | Tabla `collection` con RLS (lectura pública, escritura del dueño) y RPC `add_to_collection`. |
+| `supabase/migrations/20261219150000_remove_from_collection.sql` | RPC `remove_from_collection`: resta en lote (modo Quitar del escáner) sin bajar de 0. |
 | `supabase/migrations/20261219160000_wishlist.sql` | Tabla `wishlist` (lista de deseados) con la misma RLS que `collection`. |
 | `web/` | Web estática: carpeta 3×3, lista, filtros, exportar Excel y PNG. Se publica en GitHub Pages. |
 

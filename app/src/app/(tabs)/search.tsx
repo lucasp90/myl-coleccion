@@ -11,9 +11,12 @@ import { colors } from '../../lib/theme';
 
 export default function SearchScreen() {
   const [query, setQuery] = useState('');
-  const { items, add } = usePending();
+  const { items, mode, add } = usePending();
   const results = useMemo(() => (query.trim().length >= 2 ? getMatcher().search(query, 60) : []), [query]);
-  const pendingQty = useMemo(() => new Map(items.map((i) => [i.printing.id, i.quantity])), [items]);
+  const pendingQty = useMemo(
+    () => new Map(items.filter((i) => i.remove === (mode === 'remove')).map((i) => [i.printing.id, i.quantity])),
+    [items, mode],
+  );
   const [wished, setWished] = useState<Set<number>>(new Set());
 
   useFocusEffect(
@@ -79,8 +82,11 @@ export default function SearchScreen() {
                     color={wished.has(item.id) ? colors.danger : colors.muted}
                   />
                 </Pressable>
-                <Pressable style={styles.add} onPress={() => add(item)}>
-                  <Text style={styles.addTxt}>+1{pendingQty.get(item.id) ? ` (${pendingQty.get(item.id)})` : ''}</Text>
+                <Pressable style={[styles.add, mode === 'remove' && styles.remove]} onPress={() => add(item)}>
+                  <Text style={styles.addTxt}>
+                    {mode === 'remove' ? '−1' : '+1'}
+                    {pendingQty.get(item.id) ? ` (${pendingQty.get(item.id)})` : ''}
+                  </Text>
                 </Pressable>
               </View>
             }
@@ -104,6 +110,7 @@ const styles = StyleSheet.create({
   },
   actions: { flexDirection: 'row', alignItems: 'center', gap: 12 },
   add: { backgroundColor: colors.accent, borderRadius: 8, paddingVertical: 8, paddingHorizontal: 12 },
+  remove: { backgroundColor: colors.danger },
   addTxt: { color: colors.bg, fontWeight: '700' },
   empty: { color: colors.muted, textAlign: 'center', marginTop: 24 },
 });
