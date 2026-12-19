@@ -75,7 +75,29 @@ function applyFilters() {
     (!ed || p.edition.title === ed) && (!type || p.type === type) &&
     (!race || p.race === race) && (!rarity || p.rarity === rarity) && (!trade || for_trade > 0));
   state.page = 0;
+  syncUrl();
   render();
+}
+
+// Los filtros viajan en la URL, así el link compartido abre la carpeta igual que se ve.
+const PARAMS = [['q', '#q'], ['edicion', '#edition'], ['tipo', '#type'], ['raza', '#race'], ['rareza', '#rarity']];
+
+function syncUrl() {
+  const params = new URLSearchParams();
+  if (state.source === 'wishlist') params.set('ver', 'deseados');
+  for (const [key, sel] of PARAMS) if ($(sel).value) params.set(key, $(sel).value);
+  if (state.source === 'collection' && $('#trade').checked) params.set('ofrece', '1');
+  history.replaceState(null, '', `${location.pathname}${params.size ? `?${params}` : ''}`);
+}
+
+function readUrl() {
+  const params = new URLSearchParams(location.search);
+  const source = params.get('ver') === 'deseados' ? 'wishlist' : 'collection';
+  document.querySelectorAll('.tabs button[data-source]').forEach((x) => x.classList.toggle('active', x.dataset.source === source));
+  setSource(source);
+  for (const [key, sel] of PARAMS) if (params.has(key)) $(sel).value = params.get(key);
+  $('#trade').checked = params.get('ofrece') === '1';
+  applyFilters();
 }
 
 function slot(e) {
@@ -150,6 +172,102 @@ async function exportXlsx() {
   XLSX.writeFile(wb, `${wishlist ? 'deseados' : 'coleccion'}-myl-${new Date().toISOString().slice(0, 10)}.xlsx`);
 }
 
+async function share() {
+  const wishlist = state.source === 'wishlist';
+  const MAX = 40;
+  const lines = state.filtered.slice(0, MAX).map((e) =>
+    `• ${e.p.name} (${e.p.edition.title} #${e.p.number})${e.quantity > 1 ? ` x${e.quantity}` : ''}${e.price != null ? ` — ${price(e)}` : ''}`);
+  if (state.filtered.length > MAX) lines.push(`…y ${state.filtered.length - MAX} más`);
+  const text = [
+    wishlist ? 'Busco estas cartas de Mitos y Leyendas:' : `${config.title} (${$('#stats').textContent}):`,
+    ...lines, '', `Mirá la carpeta: ${location.href}`,
+  ].join('\n');
+  if (navigator.share) {
+    try {
+      await navigator.share({ title: config.title, text });
+      return;
+    } catch (e) {
+      if (e.name === 'AbortError') return;
+    }
+  }
+  window.open(`https://wa.me/?text=${encodeURIComponent(text)}`, '_blank');
+}
+
+// Convierte la imagen a JPEG chico para que el PDF no pese de más. Las del blog no mandan CORS
+// y no se pueden leer: quedan como un recuadro con el nombre.
+function cardImage(url) {
+  return new Promise((resolve) => {
+    const img = new Image();
+    img.crossOrigin = 'anonymous';
+    img.onload = () => {
+      try {
+        const c = document.createElement('canvas');
+        c.width = 360;
+        c.height = Math.round((360 * img.naturalHeight) / img.naturalWidth);
+        c.getContext('2d').drawImage(img, 0, 0, c.width, c.height);
+        resolve(c.toDataURL('image/jpeg', 0.85));
+      } catch {
+        resolve(null);
+      }
+    };
+    img.onerror = () => resolve(null);
+    img.src = url;
+  });
+}
+
+async function exportPdf() {
+  const entries = state.filtered;
+  const wishlist = state.source === 'wishlist';
+  if (!entries.length) return;
+  if (entries.length > 300 && !confirm(`Son ${entries.length} cartas: el PDF puede tardar y pesar bastante. Podés filtrar antes. ¿Seguir?`)) return;
+  const button = $('#export-pdf');
+  const label = button.textContent;
+  button.disabled = true;
+  try {
+    const { jsPDF } = await import('https://esm.sh/jspdf@3.0.1');
+    const images = new Array(entries.length);
+    let next = 0, done = 0;
+    await Promise.all(Array.from({ length: 8 }, async () => {
+      while (next < entries.length) {
+        const i = next++;
+        images[i] = await cardImage(entries[i].p.image);
+        button.textContent = `PDF ${++done}/${entries.length}`;
+      }
+    }));
+
+    const doc = new jsPDF({ unit: 'mm', format: 'a4' });
+    const W = 58, H = 81, GAP = 4, ROW = H + 11, X0 = (210 - 3 * W - 2 * GAP) / 2, Y0 = 18;
+    const pages = Math.ceil(entries.length / PER_PAGE);
+    const title = wishlist ? `${config.title} — Deseados` : config.title;
+    for (let page = 0; page < pages; page++) {
+      if (page) doc.addPage();
+      doc.setFontSize(12).setTextColor(40).text(title, X0, 11);
+      doc.setFontSize(9).setTextColor(120).text(`Página ${page + 1} de ${pages}`, 210 - X0, 11, { align: 'right' });
+      for (let slot = 0; slot < PER_PAGE; slot++) {
+        const i = page * PER_PAGE + slot;
+        const e = entries[i];
+        if (!e) break;
+        const x = X0 + (slot % 3) * (W + GAP), y = Y0 + Math.floor(slot / 3) * ROW;
+        if (images[i]) doc.addImage(images[i], 'JPEG', x, y, W, H);
+        else {
+          doc.setDrawColor(170).roundedRect(x, y, W, H, 3, 3);
+          doc.setFontSize(10).setTextColor(60).text(doc.splitTextToSize(e.p.name, W - 8), x + W / 2, y + H / 2, { align: 'center' });
+        }
+        doc.setFontSize(7.5).setTextColor(40).text(doc.splitTextToSize(e.p.name, W)[0], x, y + H + 3.3);
+        doc.setTextColor(110).text(doc.splitTextToSize(`#${e.p.number} · ${e.p.edition.title}`, W)[0], x, y + H + 6.3);
+        const info = [`x${e.quantity}`, e.for_trade ? `Ofrece ${e.for_trade}` : '', price(e)].filter(Boolean).join(' · ');
+        doc.text(info, x, y + H + 9.3);
+      }
+    }
+    doc.save(`${wishlist ? 'deseados' : 'carpeta'}-myl-${new Date().toISOString().slice(0, 10)}.pdf`);
+  } catch (e) {
+    alert(`No se pudo generar el PDF: ${e.message}`);
+  } finally {
+    button.textContent = label;
+    button.disabled = false;
+  }
+}
+
 async function exportPng() {
   const { toPng } = await import('https://esm.sh/html-to-image@1.11.11');
   const frame = document.createElement('div');
@@ -199,9 +317,11 @@ async function main() {
   $('#next').onclick = () => { state.page += window.innerWidth > 1150 ? 2 : 1; render(); };
   $('#export-xlsx').onclick = exportXlsx;
   $('#export-png').onclick = exportPng;
+  $('#export-pdf').onclick = exportPdf;
+  $('#share').onclick = share;
   $('#zoom').onclick = () => $('#zoom').close();
   window.addEventListener('resize', render);
-  setSource('collection');
+  readUrl();
 }
 
 function setSource(source) {

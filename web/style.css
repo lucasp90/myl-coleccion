@@ -10,6 +10,8 @@ h1 { margin: 0; color: var(--accent); }
 input, select, button { background: var(--card); color: var(--text); border: 1px solid var(--border); border-radius: 8px; padding: 8px 10px; font: inherit; }
 button { cursor: pointer; }
 button:hover { border-color: var(--accent); }
+button:disabled { opacity: .6; cursor: progress; }
+.share { background: #25d366; color: #0b2e17; border-color: #25d366; font-weight: 700; }
 input[type=search] { flex: 1 1 200px; }
 .check { display: flex; gap: 6px; align-items: center; color: var(--muted); }
 .tabs button.active { background: var(--accent); color: var(--bg); border-color: var(--accent); }

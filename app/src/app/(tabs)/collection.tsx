@@ -1,6 +1,6 @@
 import { useFocusEffect, useNavigation } from 'expo-router';
 import { useCallback, useLayoutEffect, useMemo, useState } from 'react';
-import { Alert, FlatList, Linking, Pressable, RefreshControl, StyleSheet, Text, TextInput, View } from 'react-native';
+import { Alert, FlatList, Linking, Pressable, RefreshControl, Share, StyleSheet, Text, TextInput, View } from 'react-native';
 
 import { CardDetail, formatPrice, type CardDetailValue } from '../../components/CardDetail';
 import { CardRow, Stepper } from '../../components/CardRow';
@@ -42,10 +42,33 @@ export default function CollectionScreen() {
     }, [load]),
   );
 
+  const share = useCallback(() => {
+    const cards = rows.reduce((n, r) => n + r.quantity, 0);
+    // Si bajaste la cantidad con el stepper, no se puede ofrecer más de lo que tenés.
+    const offered = rows
+      .map((r) => ({ ...r, for_trade: Math.min(r.for_trade, r.quantity) }))
+      .filter((r) => r.for_trade > 0);
+    const MAX = 30;
+    const lines = offered.slice(0, MAX).map((r) => {
+      const p = r.printing;
+      return `• ${p.name} (${p.editionTitle} #${p.number}) x${r.for_trade}${r.price != null ? ` — ${formatPrice(r.price)}` : ''}`;
+    });
+    if (offered.length > MAX) lines.push(`…y ${offered.length - MAX} más`);
+    const message = [
+      `Mi colección de Mitos y Leyendas: ${cards} cartas, ${rows.length} distintas.`,
+      ...(lines.length ? ['', 'Ofrezco:', ...lines] : []),
+      ...(WEB_URL ? ['', `Mirá la carpeta: ${WEB_URL}`, ...(offered.length ? [`Solo las que ofrezco: ${WEB_URL}?ofrece=1`] : [])] : []),
+    ].join('\n');
+    Share.share({ message });
+  }, [rows]);
+
   useLayoutEffect(() => {
     navigation.setOptions({
       headerRight: () => (
         <View style={{ flexDirection: 'row', gap: 16, marginRight: 12 }}>
+          <Pressable onPress={share} disabled={!rows.length}>
+            <Text style={styles.link}>Compartir</Text>
+          </Pressable>
           {WEB_URL ? (
             <Pressable onPress={() => Linking.openURL(WEB_URL)}>
               <Text style={styles.link}>Web</Text>
@@ -57,7 +80,7 @@ export default function CollectionScreen() {
         </View>
       ),
     });
-  }, [navigation]);
+  }, [navigation, share, rows.length]);
 
   const visible = useMemo(() => {
     const q = normalize(filter);
