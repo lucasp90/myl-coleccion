@@ -12,12 +12,12 @@ async function loadCatalog() {
   const editions = new Map(c.editions.map(([id, title], order) => [id, { id, title, order }]));
   const printings = new Map();
   for (const p of c.printings) {
-    const [id, ed, number, name, rarity, race, type] = p;
+    const [id, ed, number, name, rarity, race, type, , , , , image] = p;
     printings.set(id, {
       id, number, name,
       edition: editions.get(ed),
       rarity: c.rarities[rarity] ?? '', race: c.races[race] ?? '', type: c.types[type] ?? '',
-      image: imageUrl(ed, number),
+      image: image ?? imageUrl(ed, number),
     });
   }
   return { editions, printings };

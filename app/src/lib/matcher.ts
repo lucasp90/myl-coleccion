@@ -8,7 +8,7 @@
  */
 
 export type CompactCatalog = {
-  editions: [id: number, title: string, cardCount: number][];
+  editions: [id: number, title: string, cardCount: number, printedTotal?: number][];
   races: Record<string, string>;
   rarities: Record<string, string>;
   types: Record<string, string>;
@@ -24,6 +24,7 @@ export type CompactCatalog = {
     damage: number | null,
     ability: string,
     flavour: string,
+    image?: string,
   ][];
 };
 
@@ -90,7 +91,7 @@ export class Matcher {
 
   constructor(catalog: CompactCatalog) {
     const editions = new Map(catalog.editions.map(([id, title, count]) => [id, title]));
-    catalog.editions.forEach(([id, , count]) => this.editionCount.set(id, count));
+    catalog.editions.forEach(([id, , count, printed]) => this.editionCount.set(id, printed ?? count));
     this.printings = catalog.printings.map((p) => ({
       id: p[0],
       editionId: p[1],
@@ -104,7 +105,7 @@ export class Matcher {
       damage: p[8],
       ability: p[9],
       flavour: p[10],
-      image: imageUrl(p[1], p[2]),
+      image: p[11] ?? imageUrl(p[1], p[2]),
     }));
     this.nameKeys = this.printings.map((p) => normalize(p.name));
     this.tokenSets = this.printings.map((p) => new Set([...tokens(p.name), ...tokens(p.ability), ...tokens(p.flavour)]));

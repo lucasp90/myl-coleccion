@@ -20,6 +20,7 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
 RAW = ROOT / "catalog" / "raw"
+BLOG_EDITIONS = ROOT / "catalog" / "blog_editions.json"
 DIST = ROOT / "catalog" / "dist"
 EDITIONS_PAGE = "https://tor.myl.cl/views/cards.html"
 EDITION_API = "https://api.myl.cl/cards/edition/{}"
@@ -95,6 +96,44 @@ def to_int(v):
         return None
 
 
+def add_blog_editions(editions, printings, missing):
+    """Ediciones que la API no tiene, transcritas de las imágenes de blog.myl.cl."""
+    known = {}
+    for p in printings:
+        known[normalize_key(p["name"])] = p
+    for ed in json.loads(BLOG_EDITIONS.read_text("utf-8")):
+        if ed["slug"] not in missing:
+            continue
+        missing.remove(ed["slug"])
+        editions[ed["id"]] = {
+            "id": ed["id"],
+            "slug": ed["slug"],
+            "title": ed["title"],
+            "release_date": ed["release_date"],
+            "image": None,
+            "card_count": len(ed["printings"]),
+            "printed_total": ed.get("printed_total"),
+            "source": ed["source"],
+        }
+        for pid, number, name, image in ed["printings"]:
+            ref = known.get(normalize_key(name), {})
+            printings.append({
+                "id": pid,
+                "edition_id": ed["id"],
+                "number": number,
+                "slug": None,
+                "name": name,
+                "rarity_id": None,
+                "race_id": ref.get("race_id"),
+                "type_id": ref.get("type_id"),
+                "cost": None,
+                "damage": None,
+                "ability": "",
+                "flavour": "",
+                "image": image,
+            })
+
+
 def build(refresh=False):
     RAW.mkdir(parents=True, exist_ok=True)
     DIST.mkdir(parents=True, exist_ok=True)
@@ -142,6 +181,8 @@ def build(refresh=False):
             })
         print(f"[{i}/{len(slugs)}] {slug}: {len(cards)} cartas")
 
+    add_blog_editions(editions, printings, missing)
+
     # Una "carta" agrupa todas las impresiones con el mismo nombre normalizado.
     cards = {}
     for p in printings:
@@ -164,14 +205,20 @@ def build(refresh=False):
     (DIST / "catalog.json").write_text(json.dumps(catalog, ensure_ascii=False), "utf-8")
 
     compact = {
-        "editions": [[e["id"], e["title"], e["card_count"]] for e in catalog["editions"]],
+        # [id, title, card_count, printed_total?]
+        "editions": [
+            [e["id"], e["title"], e["card_count"]] + ([e["printed_total"]] if e.get("printed_total") else [])
+            for e in catalog["editions"]
+        ],
         "races": lookups["races"],
         "rarities": lookups["rarities"],
         "types": lookups["types"],
-        # [id, edition_id, number, name, rarity, race, type, cost, damage, ability, flavour]
+        # [id, edition_id, number, name, rarity, race, type, cost, damage, ability, flavour, image?]
+        # image solo si no es la URL de api.myl.cl derivable de edición + número.
         "printings": [
             [p["id"], p["edition_id"], p["number"], p["name"], p["rarity_id"], p["race_id"],
              p["type_id"], p["cost"], p["damage"], p["ability"], p["flavour"]]
+            + ([p["image"]] if p["image"] != IMAGE_URL.format(p["edition_id"], p["number"]) else [])
             for p in printings
         ],
     }
