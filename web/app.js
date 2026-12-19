@@ -110,13 +110,19 @@ function slot(e) {
   div.innerHTML = `<img alt="">${e.quantity > 1 ? `<span class="badge">x${e.quantity}</span>` : ''}${e.for_trade ? '<span class="trade">Ofrece</span>' : ''}`;
   const img = div.querySelector('img');
   img.crossOrigin = 'anonymous';
+  let fellBack = false;
+  // Se resuelve cuando la imagen final (espejo u original) cargó o falló: exportPng espera esto.
+  img.settled = new Promise((resolve) => {
+    img.onload = resolve;
+    img.onerror = () => {
+      if (fellBack) return resolve();
+      fellBack = true;
+      // blog.myl.cl no manda CORS: con crossorigin la imagen no carga (y queda fuera del PNG exportado).
+      if (!e.p.image.startsWith('https://api.myl.cl/')) img.removeAttribute('crossorigin');
+      img.src = e.p.image;
+    };
+  });
   img.src = e.p.thumb;
-  img.onerror = () => {
-    img.onerror = null;
-    // blog.myl.cl no manda CORS: con crossorigin la imagen no carga (y queda fuera del PNG exportado).
-    if (!e.p.image.startsWith('https://api.myl.cl/')) img.removeAttribute('crossorigin');
-    img.src = e.p.image;
-  };
   div.querySelector('img').alt = e.p.name;
   div.title = `${e.p.name} — ${e.p.edition.title} #${e.p.number}`;
   div.onclick = () => {
@@ -285,7 +291,7 @@ async function exportPng() {
   frame.innerHTML = `<h2>${state.source === 'wishlist' ? 'Busco' : config.title} — página ${state.page + 1}</h2>`;
   frame.append(binderPage(state.page));
   document.body.append(frame);
-  await Promise.all([...frame.querySelectorAll('img')].map((img) => img.decode().catch(() => {})));
+  await Promise.all([...frame.querySelectorAll('img')].map((img) => img.settled.then(() => img.decode()).catch(() => {})));
   try {
     const url = await toPng(frame, { pixelRatio: 2, cacheBust: false, style: { position: 'static', left: '0', top: '0' } });
     const a = document.createElement('a');
