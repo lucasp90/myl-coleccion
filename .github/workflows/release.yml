@@ -33,7 +33,7 @@ jobs:
       - name: Versión desde el tag
         run: |
           version="${GITHUB_REF_NAME#v}"
-          jq --arg v "$version" --argjson c "$GITHUB_RUN_NUMBER" \
+          jq --arg v "$version" --argjson c "$((GITHUB_RUN_NUMBER + 10))" \
             '.expo.version = $v | .expo.android.versionCode = $c' app.json > app.tmp.json
           mv app.tmp.json app.json
 
