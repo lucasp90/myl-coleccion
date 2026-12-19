@@ -73,7 +73,9 @@ function slot(e) {
   const div = document.createElement('div');
   div.className = 'slot';
   if (!e) return div;
-  div.innerHTML = `<img crossorigin="anonymous" alt="">${e.quantity > 1 ? `<span class="badge">x${e.quantity}</span>` : ''}${e.for_trade ? '<span class="trade">Ofrece</span>' : ''}`;
+  div.innerHTML = `<img alt="">${e.quantity > 1 ? `<span class="badge">x${e.quantity}</span>` : ''}${e.for_trade ? '<span class="trade">Ofrece</span>' : ''}`;
+  // blog.myl.cl no manda CORS: con crossorigin la imagen no carga (y queda fuera del PNG exportado).
+  if (e.p.image.startsWith('https://api.myl.cl/')) div.querySelector('img').crossOrigin = 'anonymous';
   div.querySelector('img').src = e.p.image;
   div.querySelector('img').alt = e.p.name;
   div.title = `${e.p.name} — ${e.p.edition.title} #${e.p.number}`;
