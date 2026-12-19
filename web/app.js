@@ -5,6 +5,7 @@ const $ = (s) => document.querySelector(s);
 const state = { entries: [], filtered: [], page: 0, view: 'binder', source: 'collection', sources: {} };
 
 const norm = (s) => s.toLowerCase().normalize('NFKD').replace(/[\u0300-\u036f]/g, '');
+const price = (e) => (e.price != null ? `$ ${Number(e.price).toLocaleString('es-AR')}` : '');
 const imageUrl = (ed, num) => `https://api.myl.cl/static/cards/${ed}/${num}.png`;
 
 async function loadCatalog() {
@@ -90,7 +91,7 @@ function slot(e) {
   div.onclick = () => {
     const d = $('#zoom');
     d.querySelector('img').src = e.p.image;
-    d.querySelector('p').textContent = `${e.p.name} · ${e.p.edition.title} #${e.p.number} · x${e.quantity}`;
+    d.querySelector('p').textContent = [`${e.p.name} · ${e.p.edition.title} #${e.p.number} · x${e.quantity}`, price(e)].filter(Boolean).join(' · ');
     d.showModal();
   };
   return div;
@@ -125,7 +126,7 @@ function render() {
   const tbody = $('#list');
   tbody.replaceChildren(...state.filtered.map((e) => {
     const tr = document.createElement('tr');
-    for (const [v, cls] of [[e.p.name], [e.p.edition.title], [e.p.number], [e.p.type], [e.p.race], [e.p.rarity], [e.quantity, 'num'], [e.for_trade || '', 'num']]) {
+    for (const [v, cls] of [[e.p.name], [e.p.edition.title], [e.p.number], [e.p.type], [e.p.race], [e.p.rarity], [e.quantity, 'num'], [e.for_trade || '', 'num'], [price(e), 'num']]) {
       const td = document.createElement('td');
       td.textContent = v;
       if (cls) td.className = cls;

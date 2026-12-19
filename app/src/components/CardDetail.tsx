@@ -1,0 +1,98 @@
+import { useState } from 'react';
+import { Linking, Modal, Pressable, StyleSheet, Text, TextInput, View } from 'react-native';
+
+import type { Printing } from '../lib/matcher';
+import { colors } from '../lib/theme';
+import { tradeckUrl } from '../lib/tradeck';
+import { Stepper } from './CardRow';
+
+export type CardDetailValue = { price: number | null; for_trade: number };
+
+type Props = {
+  printing: Printing;
+  quantity: number;
+  price: number | null;
+  forTrade: number;
+  onClose: () => void;
+  onSave: (value: CardDetailValue) => void;
+};
+
+export const formatPrice = (price: number) => `$ ${price.toLocaleString('es-AR')}`;
+
+/** Precio en ARS, cantidad ofrecida y referencia de Tradeck de una carta de la colección. */
+export function CardDetail({ printing, quantity, price: initialPrice, forTrade: initialForTrade, onClose, onSave }: Props) {
+  const [price, setPrice] = useState(initialPrice != null ? String(initialPrice) : '');
+  const [forTrade, setForTrade] = useState(initialForTrade);
+
+  const url = tradeckUrl(printing);
+  const parsed = price.replace(/\D/g, '');
+
+  return (
+    <Modal visible transparent animationType="fade" onRequestClose={onClose}>
+      <Pressable style={styles.backdrop} onPress={onClose}>
+        <Pressable style={styles.sheet}>
+          <Text style={styles.title}>{printing.name}</Text>
+          <Text style={styles.meta}>
+            {printing.editionTitle} · #{printing.number}
+          </Text>
+
+          <Text style={styles.label}>Precio (ARS)</Text>
+          <TextInput
+            style={styles.input}
+            keyboardType="number-pad"
+            placeholder="Sin precio"
+            placeholderTextColor={colors.muted}
+            value={price}
+            onChangeText={setPrice}
+          />
+
+          <View style={styles.tradeRow}>
+            <Text style={styles.label}>Ofrecer para cambio/venta</Text>
+            <Stepper value={forTrade} onChange={(q) => setForTrade(Math.max(0, Math.min(quantity, q)))} />
+          </View>
+
+          {url ? (
+            <Pressable onPress={() => Linking.openURL(url)}>
+              <Text style={styles.link}>Ver precios en Tradeck (CLP) ↗</Text>
+            </Pressable>
+          ) : null}
+
+          <View style={styles.actions}>
+            <Pressable onPress={onClose} style={styles.button}>
+              <Text style={styles.cancel}>Cancelar</Text>
+            </Pressable>
+            <Pressable
+              onPress={() => onSave({ price: parsed ? Number(parsed) : null, for_trade: forTrade })}
+              style={[styles.button, styles.primary]}>
+              <Text style={styles.save}>Guardar</Text>
+            </Pressable>
+          </View>
+        </Pressable>
+      </Pressable>
+    </Modal>
+  );
+}
+
+const styles = StyleSheet.create({
+  backdrop: { flex: 1, backgroundColor: '#000a', justifyContent: 'center', padding: 24 },
+  sheet: { backgroundColor: colors.card, borderRadius: 14, padding: 18, gap: 10, borderWidth: 1, borderColor: colors.border },
+  title: { color: colors.text, fontSize: 18, fontWeight: '700' },
+  meta: { color: colors.muted },
+  label: { color: colors.text, fontSize: 15 },
+  input: {
+    backgroundColor: colors.bg,
+    color: colors.text,
+    borderRadius: 10,
+    borderWidth: 1,
+    borderColor: colors.border,
+    padding: 12,
+    fontSize: 16,
+  },
+  tradeRow: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: 8 },
+  link: { color: colors.accent, fontSize: 15, fontWeight: '600', paddingVertical: 4 },
+  actions: { flexDirection: 'row', justifyContent: 'flex-end', gap: 12, marginTop: 6 },
+  button: { paddingVertical: 10, paddingHorizontal: 16, borderRadius: 10 },
+  primary: { backgroundColor: colors.accent },
+  cancel: { color: colors.muted, fontSize: 16 },
+  save: { color: colors.bg, fontSize: 16, fontWeight: '700' },
+});
