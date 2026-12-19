@@ -110,15 +110,18 @@ function prefixedNumbers(flat: string): Set<string> {
 }
 
 /** Las impresiones que no cumplen `preferred` quedan por debajo de la mejor que sí, entre las de la misma carta. */
+/** Misma carta aunque cambie la escritura o el catálogo marque la versión ("Draig ifanc carta texturizada"). */
+export const cardKey = (name: string) => normalize(name).replace(/ carta texturizada$/, '');
+
 function capOthers(results: Match[], preferred: (p: Printing) => boolean) {
   const best = new Map<string, number>();
   for (const r of results) {
     if (!preferred(r.printing)) continue;
-    const key = normalize(r.printing.name);
+    const key = cardKey(r.printing.name);
     best.set(key, Math.max(best.get(key) ?? 0, r.score));
   }
   for (const r of results) {
-    const top = best.get(normalize(r.printing.name));
+    const top = best.get(cardKey(r.printing.name));
     if (top !== undefined && !preferred(r.printing)) r.score = Math.min(r.score, top * 0.95);
   }
 }
@@ -197,7 +200,7 @@ export class Matcher {
     const flat = ` ${normalize(text)} `;
     const ocrTokens = new Set(tokens(text));
     const collector = parseCollectorNumber(text);
-    const organizedPlay = / juego organizado | limitada jo /.test(flat);
+    const organizedPlay = / juego organizado | limitada jo | torneo premier /.test(flat);
 
     const scores = new Map<number, number>();
     const numberHits = new Set<number>(); // ids de impresión
@@ -224,9 +227,6 @@ export class Matcher {
         numberHits.add(this.printings[i].id);
       }
     }
-    if (organizedPlay) {
-      for (const i of scores.keys()) if (isOrganizedPlay(this.printings[i])) scores.set(i, scores.get(i)! + 8);
-    }
 
     const results: Match[] = [];
     for (const [i, raw] of scores) {
@@ -238,6 +238,12 @@ export class Matcher {
       const key = this.nameKeys[i];
       if (key.length >= 3 && flat.includes(` ${key} `)) score += 3 + key.length / 4;
       results.push({ printing: this.printings[i], score });
+    }
+    if (organizedPlay) {
+      // Solo la promo mejor puntuada: si no, "Novias de Drácula" también empujaría a Drácula JO.
+      const jo = results.filter((r) => isOrganizedPlay(r.printing));
+      const best = Math.max(...jo.map((r) => r.score));
+      for (const r of jo) if (r.score === best) r.score += 8;
     }
     // Si el pie leído coincide con una impresión, las otras de la misma carta no pueden superarla
     // aunque cubran mejor el texto (p. ej. un reprint sin ambientación: Thor 202 vs 003 de Furia).
