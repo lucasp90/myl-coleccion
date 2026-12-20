@@ -521,7 +521,7 @@ def assign_sagas(editions, printings, races):
     for p in pb:
         sagas = by_name.get(normalize_key(p["name"]))
         if not p["saga"] and sagas:
-            p["saga"] = max(set(sagas), key=sagas.count)
+            p["saga"] = max(dict.fromkeys(sagas), key=sagas.count)
 
 
 def build(refresh=False):
