@@ -465,11 +465,17 @@ def add_mylcl(editions, printings, lookups):
         total = max(set(totals), key=totals.count)
         # El total de blog_editions solo se reemplaza si el de myl.cl es coherente: "AHEX-36-32" no lo es.
         coherent = highest[series(main[0]["code"])] <= total
-        if len(main) * 2 > ed["card_count"] and (not ed.get("printed_total") or coherent):
+        before = ed.get("printed_total")
+        if len(main) * 2 > ed["card_count"] and (not before or coherent):
             ed["printed_total"] = total
         for p in ps:
-            if mylcl_total(p["code"]) != (ed.get("printed_total") or ed["card_count"]):
+            if mylcl_total(p["code"]) != (ed.get("printed_total") or ed["card_count"]) and highest[series(p["code"])] <= mylcl_total(p["code"]):
                 p["total"] = mylcl_total(p["code"])
+        # Las que myl.cl no numera (Oillipheist, 362/320 en 4.5) conservan el total que tenían.
+        if before and before != ed["printed_total"]:
+            for p in printings:
+                if p["edition_id"] == edition_id and p not in ps and "total" not in p:
+                    p["total"] = before
     print(f"myl.cl: {len(matched)} impresiones cruzadas, {len(new)} nuevas")
 
 
