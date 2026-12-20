@@ -195,8 +195,9 @@ export class Matcher {
   }
 
   /**
-   * Búsqueda manual (sin acentos): primero por nombre (prefijo/subcadena); si no, cada palabra tiene que
-   * estar en el nombre, el producto o la saga, o ser el número ("zaliki shogun", "bola de fuego 002").
+   * Búsqueda manual (sin acentos): primero por nombre (prefijo/subcadena); después, las impresiones en las
+   * que cada palabra está en el nombre, el producto o la saga, o es el número ("zaliki shogun",
+   * "bola de fuego 002", "shogun"), de la más precisa a la menos (palabra entera > prefijo > número).
    */
   search(query: string, limit = 30): Printing[] {
     const q = normalize(query);
@@ -204,25 +205,36 @@ export class Matcher {
     const words = q.split(' ');
     const starts: Printing[] = [];
     const contains: Printing[] = [];
-    const described: Printing[] = [];
+    const described: [Printing, number][] = [];
     this.printings.forEach((p, i) => {
       const key = this.nameKeys[i];
       if (key.startsWith(q)) starts.push(p);
       else if (key.includes(q)) contains.push(p);
-      else if (words.length > 1 && words.every((w) => this.describes(i, w))) described.push(p);
+      else {
+        const score = this.describes(i, q, words);
+        if (score) described.push([p, score]);
+      }
     });
-    return [...starts, ...contains, ...described].slice(0, limit);
+    described.sort((x, y) => y[1] - x[1]);
+    return [...starts, ...contains, ...described.map(([p]) => p)].slice(0, limit);
   }
 
   private searchWords: string[][] | null = null;
 
-  private describes(i: number, word: string): boolean {
+  /** 0 si alguna palabra no está; si no, más puntos cuanto más exacta es cada coincidencia. */
+  private describes(i: number, query: string, words: string[]): number {
     this.searchWords ??= this.printings.map((p) => normalize(`${p.name} ${p.editionTitle} ${p.saga ?? ''}`).split(' '));
-    const number = normalize(this.printings[i].number);
-    if (number && word.replace(/^0+(?=.)/, '') === number.replace(/^0+(?=.)/, '')) return true;
-    return /^\d+$/.test(word)
-      ? this.searchWords[i].includes(word)
-      : this.searchWords[i].some((w) => w.startsWith(word));
+    const hay = this.searchWords[i];
+    const p = this.printings[i];
+    const number = normalize(p.number).replace(/^0+(?=.)/, '');
+    let score = normalize(p.editionTitle) === query ? 100 : 0;
+    for (const word of words) {
+      if (hay.includes(word)) score += 3;
+      else if (!/^\d+$/.test(word) && hay.some((w) => w.startsWith(word))) score += 2;
+      else if (number && word.replace(/^0+(?=.)/, '') === number) score += 1;
+      else return 0;
+    }
+    return score;
   }
 
   /** Recibe las líneas de texto del OCR (de una o varias rotaciones) y devuelve candidatas. */
