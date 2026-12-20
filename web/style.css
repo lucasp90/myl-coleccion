@@ -26,6 +26,11 @@ main { padding: 8px 16px 40px; }
 .badge { position: absolute; right: 6px; bottom: 6px; background: var(--accent); color: var(--bg); font-weight: 800; border-radius: 12px; padding: 1px 8px; font-size: 13px; }
 .trade { position: absolute; left: 6px; top: 6px; background: #2e7d32; color: #fff; border-radius: 10px; padding: 1px 6px; font-size: 11px; font-weight: 700; }
 .export-frame { background: var(--bg); padding: 16px; }
+.share-grid { display: grid; grid-template-columns: repeat(6, 1fr); gap: 10px; }
+.share-cell { display: flex; flex-direction: column; gap: 2px; font-size: 12px; line-height: 1.25; }
+.share-cell .slot { cursor: default; margin-bottom: 2px; }
+.share-cell b { color: var(--text); }
+.share-cell span { color: var(--muted); }
 .export-frame h2 { margin: 0 0 10px; color: var(--accent); text-align: center; font-size: 18px; }
 table { width: 100%; border-collapse: collapse; }
 th, td { text-align: left; padding: 6px 8px; border-bottom: 1px solid var(--border); }
