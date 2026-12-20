@@ -42,7 +42,7 @@ export function CardDetail({ printing, quantity, price: initialPrice, forTrade: 
         <Pressable style={styles.sheet}>
           <Text style={styles.title}>{printing.name}</Text>
           <Text style={styles.meta}>
-            {[printing.saga, printing.editionTitle, `#${printing.number}`].filter(Boolean).join(' · ')}
+            {[printing.editionTitle, `#${printing.number}`, printing.saga].filter(Boolean).join(' · ')}
           </Text>
 
           <Text style={styles.label}>Precio (ARS)</Text>
