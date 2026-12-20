@@ -214,20 +214,34 @@ def similar(a, b):
                for x in name_keys(a) for y in name_keys(b))
 
 
+NUMBER = r"(?<![A-Za-z\d])(\d+)([A-C])?(?![\dA-Za-z])"
+NUMBER_OF = NUMBER + r"\s*[-/]\s*(\d+)([A-C])?(?![A-Za-z\d])"
+
+
+def code_number(code):
+    """Número del código de myl.cl: el de un par número/total si lo hay ('25 ANIVERSARIO 08/25' → 08)."""
+    code = re.sub(r"#\d+", "", code)
+    return code, re.search(NUMBER_OF, code) or re.search(NUMBER, code)
+
+
 def series(code):
     """'AES-002-334' → 'AES', 'SCLPB4 - 01/80' → 'SCLPB4', 'EDICION LIMITADA JO #14134' → 'EDICION LIMITADA JO'."""
-    code = re.sub(r"#\d+", "", code)
-    m = re.search(r"(?<![A-Za-z\d])\d+[A-C]?(?![\dA-Za-z])", code)
+    code, m = code_number(code)
     return re.sub(r"[\s\-_/]+$", "", code[: m.start()] if m else code).strip().upper()
 
 
 def mylcl_number(code):
     """'HD-022-236' → ('022', ''), 'APB5 25-25C' → ('25', 'C'), 'EDICION LIMITADA JO #14134' → (None, '')."""
-    code = re.sub(r"#\d+", "", code)
-    m = re.search(r"(?<![A-Za-z\d])(\d+)([A-C])?(?![\dA-Za-z])(?:\s*[-/]\s*\d+([A-C])?(?![A-Za-z]))?", code)
+    _, m = code_number(code)
     if not m:
         return None, ""
-    return m.group(1), m.group(2) or m.group(3) or ""
+    return m.group(1), m.group(2) or (m.group(4) if m.re.groups > 2 else None) or ""
+
+
+def mylcl_total(code):
+    """'LPB45-037/367 UR' → 367, 'Promo-PE-018' → None."""
+    _, m = code_number(code)
+    return int(m.group(3)) if m and m.re.groups > 2 else None
 
 
 def local_number(number):
@@ -387,10 +401,10 @@ def add_mylcl(editions, printings, lookups):
         if name_keys(p["name"]) & name_keys(card[2]):  # misma carta con tildes o números romanos rotos
             p["name"] = card[2] + (" carta texturizada" if TEXTURIZADA.search(p["name"]) else "")
         p["saga_hint"] = saga_of(card)
-        if not p["ability"]:
-            p["ability"], p["flavour"] = card[8], card[9]
-        if p["cost"] is None:
-            p["cost"], p["damage"] = card[6], card[7]
+        p["ability"] = p["ability"] or card[8]
+        p["flavour"] = p["flavour"] or card[9]
+        p["cost"] = card[6] if p["cost"] is None else p["cost"]
+        p["damage"] = card[7] if p["damage"] is None else p["damage"]
         p["rarity_id"] = p["rarity_id"] if p["rarity_id"] is not None else lookup("rarities", card[5])
         p["race_id"] = p["race_id"] if p["race_id"] is not None else lookup("races", card[4])
         p["type_id"] = p["type_id"] or lookup("types", card[3])
@@ -430,6 +444,32 @@ def add_mylcl(editions, printings, lookups):
         })
     for ed in editions.values():
         ed["card_count"] = sum(1 for p in printings if p["edition_id"] == ed["id"])
+    # Total impreso ("037/320"): el de la serie principal del producto, si ocupa más de la mitad.
+    # Las impresiones de otra serie (4.5 trae "350/320" de 4.0) llevan el suyo en "total".
+    coded = {}
+    for p in printings:
+        if p.get("code") and mylcl_total(p["code"]) and local_number(p.get("printed") or p["number"]) == local_number("".join(mylcl_number(p["code"]))):
+            coded.setdefault(p["edition_id"], []).append(p)
+    highest = {}  # número más alto de cada serie, en todos los productos (AHEX llega a 36 en tres Relatos)
+    for ps in coded.values():
+        for p in ps:
+            key = series(p["code"])
+            highest[key] = max(highest.get(key, 0), int(mylcl_number(p["code"])[0]))
+    for edition_id, ps in coded.items():
+        ed = editions[edition_id]
+        by_series = {}
+        for p in ps:
+            by_series.setdefault(series(p["code"]), []).append(p)
+        main = max(by_series.values(), key=len)
+        totals = [mylcl_total(p["code"]) for p in main]
+        total = max(set(totals), key=totals.count)
+        # El total de blog_editions solo se reemplaza si el de myl.cl es coherente: "AHEX-36-32" no lo es.
+        coherent = highest[series(main[0]["code"])] <= total
+        if len(main) * 2 > ed["card_count"] and (not ed.get("printed_total") or coherent):
+            ed["printed_total"] = total
+        for p in ps:
+            if mylcl_total(p["code"]) != (ed.get("printed_total") or ed["card_count"]):
+                p["total"] = mylcl_total(p["code"])
     print(f"myl.cl: {len(matched)} impresiones cruzadas, {len(new)} nuevas")
 
 
@@ -554,6 +594,8 @@ def build(refresh=False):
         # number es el impreso. image solo si no es la URL de api.myl.cl derivable de edición + número
         # ("" si no hay imagen); key, el número de api.myl.cl y del espejo cuando difiere del impreso.
         "printings": [compact_printing(p) for p in printings],
+        # Total impreso de las impresiones cuyo pie no usa el de su producto: id → total.
+        "totals": {str(p["id"]): p["total"] for p in printings if p.get("total")},
         # Saga de Primer Bloque → ids de impresión.
         "sagas": {
             saga: [p["id"] for p in printings if p.get("saga") == saga]
