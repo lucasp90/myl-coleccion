@@ -506,6 +506,29 @@ PRODUCT_SAGA = {
 }
 
 
+# Cartas sin raza de productos mixtos, clasificadas a mano por Lucas. Se aplican a todas las versiones del nombre.
+MANUAL_SAGA = {
+    "Espada Sagrada": [
+        "Nativitas", "Fiesta de Mayo", "Arco Montadragón", "Dinas Emrys", "Ofrendas al Dragón", "Brocéliande",
+        "Ascenso Draco", "Voluntad de Caballero", "Joya de Dragón",
+    ],
+    "Helénica": [
+        "Fiesta de Teseias", "Augurio", "Mochuelo", "Fiesta Adonia", "Luz de Prometeo", "Vino de la Eternidad",
+        "Lanza de Aquiles", "Aliado Feérico", "Delfos", "Telestris", "Ave Ardea",
+    ],
+    "Hijos de Daana": [
+        "Fiesta de Beltaine", "Fiesta de Samhain", "Juicio de Tutatis", "Caravana de los Muertos",
+        "Resplandor Sidhe", "Sacrificio de Tigernmas",
+    ],
+    "Dominios de Ra": [
+        "Dendera", "Fiesta del Valle", "Fiesta de Opet", "Wep Renpet", "Relámpago Arcano", "Dominios de Ra",
+        "Encrucijada", "Consumir las Aguas",
+    ],
+    "Halloween": ["Carruaje Negro", "Fiesta de Sangre", "Danza de Sangre", "Cáliz de Sangre"],
+}
+MANUAL_SAGA_BY_KEY = {normalize_key(n): saga for saga, names in MANUAL_SAGA.items() for n in names}
+
+
 def assign_sagas(editions, printings, races):
     pb = [p for p in printings if editions[p["edition_id"]]["block"] == "PB"]
     by_name = {}
@@ -522,6 +545,8 @@ def assign_sagas(editions, printings, races):
         sagas = by_name.get(normalize_key(p["name"]))
         if not p["saga"] and sagas:
             p["saga"] = max(dict.fromkeys(sagas), key=sagas.count)
+        if not p["saga"]:
+            p["saga"] = MANUAL_SAGA_BY_KEY.get(normalize_key(p["name"]))
 
 
 def build(refresh=False):
