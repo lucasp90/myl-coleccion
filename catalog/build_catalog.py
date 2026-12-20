@@ -341,7 +341,7 @@ def add_mylcl(editions, printings, lookups):
             if p["edition_id"] in target_for[card[0]]:
                 cost = gap(card, p)
             elif num[0] is not None and local_number(p["number"]) == (int(num[0]), num[1]):
-                cost = 0
+                cost = 0.5  # a igual número, gana la de su producto (AHDX-19-36 es Relatos, no Aniversario)
             else:
                 continue
             rarity = rarity_name.get(p["rarity_id"])
