@@ -194,18 +194,35 @@ export class Matcher {
     for (const [t, list] of this.index) this.idf.set(t, Math.log(n / list.length));
   }
 
-  /** Búsqueda manual por nombre (prefijo/subcadena, sin acentos). */
+  /**
+   * Búsqueda manual (sin acentos): primero por nombre (prefijo/subcadena); si no, cada palabra tiene que
+   * estar en el nombre, el producto o la saga, o ser el número ("zaliki shogun", "bola de fuego 002").
+   */
   search(query: string, limit = 30): Printing[] {
     const q = normalize(query);
     if (!q) return [];
+    const words = q.split(' ');
     const starts: Printing[] = [];
     const contains: Printing[] = [];
+    const described: Printing[] = [];
     this.printings.forEach((p, i) => {
       const key = this.nameKeys[i];
       if (key.startsWith(q)) starts.push(p);
       else if (key.includes(q)) contains.push(p);
+      else if (words.length > 1 && words.every((w) => this.describes(i, w))) described.push(p);
     });
-    return [...starts, ...contains].slice(0, limit);
+    return [...starts, ...contains, ...described].slice(0, limit);
+  }
+
+  private searchWords: string[][] | null = null;
+
+  private describes(i: number, word: string): boolean {
+    this.searchWords ??= this.printings.map((p) => normalize(`${p.name} ${p.editionTitle} ${p.saga ?? ''}`).split(' '));
+    const number = normalize(this.printings[i].number);
+    if (number && word.replace(/^0+(?=.)/, '') === number.replace(/^0+(?=.)/, '')) return true;
+    return /^\d+$/.test(word)
+      ? this.searchWords[i].includes(word)
+      : this.searchWords[i].some((w) => w.startsWith(word));
   }
 
   /** Recibe las líneas de texto del OCR (de una o varias rotaciones) y devuelve candidatas. */

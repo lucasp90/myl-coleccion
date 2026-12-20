@@ -1,31 +1,51 @@
 import Ionicons from '@expo/vector-icons/Ionicons';
 import { useFocusEffect } from 'expo-router';
 import { useCallback, useMemo, useState } from 'react';
-import { Alert, FlatList, Pressable, StyleSheet, Text, TextInput, View } from 'react-native';
+import { ActivityIndicator, Alert, FlatList, Pressable, StyleSheet, Text, TextInput, View } from 'react-native';
 
 import { CardRow } from '../../components/CardRow';
 import { getMatcher } from '../../lib/catalog';
 import { usePending } from '../../lib/pending';
-import { addToWishlist, fetchWishlist, setWishlistQuantity } from '../../lib/supabase';
+import { addToWishlist, fetchCollection, fetchWishlist, setWishlistQuantity } from '../../lib/supabase';
 import { colors } from '../../lib/theme';
 
 export default function SearchScreen() {
   const [query, setQuery] = useState('');
-  const { items, mode, add } = usePending();
-  const results = useMemo(() => (query.trim().length >= 2 ? getMatcher().search(query, 60) : []), [query]);
+  const { items, mode, add, save, saving } = usePending();
+  const results = useMemo(() => (query.trim().length >= 2 ? getMatcher().search(query, 100) : []), [query]);
+  const [owned, setOwned] = useState<Map<number, number>>(new Map());
+  const pending = items.reduce((n, i) => n + i.quantity, 0);
   const pendingQty = useMemo(
     () => new Map(items.filter((i) => i.remove === (mode === 'remove')).map((i) => [i.printing.id, i.quantity])),
     [items, mode],
   );
   const [wished, setWished] = useState<Set<number>>(new Set());
 
+  const loadOwned = useCallback(() => {
+    fetchCollection()
+      .then((rows) => setOwned(new Map(rows.map((r) => [r.printing_id, r.quantity]))))
+      .catch(() => {});
+  }, []);
+
   useFocusEffect(
     useCallback(() => {
       fetchWishlist()
         .then((rows) => setWished(new Set(rows.map((r) => r.printing_id))))
         .catch(() => {});
-    }, []),
+      loadOwned();
+    }, [loadOwned]),
   );
+
+  async function saveAll() {
+    try {
+      const summary = await save();
+      if (summary === null) return;
+      loadOwned();
+      Alert.alert('Colección actualizada', summary);
+    } catch (e) {
+      Alert.alert('No se pudo guardar', (e as Error).message);
+    }
+  }
 
   async function toggleWish(id: number) {
     const had = wished.has(id);
@@ -52,14 +72,21 @@ export default function SearchScreen() {
 
   return (
     <View style={styles.container}>
-      <TextInput
-        style={styles.input}
-        placeholder="Nombre de la carta…"
-        placeholderTextColor={colors.muted}
-        value={query}
-        onChangeText={setQuery}
-        autoCorrect={false}
-      />
+      <View style={styles.bar}>
+        <TextInput
+          style={styles.input}
+          placeholder="Nombre, producto o número…"
+          placeholderTextColor={colors.muted}
+          value={query}
+          onChangeText={setQuery}
+          autoCorrect={false}
+        />
+        {pending > 0 && (
+          <Pressable style={styles.save} onPress={saveAll} disabled={saving} accessibilityLabel="Guardar pendientes">
+            {saving ? <ActivityIndicator color={colors.bg} /> : <Text style={styles.addTxt}>Guardar ({pending})</Text>}
+          </Pressable>
+        )}
+      </View>
       <FlatList
         data={results}
         keyExtractor={(p) => String(p.id)}
@@ -73,6 +100,11 @@ export default function SearchScreen() {
         renderItem={({ item }) => (
           <CardRow
             printing={item}
+            subtitle={
+              owned.get(item.id)
+                ? [`Tenés ${owned.get(item.id)}`, item.type, item.race, item.rarity].filter(Boolean).join(' · ')
+                : undefined
+            }
             right={
               <View style={styles.actions}>
                 <Pressable onPress={() => toggleWish(item.id)} hitSlop={8} accessibilityLabel="Deseados">
@@ -99,7 +131,9 @@ export default function SearchScreen() {
 
 const styles = StyleSheet.create({
   container: { flex: 1, padding: 8, gap: 8, backgroundColor: colors.bg },
+  bar: { flexDirection: 'row', alignItems: 'center', gap: 8 },
   input: {
+    flex: 1,
     backgroundColor: colors.card,
     color: colors.text,
     borderRadius: 10,
@@ -111,6 +145,7 @@ const styles = StyleSheet.create({
   actions: { flexDirection: 'row', alignItems: 'center', gap: 12 },
   add: { backgroundColor: colors.accent, borderRadius: 8, paddingVertical: 8, paddingHorizontal: 12 },
   remove: { backgroundColor: colors.danger },
+  save: { backgroundColor: colors.accent, borderRadius: 10, paddingVertical: 12, paddingHorizontal: 12 },
   addTxt: { color: colors.bg, fontWeight: '700' },
   empty: { color: colors.muted, textAlign: 'center', marginTop: 24 },
 });
