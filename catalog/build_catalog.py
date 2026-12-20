@@ -50,6 +50,8 @@ def fetch(url, retries=5):
 
 BLOCKS = {"PB", "PE", "FX", "2B", "LBF", "IMP"}
 KEEP_BLOCKS = {"PB", "PE"}
+# Promos listadas en PB que no son de PB ni de PE.
+NOT_PE_PB = {"cruce traicionero", "domo de plata"}
 
 
 def edition_slugs():
@@ -509,14 +511,19 @@ PRODUCT_SAGA = {
 # Cartas sin raza de productos mixtos, clasificadas a mano por Lucas. Se aplican a todas las versiones del nombre.
 MANUAL_SAGA = {
     "Espada Sagrada": [
+        "Capa de invisivilidad", "Espada Sagrada", "Cruzadas", "Castillo Nevado", "Maldición Lunar", "Cacería Infernal",
+        "Tótem del Lobo", "No Hablarás", "Oro Feérico", "Escudo Tryamour", "Purificar el Reino", "Espada de Caballero",
         "Nativitas", "Fiesta de Mayo", "Arco Montadragón", "Dinas Emrys", "Ofrendas al Dragón", "Brocéliande",
         "Ascenso Draco", "Voluntad de Caballero", "Joya de Dragón",
     ],
     "Helénica": [
+        "Imperio", "Ira Ígnea", "Gyalino Mati", "Dory de Amazona", "Forma Estelar",
         "Fiesta de Teseias", "Augurio", "Mochuelo", "Fiesta Adonia", "Luz de Prometeo", "Vino de la Eternidad",
         "Lanza de Aquiles", "Aliado Feérico", "Delfos", "Telestris", "Ave Ardea",
     ],
     "Hijos de Daana": [
+        "Extensión Tierras Altas", "Cazar al Mal", "Música de la Bestia", "Tearmann Mac Tíre", "Árbol Sagrado",
+        "Fuego Pascual", "Carga Brigante", "Lochaber",
         "Fiesta de Beltaine", "Fiesta de Samhain", "Juicio de Tutatis", "Caravana de los Muertos",
         "Resplandor Sidhe", "Sacrificio de Tigernmas",
     ],
@@ -524,9 +531,13 @@ MANUAL_SAGA = {
         "Dendera", "Fiesta del Valle", "Fiesta de Opet", "Wep Renpet", "Relámpago Arcano", "Dominios de Ra",
         "Encrucijada", "Consumir las Aguas",
     ],
-    "Halloween": ["Carruaje Negro", "Fiesta de Sangre", "Danza de Sangre", "Cáliz de Sangre"],
+    "Halloween": [
+        "Carruaje Negro", "Fiesta de Sangre", "Danza de Sangre", "Cáliz de Sangre", "Pricolici", "Dejar la Tumba",
+        "Bosque de Hoia-Baciu", "Colierul Lupilor", "Mordida de Drácula",
+    ],
 }
-MANUAL_SAGA_BY_KEY = {normalize_key(n): saga for saga, names in MANUAL_SAGA.items() for n in names}
+# loose_key cubre los nombres a los que api.myl.cl les perdió letras ("Ira gnea").
+MANUAL_SAGA_BY_KEY = {k(n): saga for saga, names in MANUAL_SAGA.items() for n in names for k in (normalize_key, loose_key)}
 
 
 def assign_sagas(editions, printings, races):
@@ -546,7 +557,7 @@ def assign_sagas(editions, printings, races):
         if not p["saga"] and sagas:
             p["saga"] = max(dict.fromkeys(sagas), key=sagas.count)
         if not p["saga"]:
-            p["saga"] = MANUAL_SAGA_BY_KEY.get(normalize_key(p["name"]))
+            p["saga"] = MANUAL_SAGA_BY_KEY.get(normalize_key(p["name"])) or MANUAL_SAGA_BY_KEY.get(loose_key(p["name"]))
 
 
 def build(refresh=False):
@@ -603,7 +614,12 @@ def build(refresh=False):
 
     # Solo Primera Era y Primer Bloque.
     editions = {k: e for k, e in editions.items() if e["block"] in KEEP_BLOCKS}
-    printings = [p for p in printings if p["edition_id"] in editions]
+    printings = [p for p in printings if p["edition_id"] in editions and normalize_key(p["name"]) not in NOT_PE_PB]
+    counts = {}
+    for p in printings:
+        counts[p["edition_id"]] = counts.get(p["edition_id"], 0) + 1
+    for e in editions.values():
+        e["card_count"] = counts.get(e["id"], 0)
 
     # Una "carta" agrupa todas las impresiones con el mismo nombre normalizado.
     cards = {}
