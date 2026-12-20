@@ -49,6 +49,10 @@ def fetch(url, retries=5):
 
 
 BLOCKS = {"PB", "PE", "FX", "2B", "LBF", "IMP"}
+KEEP_BLOCKS = {"PB", "PE"}
+# myl.cl lista en PB las promos de 2ª Era (Cruce Traicionero, Domo de Plata, Sir Lamorak) con este código y,
+# repetidas, como Promo-PE-028..030. Las reediciones PB de esas cartas se quedan.
+SECOND_ERA_PROMO = "PROMOCIONAL 2DA ERA"
 
 
 def edition_slugs():
@@ -189,6 +193,10 @@ MYLCL_SAGA = {
     "ESAG": "Espada Sagrada", "ANES": "Espada Sagrada", "HELE": "Helénica", "ANHE": "Helénica",
     "HDAA": "Hijos de Daana", "ANHD": "Hijos de Daana", "DRA": "Dominios de Ra", "ANRA": "Dominios de Ra",
     "DRACULAEIN": "Halloween",
+}
+PRODUCT_SAGA_NAMES = {
+    "espada sagrada": "Espada Sagrada", "helenica": "Helénica", "hijos de daana": "Hijos de Daana",
+    "dominios de ra": "Dominios de Ra", "dracula": "Halloween", "inferno": "Halloween",
 }
 PRODUCT_SAGA_SUFFIX = re.compile(r" \((Espada Sagrada|Helénica|Hijos de Daana|Dominios de Ra|Drácula e Inferno)\)$")
 
@@ -373,6 +381,10 @@ def add_mylcl(editions, printings, lookups):
             m = PRODUCT_SAGA_SUFFIX.search(products[prod][0])
             if m:
                 return "Halloween" if m.group(1) == "Drácula e Inferno" else m.group(1)
+        # "Extensiones Primer Bloque 2023: Espada Sagrada", "Kit Batalla Seth: Aniversario Dominios de RA"
+        named = {s for prod in card[12] for s in PRODUCT_SAGA_NAMES if s in normalize_key(products[prod][0])}
+        if len(named) == 1:
+            return PRODUCT_SAGA_NAMES[named.pop()]
         return MYLCL_SAGA.get(card[10])
 
     in_edition = {}
@@ -497,6 +509,38 @@ PRODUCT_SAGA = {
 }
 
 
+# Cartas sin raza de productos mixtos, clasificadas a mano por Lucas. Se aplican a todas las versiones del nombre.
+MANUAL_SAGA = {
+    "Espada Sagrada": [
+        "Capa de invisivilidad", "Espada Sagrada", "Cruzadas", "Castillo Nevado", "Maldición Lunar", "Cacería Infernal",
+        "Tótem del Lobo", "No Hablarás", "Oro Feérico", "Escudo Tryamour", "Purificar el Reino", "Espada de Caballero",
+        "Nativitas", "Fiesta de Mayo", "Arco Montadragón", "Dinas Emrys", "Ofrendas al Dragón", "Brocéliande",
+        "Ascenso Draco", "Voluntad de Caballero", "Joya de Dragón",
+    ],
+    "Helénica": [
+        "Imperio", "Ira Ígnea", "Gyalino Mati", "Dory de Amazona", "Forma Estelar",
+        "Fiesta de Teseias", "Augurio", "Mochuelo", "Fiesta Adonia", "Luz de Prometeo", "Vino de la Eternidad",
+        "Lanza de Aquiles", "Aliado Feérico", "Delfos", "Telestris", "Ave Ardea",
+    ],
+    "Hijos de Daana": [
+        "Extensión Tierras Altas", "Cazar al Mal", "Música de la Bestia", "Tearmann Mac Tíre", "Árbol Sagrado",
+        "Fuego Pascual", "Carga Brigante", "Lochaber",
+        "Fiesta de Beltaine", "Fiesta de Samhain", "Juicio de Tutatis", "Caravana de los Muertos",
+        "Resplandor Sidhe", "Sacrificio de Tigernmas", "Tiara del Bosque",
+    ],
+    "Dominios de Ra": [
+        "Dendera", "Fiesta del Valle", "Fiesta de Opet", "Wep Renpet", "Relámpago Arcano", "Dominios de Ra",
+        "Encrucijada", "Consumir las Aguas",
+    ],
+    "Halloween": [
+        "Carruaje Negro", "Fiesta de Sangre", "Danza de Sangre", "Cáliz de Sangre", "Pricolici", "Dejar la Tumba",
+        "Bosque de Hoia-Baciu", "Colierul Lupilor", "Mordida de Drácula",
+    ],
+}
+# loose_key cubre los nombres a los que api.myl.cl les perdió letras ("Ira gnea").
+MANUAL_SAGA_BY_KEY = {k(n): saga for saga, names in MANUAL_SAGA.items() for n in names for k in (normalize_key, loose_key)}
+
+
 def assign_sagas(editions, printings, races):
     pb = [p for p in printings if editions[p["edition_id"]]["block"] == "PB"]
     by_name = {}
@@ -512,7 +556,9 @@ def assign_sagas(editions, printings, races):
     for p in pb:
         sagas = by_name.get(normalize_key(p["name"]))
         if not p["saga"] and sagas:
-            p["saga"] = max(set(sagas), key=sagas.count)
+            p["saga"] = max(dict.fromkeys(sagas), key=sagas.count)
+        if not p["saga"]:
+            p["saga"] = MANUAL_SAGA_BY_KEY.get(normalize_key(p["name"])) or MANUAL_SAGA_BY_KEY.get(loose_key(p["name"]))
 
 
 def build(refresh=False):
@@ -566,6 +612,20 @@ def build(refresh=False):
     add_blog_editions(editions, printings, missing, lookups)
     add_mylcl(editions, printings, lookups)
     assign_sagas(editions, printings, lookups["races"])
+
+    # Solo Primera Era y Primer Bloque.
+    editions = {k: e for k, e in editions.items() if e["block"] in KEEP_BLOCKS}
+    second_era = {normalize_key(p["name"]) for p in printings if (p.get("code") or "").startswith(SECOND_ERA_PROMO)}
+    printings = [
+        p for p in printings
+        if p["edition_id"] in editions
+        and not (p.get("code") or "").startswith((SECOND_ERA_PROMO, "Promo-PE-") if normalize_key(p["name"]) in second_era else SECOND_ERA_PROMO)
+    ]
+    counts = {}
+    for p in printings:
+        counts[p["edition_id"]] = counts.get(p["edition_id"], 0) + 1
+    for e in editions.values():
+        e["card_count"] = counts.get(e["id"], 0)
 
     # Una "carta" agrupa todas las impresiones con el mismo nombre normalizado.
     cards = {}
