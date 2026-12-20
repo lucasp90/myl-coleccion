@@ -16,14 +16,14 @@ async function loadCatalog() {
   const sagas = new Map(Object.entries(c.sagas ?? {}).flatMap(([saga, ids]) => ids.map((id) => [id, saga])));
   const printings = new Map();
   for (const p of c.printings) {
-    const [id, ed, number, name, rarity, race, type, , , , , image] = p;
+    const [id, ed, number, name, rarity, race, type, , , , , image, key] = p;
     printings.set(id, {
       id, number, name,
       edition: editions.get(ed),
       saga: sagas.get(id) ?? '',
       rarity: c.rarities[rarity] ?? '', race: c.races[race] ?? '', type: c.types[type] ?? '',
       image: image ?? imageUrl(ed, number),
-      thumb: thumbUrl(ed, number),
+      thumb: image === '' ? '' : thumbUrl(ed, key ?? number),
     });
   }
   return { editions, printings };
@@ -111,8 +111,21 @@ function slot(e) {
   const div = document.createElement('div');
   div.className = 'slot';
   if (!e) return div;
-  div.innerHTML = `<img alt="">${e.quantity > 1 ? `<span class="badge">x${e.quantity}</span>` : ''}${e.for_trade ? '<span class="trade">Ofrece</span>' : ''}`;
+  div.innerHTML = `${e.p.thumb ? '<img alt="">' : '<span class="noimg"></span>'}${e.quantity > 1 ? `<span class="badge">x${e.quantity}</span>` : ''}${e.for_trade ? '<span class="trade">Ofrece</span>' : ''}`;
+  div.title = `${e.p.name} — ${e.p.edition.title} #${e.p.number}`;
+  div.onclick = () => {
+    const d = $('#zoom');
+    d.querySelector('img').src = e.p.image;
+    d.querySelector('img').hidden = !e.p.image;
+    d.querySelector('p').textContent = [`${e.p.name} · ${e.p.edition.title} #${e.p.number} · x${e.quantity}`, price(e)].filter(Boolean).join(' · ');
+    d.showModal();
+  };
+  // Las cartas que solo están en myl.cl no tienen imagen que se pueda usar.
   const img = div.querySelector('img');
+  if (!img) {
+    div.querySelector('.noimg').textContent = `${e.p.name} #${e.p.number}`;
+    return div;
+  }
   img.crossOrigin = 'anonymous';
   let fellBack = false;
   // Se resuelve cuando la imagen final (espejo u original) cargó o falló: exportPng espera esto.
@@ -127,14 +140,7 @@ function slot(e) {
     };
   });
   img.src = e.p.thumb;
-  div.querySelector('img').alt = e.p.name;
-  div.title = `${e.p.name} — ${e.p.edition.title} #${e.p.number}`;
-  div.onclick = () => {
-    const d = $('#zoom');
-    d.querySelector('img').src = e.p.image;
-    d.querySelector('p').textContent = [`${e.p.name} · ${e.p.edition.title} #${e.p.number} · x${e.quantity}`, price(e)].filter(Boolean).join(' · ');
-    d.showModal();
-  };
+  img.alt = e.p.name;
   return div;
 }
 
@@ -216,6 +222,7 @@ async function share() {
 // y no se pueden leer: quedan como un recuadro con el nombre.
 function cardImage(url) {
   return new Promise((resolve) => {
+    if (!url) return resolve(null);
     const img = new Image();
     img.crossOrigin = 'anonymous';
     img.onload = () => {
