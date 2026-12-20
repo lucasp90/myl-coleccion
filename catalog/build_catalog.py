@@ -525,7 +525,7 @@ MANUAL_SAGA = {
         "Extensión Tierras Altas", "Cazar al Mal", "Música de la Bestia", "Tearmann Mac Tíre", "Árbol Sagrado",
         "Fuego Pascual", "Carga Brigante", "Lochaber",
         "Fiesta de Beltaine", "Fiesta de Samhain", "Juicio de Tutatis", "Caravana de los Muertos",
-        "Resplandor Sidhe", "Sacrificio de Tigernmas",
+        "Resplandor Sidhe", "Sacrificio de Tigernmas", "Tiara del Bosque",
     ],
     "Dominios de Ra": [
         "Dendera", "Fiesta del Valle", "Fiesta de Opet", "Wep Renpet", "Relámpago Arcano", "Dominios de Ra",
