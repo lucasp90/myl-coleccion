@@ -203,8 +203,8 @@ export class Matcher {
   search(query: string, limit = 30): Printing[] {
     const q = normalize(query);
     if (!q) return [];
-    const versions = (query.match(/\d+[.,]\d+/g) ?? []).map((v) => ` ${normalize(v)} `);
-    const words = normalize(query.replace(/\d+[.,]\d+/g, ' ')).split(' ').filter(Boolean);
+    const versions = (query.match(/\d+\.\d+/g) ?? []).map((v) => ` ${normalize(v)} `);
+    const words = normalize(query.replace(/\d+\.\d+/g, ' ')).split(' ').filter(Boolean);
     const starts: Printing[] = [];
     const contains: Printing[] = [];
     const described: [Printing, number][] = [];
