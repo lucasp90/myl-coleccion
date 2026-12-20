@@ -463,13 +463,14 @@ def add_mylcl(editions, printings, lookups):
         main = max(by_series.values(), key=len)
         totals = [mylcl_total(p["code"]) for p in main]
         total = max(set(totals), key=totals.count)
-        # El total de blog_editions solo se reemplaza si el de myl.cl es coherente: "AHEX-36-32" no lo es.
+        # El total de blog_editions solo se reemplaza si el de myl.cl es coherente: "AHEX-36-32" no lo es,
+        # y entonces tampoco se usa por impresión. Las extras de otra serie ("LPB4-350/320") sí lo llevan.
         coherent = highest[series(main[0]["code"])] <= total
         before = ed.get("printed_total")
         if len(main) * 2 > ed["card_count"] and (not before or coherent):
             ed["printed_total"] = total
         for p in ps:
-            if mylcl_total(p["code"]) != (ed.get("printed_total") or ed["card_count"]) and highest[series(p["code"])] <= mylcl_total(p["code"]):
+            if mylcl_total(p["code"]) != (ed.get("printed_total") or ed["card_count"]) and (coherent or series(p["code"]) != series(main[0]["code"])):
                 p["total"] = mylcl_total(p["code"])
         # Las que myl.cl no numera (Oillipheist, 362/320 en 4.5) conservan el total que tenían.
         if before and before != ed["printed_total"]:
