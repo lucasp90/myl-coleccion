@@ -6,11 +6,10 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 
 import { CardRow, Stepper } from '../../components/CardRow';
 import { PrintingPicker } from '../../components/PrintingPicker';
-import { getMatcher, getPrinting } from '../../lib/catalog';
+import { getMatcher } from '../../lib/catalog';
 import type { Match } from '../../lib/matcher';
 import { usePending, type PendingItem } from '../../lib/pending';
 import { identify, isConfident } from '../../lib/scanner';
-import { addToCollection, removeFromCollection } from '../../lib/supabase';
 import { colors } from '../../lib/theme';
 
 const AUTO_INTERVAL_MS = 1200;
@@ -19,13 +18,12 @@ export default function ScanScreen() {
   const [permission, requestPermission] = useCameraPermissions();
   const camera = useRef<CameraView>(null);
   const focused = useIsFocused();
-  const { items, mode, setMode, add, setQuantity, replace, subtract } = usePending();
+  const { items, mode, setMode, add, setQuantity, replace, save: savePending, saving } = usePending();
   const sign = mode === 'remove' ? '−1' : '+1';
 
   const [ready, setReady] = useState(false);
   const [busy, setBusy] = useState(false);
   const [auto, setAuto] = useState(false);
-  const [saving, setSaving] = useState(false);
   const [suggestions, setSuggestions] = useState<Match[]>([]);
   const [message, setMessage] = useState('Apuntá a la carta completa y tocá Escanear');
   const [editing, setEditing] = useState<PendingItem | null>(null);
@@ -90,38 +88,13 @@ export default function ScanScreen() {
   }, [auto, focused, ready, scan]);
 
   async function save() {
-    if (!items.length) return;
-    const adds = items.filter((i) => !i.remove);
-    const removes = items.filter((i) => i.remove);
-    const rows = (list: PendingItem[]) => list.map((i) => ({ printing_id: i.printing.id, quantity: i.quantity }));
-    const count = (list: PendingItem[]) => list.reduce((n, i) => n + i.quantity, 0);
-    setSaving(true);
     try {
-      const done: string[] = [];
-      if (adds.length) {
-        await addToCollection(rows(adds));
-        subtract(adds);
-        done.push(`Se sumaron ${count(adds)} cartas.`);
-      }
-      if (removes.length) {
-        const missing = await removeFromCollection(rows(removes));
-        subtract(removes);
-        const absent = missing.reduce((n, m) => n + m.missing, 0);
-        done.push(`Se quitaron ${count(removes) - absent} cartas.`);
-        if (missing.length) {
-          const names = missing.map((m) => {
-            const p = getPrinting(m.printing_id);
-            return `• ${p ? `${p.name} (${p.editionTitle})` : m.printing_id}: ${m.missing}`;
-          });
-          done.push(`No estaban en tu colección:\n${names.join('\n')}`);
-        }
-      }
+      const summary = await savePending();
+      if (summary === null) return;
       setSuggestions([]);
-      Alert.alert('Colección actualizada', done.join('\n\n'));
+      Alert.alert('Colección actualizada', summary);
     } catch (e) {
       Alert.alert('No se pudo guardar', (e as Error).message);
-    } finally {
-      setSaving(false);
     }
   }
 

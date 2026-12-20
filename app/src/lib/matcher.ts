@@ -194,18 +194,57 @@ export class Matcher {
     for (const [t, list] of this.index) this.idf.set(t, Math.log(n / list.length));
   }
 
-  /** Búsqueda manual por nombre (prefijo/subcadena, sin acentos). */
+  /**
+   * Búsqueda manual (sin acentos): primero por nombre (prefijo/subcadena); después, las impresiones en las
+   * que cada palabra está en el nombre, el producto o la saga, o es el número ("zaliki shogun",
+   * "bola de fuego 002", "shogun"), de la más precisa a la menos. Una versión como "4.5" o "4,5" tiene que estar
+   * en el producto ("cáliz maldito 4.5" es de Leyendas PB 4.5, no la #005 de 4.0).
+   */
   search(query: string, limit = 30): Printing[] {
     const q = normalize(query);
     if (!q) return [];
+    const versions = (query.match(/\d+\.\d+|\b\d,\d\b/g) ?? []).map((v) => ` ${normalize(v)} `);
+    const words = normalize(query.replace(/\d+\.\d+|\b\d,\d\b/g, ' ')).split(' ').filter(Boolean);
     const starts: Printing[] = [];
     const contains: Printing[] = [];
+    const described: [Printing, number][] = [];
     this.printings.forEach((p, i) => {
       const key = this.nameKeys[i];
       if (key.startsWith(q)) starts.push(p);
       else if (key.includes(q)) contains.push(p);
+      else {
+        const score = this.describes(i, q, versions, words);
+        if (score) described.push([p, score]);
+      }
     });
-    return [...starts, ...contains].slice(0, limit);
+    described.sort((x, y) => y[1] - x[1]);
+    return [...starts, ...contains, ...described.map(([p]) => p)].slice(0, limit);
+  }
+
+  private searchWords: string[][] | null = null;
+
+  /** 0 si alguna palabra no está; si no, más puntos cuanto más exacta es cada coincidencia. */
+  private describes(i: number, query: string, versions: string[], words: string[]): number {
+    this.searchWords ??= this.printings.map((p) => normalize(`${p.name} ${p.editionTitle} ${p.saga ?? ''}`).split(' '));
+    const hay = this.searchWords[i];
+    const p = this.printings[i];
+    const title = normalize(p.editionTitle);
+    if (!versions.every((v) => ` ${title} `.includes(v))) return 0;
+    const number = normalize(p.number).replace(/^0+(?=.)/, '');
+    const isNumber = (word: string) => !!number && word.replace(/^0+(?=.)/, '') === number;
+    let score = (title === query ? 100 : 0) + versions.length * 3;
+    for (const word of words) {
+      if (/^\d+$/.test(word)) {
+        // "espada sagrada 4" busca la #004, antes que las de Leyendas PB 4.0
+        if (isNumber(word)) score += 4;
+        else if (hay.includes(word)) score += 3;
+        else return 0;
+      } else if (hay.includes(word)) score += 3;
+      else if (hay.some((w) => w.startsWith(word))) score += 2;
+      else if (isNumber(word)) score += 1;
+      else return 0;
+    }
+    return score;
   }
 
   /** Recibe las líneas de texto del OCR (de una o varias rotaciones) y devuelve candidatas. */

@@ -1,6 +1,8 @@
-import { createContext, useCallback, useContext, useMemo, useState, type ReactNode } from 'react';
+import { createContext, useCallback, useContext, useMemo, useRef, useState, type ReactNode } from 'react';
 
+import { getPrinting } from './catalog';
 import type { Printing } from './matcher';
+import { addToCollection, removeFromCollection } from './supabase';
 
 export type PendingItem = {
   key: string;
@@ -24,6 +26,9 @@ type PendingState = {
   clear: () => void;
   /** Descuenta lo ya guardado, conservando lo que se sumó mientras tanto. */
   subtract: (saved: PendingItem[]) => void;
+  /** Guarda lo pendiente en la colección y devuelve el resumen para mostrar. Uno a la vez. */
+  save: () => Promise<string | null>;
+  saving: boolean;
 };
 
 const Ctx = createContext<PendingState | null>(null);
@@ -73,9 +78,46 @@ export function PendingProvider({ children }: { children: ReactNode }) {
     );
   }, []);
 
+  const [saving, setSaving] = useState(false);
+  const busy = useRef(false);
+  const save = useCallback(async () => {
+    if (busy.current || !items.length) return null;
+    busy.current = true;
+    setSaving(true);
+    const adds = items.filter((i) => !i.remove);
+    const removes = items.filter((i) => i.remove);
+    const rows = (list: PendingItem[]) => list.map((i) => ({ printing_id: i.printing.id, quantity: i.quantity }));
+    const count = (list: PendingItem[]) => list.reduce((n, i) => n + i.quantity, 0);
+    try {
+      const done: string[] = [];
+      if (adds.length) {
+        await addToCollection(rows(adds));
+        subtract(adds);
+        done.push(`Se sumaron ${count(adds)} cartas.`);
+      }
+      if (removes.length) {
+        const missing = await removeFromCollection(rows(removes));
+        subtract(removes);
+        const absent = missing.reduce((n, m) => n + m.missing, 0);
+        done.push(`Se quitaron ${count(removes) - absent} cartas.`);
+        if (missing.length) {
+          const names = missing.map((m) => {
+            const p = getPrinting(m.printing_id);
+            return `• ${p ? `${p.name} (${p.editionTitle})` : m.printing_id}: ${m.missing}`;
+          });
+          done.push(`No estaban en tu colección:\n${names.join('\n')}`);
+        }
+      }
+      return done.join('\n\n');
+    } finally {
+      busy.current = false;
+      setSaving(false);
+    }
+  }, [items, subtract]);
+
   const value = useMemo(
-    () => ({ items, mode, setMode, add, setQuantity, replace, clear, subtract }),
-    [items, mode, add, setQuantity, replace, clear, subtract],
+    () => ({ items, mode, setMode, add, setQuantity, replace, clear, subtract, save, saving }),
+    [items, mode, add, setQuantity, replace, clear, subtract, save, saving],
   );
   return <Ctx.Provider value={value}>{children}</Ctx.Provider>;
 }
