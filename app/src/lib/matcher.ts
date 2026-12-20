@@ -197,14 +197,14 @@ export class Matcher {
   /**
    * Búsqueda manual (sin acentos): primero por nombre (prefijo/subcadena); después, las impresiones en las
    * que cada palabra está en el nombre, el producto o la saga, o es el número ("zaliki shogun",
-   * "bola de fuego 002", "shogun"), de la más precisa a la menos. Una versión como "4.5" tiene que estar
+   * "bola de fuego 002", "shogun"), de la más precisa a la menos. Una versión como "4.5" o "4,5" tiene que estar
    * en el producto ("cáliz maldito 4.5" es de Leyendas PB 4.5, no la #005 de 4.0).
    */
   search(query: string, limit = 30): Printing[] {
     const q = normalize(query);
     if (!q) return [];
-    const versions = (query.match(/\d+\.\d+/g) ?? []).map((v) => ` ${normalize(v)} `);
-    const words = normalize(query.replace(/\d+\.\d+/g, ' ')).split(' ').filter(Boolean);
+    const versions = (query.match(/\d+\.\d+|\b\d,\d\b/g) ?? []).map((v) => ` ${normalize(v)} `);
+    const words = normalize(query.replace(/\d+\.\d+|\b\d,\d\b/g, ' ')).split(' ').filter(Boolean);
     const starts: Printing[] = [];
     const contains: Printing[] = [];
     const described: [Printing, number][] = [];
