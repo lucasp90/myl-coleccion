@@ -50,8 +50,9 @@ def fetch(url, retries=5):
 
 BLOCKS = {"PB", "PE", "FX", "2B", "LBF", "IMP"}
 KEEP_BLOCKS = {"PB", "PE"}
-# Promos listadas en PB que no son de PB ni de PE.
-NOT_PE_PB = {"cruce traicionero", "domo de plata"}
+# myl.cl lista en PB las promos de 2ª Era (Cruce Traicionero, Domo de Plata, Sir Lamorak) con este código y,
+# repetidas, como Promo-PE-028..030. Las reediciones PB de esas cartas se quedan.
+SECOND_ERA_PROMO = "PROMOCIONAL 2DA ERA"
 
 
 def edition_slugs():
@@ -614,7 +615,12 @@ def build(refresh=False):
 
     # Solo Primera Era y Primer Bloque.
     editions = {k: e for k, e in editions.items() if e["block"] in KEEP_BLOCKS}
-    printings = [p for p in printings if p["edition_id"] in editions and normalize_key(p["name"]) not in NOT_PE_PB]
+    second_era = {normalize_key(p["name"]) for p in printings if (p.get("code") or "").startswith(SECOND_ERA_PROMO)}
+    printings = [
+        p for p in printings
+        if p["edition_id"] in editions
+        and not (p.get("code") or "").startswith((SECOND_ERA_PROMO, "Promo-PE-") if normalize_key(p["name"]) in second_era else SECOND_ERA_PROMO)
+    ]
     counts = {}
     for p in printings:
         counts[p["edition_id"]] = counts.get(p["edition_id"], 0) + 1
