@@ -49,6 +49,7 @@ def fetch(url, retries=5):
 
 
 BLOCKS = {"PB", "PE", "FX", "2B", "LBF", "IMP"}
+KEEP_BLOCKS = {"PB", "PE"}
 
 
 def edition_slugs():
@@ -189,6 +190,10 @@ MYLCL_SAGA = {
     "ESAG": "Espada Sagrada", "ANES": "Espada Sagrada", "HELE": "Helénica", "ANHE": "Helénica",
     "HDAA": "Hijos de Daana", "ANHD": "Hijos de Daana", "DRA": "Dominios de Ra", "ANRA": "Dominios de Ra",
     "DRACULAEIN": "Halloween",
+}
+PRODUCT_SAGA_NAMES = {
+    "espada sagrada": "Espada Sagrada", "helenica": "Helénica", "hijos de daana": "Hijos de Daana",
+    "dominios de ra": "Dominios de Ra", "dracula": "Halloween", "inferno": "Halloween",
 }
 PRODUCT_SAGA_SUFFIX = re.compile(r" \((Espada Sagrada|Helénica|Hijos de Daana|Dominios de Ra|Drácula e Inferno)\)$")
 
@@ -373,6 +378,10 @@ def add_mylcl(editions, printings, lookups):
             m = PRODUCT_SAGA_SUFFIX.search(products[prod][0])
             if m:
                 return "Halloween" if m.group(1) == "Drácula e Inferno" else m.group(1)
+        # "Extensiones Primer Bloque 2023: Espada Sagrada", "Kit Batalla Seth: Aniversario Dominios de RA"
+        named = {s for prod in card[12] for s in PRODUCT_SAGA_NAMES if s in normalize_key(products[prod][0])}
+        if len(named) == 1:
+            return PRODUCT_SAGA_NAMES[named.pop()]
         return MYLCL_SAGA.get(card[10])
 
     in_edition = {}
@@ -566,6 +575,10 @@ def build(refresh=False):
     add_blog_editions(editions, printings, missing, lookups)
     add_mylcl(editions, printings, lookups)
     assign_sagas(editions, printings, lookups["races"])
+
+    # Solo Primera Era y Primer Bloque.
+    editions = {k: e for k, e in editions.items() if e["block"] in KEEP_BLOCKS}
+    printings = [p for p in printings if p["edition_id"] in editions]
 
     # Una "carta" agrupa todas las impresiones con el mismo nombre normalizado.
     cards = {}
