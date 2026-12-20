@@ -38,5 +38,9 @@ th { color: var(--muted); font-weight: 600; position: sticky; top: 0; background
 td.num { text-align: right; }
 dialog { background: var(--bg); color: var(--text); border: 1px solid var(--border); border-radius: 12px; padding: 12px; max-width: 420px; }
 dialog img { width: 100%; border-radius: 10px; }
+#png-dialog p { margin: 0 0 8px; font-weight: 700; }
+.png-links { display: flex; flex-direction: column; gap: 6px; margin-bottom: 12px; }
+.png-links a { color: var(--accent); }
+.png-actions { display: flex; gap: 8px; justify-content: flex-end; }
 dialog::backdrop { background: #000b; }
 [hidden] { display: none !important; }

@@ -351,7 +351,8 @@ async function exportWishlistPng() {
         frame.remove();
       }
     }
-    if (navigator.canShare?.({ files })) {
+    const canShare = navigator.canShare?.({ files });
+    if (canShare) {
       try {
         await navigator.share({ files, title: `${config.title} — Deseados` });
         return;
@@ -359,19 +360,34 @@ async function exportWishlistPng() {
         if (e.name === 'AbortError') return;
       }
     }
-    for (const file of files) {
-      const a = document.createElement('a');
-      a.href = URL.createObjectURL(file);
-      a.download = file.name;
-      a.click();
-      setTimeout(() => URL.revokeObjectURL(a.href), 10_000);
-    }
+    // Si armar las imágenes tardó, el navegador ya no acepta compartir sin un toque nuevo:
+    // se ofrecen en un diálogo, con un link de descarga por imagen.
+    showPngDialog(files, canShare);
   } catch (e) {
     alert(`No se pudo generar la imagen: ${e.message}`);
   } finally {
     button.textContent = label;
     button.disabled = false;
   }
+}
+
+function showPngDialog(files, canShare) {
+  const d = $('#png-dialog');
+  const urls = files.map((file) => URL.createObjectURL(file));
+  d.querySelector('.png-links').replaceChildren(...files.map((file, i) => {
+    const a = document.createElement('a');
+    a.href = urls[i];
+    a.download = file.name;
+    a.textContent = `Descargar ${file.name}`;
+    return a;
+  }));
+  const share = d.querySelector('#png-share');
+  share.hidden = !canShare;
+  share.onclick = () => navigator.share({ files, title: `${config.title} — Deseados` })
+    .then(() => d.close(), (e) => e.name === 'AbortError' || alert(`No se pudo compartir: ${e.message}`));
+  d.querySelector('#png-close').onclick = () => d.close();
+  d.onclose = () => urls.forEach((u) => URL.revokeObjectURL(u));
+  d.showModal();
 }
 
 async function exportPng() {
