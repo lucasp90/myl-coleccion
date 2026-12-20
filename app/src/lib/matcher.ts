@@ -27,7 +27,10 @@ export type CompactCatalog = {
     damage: number | null,
     ability: string,
     flavour: string,
+    /** Solo si no es la URL derivable de api.myl.cl; "" si no hay imagen. */
     image?: string,
+    /** Número de api.myl.cl y del espejo, cuando difiere del impreso. */
+    key?: string,
   ][];
 };
 
@@ -161,7 +164,7 @@ export class Matcher {
       ability: p[9],
       flavour: p[10],
       image: p[11] ?? imageUrl(p[1], p[2]),
-      thumb: thumbUrl(p[1], p[2]),
+      thumb: p[11] === '' ? '' : thumbUrl(p[1], p[12] ?? p[2]),
     }));
     this.nameKeys = this.printings.map((p) => normalize(p.name));
     this.tokenSets = this.printings.map((p) => new Set([...tokens(p.name), ...tokens(p.ability), ...tokens(p.flavour)]));
