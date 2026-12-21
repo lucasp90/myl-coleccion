@@ -81,6 +81,11 @@ export default function ScanScreen() {
     [add, sign],
   );
 
+  // El modo también cambia desde Inicio: una carta ya sumada en un modo no cuenta como repetida en el otro.
+  useEffect(() => {
+    lastAdded.current = null;
+  }, [mode]);
+
   useEffect(() => {
     if (!auto || !focused || !ready) return;
     const id = setInterval(() => scan(true), AUTO_INTERVAL_MS);
