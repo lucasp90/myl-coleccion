@@ -15,7 +15,7 @@ type Entry = CollectionRow & { printing: Printing };
 const SAGAS = ['Espada Sagrada', 'Helénica', 'Hijos de Daana', 'Dominios de Ra', 'Halloween'];
 
 export default function HomeScreen() {
-  const { items } = usePending();
+  const { items, setMode } = usePending();
   const pending = items.reduce((n, i) => n + i.quantity, 0);
   const [rows, setRows] = useState<Entry[]>([]);
   const [wanted, setWanted] = useState(0);
@@ -30,7 +30,7 @@ export default function HomeScreen() {
           .map((r) => ({ ...r, printing: getPrinting(r.printing_id) }))
           .filter((r): r is Entry => Boolean(r.printing)),
       );
-      setWanted(wishlist.reduce((n, r) => n + r.quantity, 0));
+      setWanted(wishlist.filter((r) => getPrinting(r.printing_id)).reduce((n, r) => n + r.quantity, 0));
     } catch (e) {
       Alert.alert('No se pudo cargar la colección', (e as Error).message);
     } finally {
@@ -63,6 +63,11 @@ export default function HomeScreen() {
     return { cards, unique: rows.length, offered, value, sagas, products };
   }, [rows]);
 
+  const addTo = (href: Href) => {
+    setMode('add');
+    router.navigate(href);
+  };
+
   const maxSaga = Math.max(1, ...stats.sagas.map(([, n]) => n));
 
   return (
@@ -78,8 +83,8 @@ export default function HomeScreen() {
       {stats.value > 0 ? <Text style={styles.value}>Valor cargado: {formatPrice(stats.value)}</Text> : null}
 
       <View style={styles.actions}>
-        <Action icon="scan" label="Escanear cartas" href="/scan" primary />
-        <Action icon="search" label="Buscar y agregar" href="/search" />
+        <Action icon="scan" label="Escanear cartas" onPress={() => addTo('/scan')} primary />
+        <Action icon="search" label="Buscar y agregar" onPress={() => addTo('/search')} />
       </View>
       {pending ? (
         <Pressable style={styles.pending} onPress={() => router.navigate('/scan')}>
@@ -135,9 +140,19 @@ function Stat({ value, label }: { value: number; label: string }) {
   );
 }
 
-function Action({ icon, label, href, primary }: { icon: 'scan' | 'search'; label: string; href: Href; primary?: boolean }) {
+function Action({
+  icon,
+  label,
+  onPress,
+  primary,
+}: {
+  icon: 'scan' | 'search';
+  label: string;
+  onPress: () => void;
+  primary?: boolean;
+}) {
   return (
-    <Pressable style={[styles.action, primary && styles.actionPrimary]} onPress={() => router.navigate(href)}>
+    <Pressable style={[styles.action, primary && styles.actionPrimary]} onPress={onPress}>
       <Ionicons name={icon} size={28} color={primary ? colors.bg : colors.accent} />
       <Text style={[styles.actionTxt, primary && { color: colors.bg }]}>{label}</Text>
     </Pressable>
