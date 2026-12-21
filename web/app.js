@@ -294,7 +294,104 @@ async function exportPdf() {
   }
 }
 
+// Deseados: imágenes con todas las cartas filtradas (hasta 30 por imagen), con nombre y producto,
+// para mandar a grupos. En el celular se comparten directo; si no, se descargan.
+const SHARE_PER_IMAGE = 30;
+
+function shareCell(e) {
+  const cell = document.createElement('div');
+  cell.className = 'share-cell';
+  const s = slot(e);
+  s.onclick = null;
+  const name = document.createElement('b');
+  name.textContent = e.p.name;
+  const info = document.createElement('span');
+  info.textContent = `${e.p.edition.title} #${e.p.number}`;
+  cell.append(s, name, info);
+  return cell;
+}
+
+async function exportWishlistPng() {
+  const entries = state.filtered;
+  if (!entries.length) return;
+  const button = $('#export-png');
+  const label = button.textContent;
+  button.disabled = true;
+  try {
+    const { toBlob } = await import('https://esm.sh/html-to-image@1.11.11');
+    const parts = Math.ceil(entries.length / SHARE_PER_IMAGE);
+    const total = entries.reduce((n, e) => n + e.quantity, 0);
+    const files = [];
+    for (let part = 0; part < parts; part++) {
+      button.textContent = `Imagen ${part + 1}/${parts}`;
+      const frame = document.createElement('div');
+      frame.className = 'export-frame';
+      frame.style.cssText = 'position:fixed;left:-10000px;top:0;width:900px';
+      const h2 = document.createElement('h2');
+      h2.textContent = `${config.title} — Busco ${total} ${total === 1 ? 'carta' : 'cartas'}${parts > 1 ? ` (${part + 1}/${parts})` : ''}`;
+      const grid = document.createElement('div');
+      grid.className = 'share-grid';
+      grid.append(...entries.slice(part * SHARE_PER_IMAGE, (part + 1) * SHARE_PER_IMAGE).map(shareCell));
+      frame.append(h2, grid);
+      document.body.append(frame);
+      // Las imágenes sin CORS (blog.myl.cl) o que no cargaron no se pueden dibujar: van como recuadro con el nombre.
+      await Promise.all([...frame.querySelectorAll('img')].map(async (img) => {
+        await img.settled;
+        await img.decode().catch(() => {});
+        if (img.crossOrigin && img.naturalWidth) return;
+        const box = document.createElement('span');
+        box.className = 'noimg';
+        box.textContent = img.alt;
+        img.replaceWith(box);
+      }));
+      try {
+        const blob = await toBlob(frame, { pixelRatio: 2, cacheBust: false, style: { position: 'static', left: '0', top: '0' } });
+        files.push(new File([blob], `deseados-myl${parts > 1 ? `-${part + 1}` : ''}.png`, { type: 'image/png' }));
+      } finally {
+        frame.remove();
+      }
+    }
+    const canShare = navigator.canShare?.({ files });
+    if (canShare) {
+      try {
+        await navigator.share({ files, title: `${config.title} — Deseados` });
+        return;
+      } catch (e) {
+        if (e.name === 'AbortError') return;
+      }
+    }
+    // Si armar las imágenes tardó, el navegador ya no acepta compartir sin un toque nuevo:
+    // se ofrecen en un diálogo, con un link de descarga por imagen.
+    showPngDialog(files, canShare);
+  } catch (e) {
+    alert(`No se pudo generar la imagen: ${e.message}`);
+  } finally {
+    button.textContent = label;
+    button.disabled = false;
+  }
+}
+
+function showPngDialog(files, canShare) {
+  const d = $('#png-dialog');
+  const urls = files.map((file) => URL.createObjectURL(file));
+  d.querySelector('.png-links').replaceChildren(...files.map((file, i) => {
+    const a = document.createElement('a');
+    a.href = urls[i];
+    a.download = file.name;
+    a.textContent = `Descargar ${file.name}`;
+    return a;
+  }));
+  const share = d.querySelector('#png-share');
+  share.hidden = !canShare;
+  share.onclick = () => navigator.share({ files, title: `${config.title} — Deseados` })
+    .then(() => d.close(), (e) => e.name === 'AbortError' || alert(`No se pudo compartir: ${e.message}`));
+  d.querySelector('#png-close').onclick = () => d.close();
+  d.onclose = () => urls.forEach((u) => URL.revokeObjectURL(u));
+  d.showModal();
+}
+
 async function exportPng() {
+  if (state.source === 'wishlist') return exportWishlistPng();
   const { toPng } = await import('https://esm.sh/html-to-image@1.11.11');
   const frame = document.createElement('div');
   frame.className = 'export-frame';
@@ -354,6 +451,7 @@ function setSource(source) {
   state.source = source;
   state.entries = state.sources[source];
   $('#trade-filter').hidden = source !== 'collection';
+  $('#export-png').textContent = source === 'wishlist' ? 'Imagen de deseados' : 'Imagen de la página';
   for (const [sel, key] of [['#saga', (p) => p.saga], ['#edition', (p) => p.edition.title], ['#type', (p) => p.type], ['#race', (p) => p.race], ['#rarity', (p) => p.rarity]]) {
     const el = $(sel);
     const current = el.value;
