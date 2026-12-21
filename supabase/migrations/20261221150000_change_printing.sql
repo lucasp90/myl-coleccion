@@ -28,7 +28,7 @@ begin
   left_qty := src.quantity - copies;
 
   insert into public.collection as c (owner, printing_id, quantity, for_trade, price, notes)
-  values (auth.uid(), to_id, copies, greatest(0, src.for_trade - left_qty), src.price, src.notes)
+  values (auth.uid(), to_id, copies, greatest(0, least(src.for_trade, src.quantity) - left_qty), src.price, src.notes)
   on conflict (owner, printing_id)
   do update set quantity = c.quantity + excluded.quantity,
                 for_trade = c.for_trade + excluded.for_trade,
