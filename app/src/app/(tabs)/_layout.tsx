@@ -25,7 +25,14 @@ export default function TabLayout() {
       <Tabs.Screen
         name="index"
         options={{
-          title: 'Escanear',
+          title: 'Inicio',
+          tabBarIcon: ({ color, size }) => <Ionicons name="home" color={color as string} size={size} />,
+        }}
+      />
+      <Tabs.Screen
+        name="scan"
+        options={{
+          title: 'Cargar',
           headerShown: false,
           tabBarBadge: pending || undefined,
           tabBarIcon: ({ color, size }) => <Ionicons name="scan" color={color as string} size={size} />,
