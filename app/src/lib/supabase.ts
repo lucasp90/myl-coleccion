@@ -43,6 +43,12 @@ export async function removeFromCollection(
   return data ?? [];
 }
 
+/** Pasa `quantity` copias de una impresión a otra de la colección. */
+export async function changePrinting(fromId: number, toId: number, quantity: number) {
+  const { error } = await supabase.rpc('change_printing', { from_id: fromId, to_id: toId, copies: quantity });
+  if (error) throw error;
+}
+
 export async function fetchCollection(): Promise<CollectionRow[]> {
   const { data: auth } = await supabase.auth.getUser();
   const rows: CollectionRow[] = [];
