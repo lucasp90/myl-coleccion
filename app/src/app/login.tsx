@@ -1,3 +1,4 @@
+import Ionicons from '@expo/vector-icons/Ionicons';
 import { router } from 'expo-router';
 import { useState } from 'react';
 import { ActivityIndicator, Alert, Pressable, StyleSheet, Text, TextInput, View } from 'react-native';
@@ -9,6 +10,7 @@ export default function Login() {
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [busy, setBusy] = useState(false);
+  const [showPassword, setShowPassword] = useState(false);
 
   async function signIn() {
     setBusy(true);
@@ -33,15 +35,27 @@ export default function Login() {
         value={email}
         onChangeText={setEmail}
       />
-      <TextInput
-        style={styles.input}
-        placeholder="Contraseña"
-        placeholderTextColor={colors.muted}
-        secureTextEntry
-        value={password}
-        onChangeText={setPassword}
-        onSubmitEditing={signIn}
-      />
+      <View style={styles.passwordRow}>
+        <TextInput
+          style={[styles.input, styles.passwordInput]}
+          placeholder="Contraseña"
+          placeholderTextColor={colors.muted}
+          secureTextEntry={!showPassword}
+          autoCapitalize="none"
+          autoCorrect={false}
+          value={password}
+          onChangeText={setPassword}
+          onSubmitEditing={signIn}
+        />
+        <Pressable
+          style={styles.eye}
+          onPress={() => setShowPassword((v) => !v)}
+          hitSlop={8}
+          accessibilityRole="button"
+          accessibilityLabel={showPassword ? 'Ocultar contraseña' : 'Mostrar contraseña'}>
+          <Ionicons name={showPassword ? 'eye-off' : 'eye'} size={22} color={colors.muted} />
+        </Pressable>
+      </View>
       <Pressable style={styles.button} onPress={signIn} disabled={busy}>
         {busy ? <ActivityIndicator color={colors.bg} /> : <Text style={styles.buttonTxt}>Ingresar</Text>}
       </Pressable>
@@ -62,6 +76,9 @@ const styles = StyleSheet.create({
     padding: 14,
     fontSize: 16,
   },
+  passwordRow: { justifyContent: 'center' },
+  passwordInput: { paddingRight: 48 },
+  eye: { position: 'absolute', right: 12, padding: 4 },
   button: { backgroundColor: colors.accent, padding: 16, borderRadius: 10, alignItems: 'center' },
   buttonTxt: { color: colors.bg, fontSize: 16, fontWeight: '700' },
 });

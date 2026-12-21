@@ -1,277 +1,208 @@
-import { CameraView, useCameraPermissions } from 'expo-camera';
-import { useIsFocused } from 'expo-router';
-import { useCallback, useEffect, useRef, useState } from 'react';
-import { ActivityIndicator, Alert, FlatList, Pressable, StyleSheet, Switch, Text, Vibration, View } from 'react-native';
-import { SafeAreaView } from 'react-native-safe-area-context';
+import Ionicons from '@expo/vector-icons/Ionicons';
+import { router, useFocusEffect, type Href } from 'expo-router';
+import { useCallback, useMemo, useState, type ReactNode } from 'react';
+import { Alert, Pressable, RefreshControl, ScrollView, StyleSheet, Text, View } from 'react-native';
 
-import { CardRow, Stepper } from '../../components/CardRow';
-import { PrintingPicker } from '../../components/PrintingPicker';
-import { getMatcher } from '../../lib/catalog';
-import type { Match } from '../../lib/matcher';
-import { usePending, type PendingItem } from '../../lib/pending';
-import { identify, isConfident } from '../../lib/scanner';
+import { formatPrice } from '../../components/CardDetail';
+import { getPrinting } from '../../lib/catalog';
+import type { Printing } from '../../lib/matcher';
+import { usePending } from '../../lib/pending';
+import { fetchCollection, fetchWishlist, type CollectionRow } from '../../lib/supabase';
 import { colors } from '../../lib/theme';
 
-const AUTO_INTERVAL_MS = 1200;
+type Entry = CollectionRow & { printing: Printing };
 
-export default function ScanScreen() {
-  const [permission, requestPermission] = useCameraPermissions();
-  const camera = useRef<CameraView>(null);
-  const focused = useIsFocused();
-  const { items, mode, setMode, add, setQuantity, replace, save: savePending, saving } = usePending();
-  const sign = mode === 'remove' ? '−1' : '+1';
+const SAGAS = ['Espada Sagrada', 'Helénica', 'Hijos de Daana', 'Dominios de Ra', 'Halloween'];
 
-  const [ready, setReady] = useState(false);
-  const [busy, setBusy] = useState(false);
-  const [auto, setAuto] = useState(false);
-  const [suggestions, setSuggestions] = useState<Match[]>([]);
-  const [message, setMessage] = useState('Apuntá a la carta completa y tocá Escanear');
-  const [editing, setEditing] = useState<PendingItem | null>(null);
-  const lastAdded = useRef<number | null>(null);
-  const scanning = useRef(false);
+export default function HomeScreen() {
+  const { items } = usePending();
+  const pending = items.reduce((n, i) => n + i.quantity, 0);
+  const [rows, setRows] = useState<Entry[]>([]);
+  const [wanted, setWanted] = useState(0);
+  const [loading, setLoading] = useState(false);
 
-  useEffect(() => {
-    // Construye el índice del catálogo en segundo plano al abrir la app.
-    const t = setTimeout(() => {
-      getMatcher();
-      setReady(true);
-    }, 50);
-    return () => clearTimeout(t);
+  const load = useCallback(async () => {
+    setLoading(true);
+    try {
+      const [collection, wishlist] = await Promise.all([fetchCollection(), fetchWishlist()]);
+      setRows(
+        collection
+          .map((r) => ({ ...r, printing: getPrinting(r.printing_id) }))
+          .filter((r): r is Entry => Boolean(r.printing)),
+      );
+      setWanted(wishlist.reduce((n, r) => n + r.quantity, 0));
+    } catch (e) {
+      Alert.alert('No se pudo cargar la colección', (e as Error).message);
+    } finally {
+      setLoading(false);
+    }
   }, []);
 
-  const scan = useCallback(
-    async (automatic: boolean) => {
-      if (!camera.current || scanning.current) return;
-      scanning.current = true;
-      setBusy(true);
-      try {
-        const photo = await camera.current.takePictureAsync({ quality: 0.8, shutterSound: false });
-        const { matches } = await identify(photo.uri, 6);
-        if (!matches.length) {
-          lastAdded.current = null;
-          setSuggestions([]);
-          setMessage('No reconocí la carta. Acercate o mejorá la luz.');
-          return;
-        }
-        const top = matches[0];
-        if (automatic) {
-          if (!isConfident(matches)) {
-            // Si el arte ya sumado sigue empatado (letra no leída), no es un cambio de carta.
-            if (!matches.some((m) => m.printing.id === lastAdded.current && m.score === top.score)) lastAdded.current = null;
-            setMessage('Buscando…');
-            return;
-          }
-          // En modo ráfaga, una misma carta solo se suma una vez hasta que cambie la imagen.
-          if (lastAdded.current === top.printing.id) return;
-          lastAdded.current = top.printing.id;
-          add(top.printing, matches.map((m) => m.printing));
-          Vibration.vibrate(60);
-          setMessage(`${sign} ${top.printing.name} (${top.printing.editionTitle})`);
-        } else {
-          setSuggestions(matches);
-          setMessage(isConfident(matches) ? 'Tocá la carta para sumarla' : '¿Es alguna de estas?');
-        }
-      } catch (e) {
-        setMessage(`Error al escanear: ${(e as Error).message}`);
-      } finally {
-        scanning.current = false;
-        setBusy(false);
-      }
-    },
-    [add, sign],
+  useFocusEffect(
+    useCallback(() => {
+      load();
+    }, [load]),
   );
 
-  useEffect(() => {
-    if (!auto || !focused || !ready) return;
-    const id = setInterval(() => scan(true), AUTO_INTERVAL_MS);
-    return () => clearInterval(id);
-  }, [auto, focused, ready, scan]);
-
-  async function save() {
-    try {
-      const summary = await savePending();
-      if (summary === null) return;
-      setSuggestions([]);
-      Alert.alert('Colección actualizada', summary);
-    } catch (e) {
-      Alert.alert('No se pudo guardar', (e as Error).message);
+  const stats = useMemo(() => {
+    const bySaga = new Map<string, number>();
+    const byProduct = new Map<string, number>();
+    let cards = 0;
+    let offered = 0;
+    let value = 0;
+    for (const r of rows) {
+      cards += r.quantity;
+      offered += Math.min(r.for_trade, r.quantity);
+      if (r.price != null) value += r.price * r.quantity;
+      const saga = r.printing.saga ?? 'Sin edición';
+      bySaga.set(saga, (bySaga.get(saga) ?? 0) + r.quantity);
+      byProduct.set(r.printing.editionTitle, (byProduct.get(r.printing.editionTitle) ?? 0) + r.quantity);
     }
-  }
+    const sagas = [...SAGAS, 'Sin edición'].map((s) => [s, bySaga.get(s) ?? 0] as const).filter(([, n]) => n > 0);
+    const products = [...byProduct].sort((a, b) => b[1] - a[1]).slice(0, 5);
+    return { cards, unique: rows.length, offered, value, sagas, products };
+  }, [rows]);
 
-  if (!permission) return <View style={styles.container} />;
-
-  const addCount = items.reduce((n, i) => n + (i.remove ? 0 : i.quantity), 0);
-  const removeCount = items.reduce((n, i) => n + (i.remove ? i.quantity : 0), 0);
-
-  function changeMode(next: typeof mode) {
-    setMode(next);
-    setSuggestions([]);
-    lastAdded.current = null;
-    setMessage(next === 'remove' ? 'Modo quitar: las cartas que escanees se restan de tu colección' : 'Apuntá a la carta y tocá Escanear');
-  }
+  const maxSaga = Math.max(1, ...stats.sagas.map(([, n]) => n));
 
   return (
-    <SafeAreaView style={styles.container} edges={['top']}>
-      <View style={styles.cameraBox}>
-        {!permission.granted ? (
-          <View style={[StyleSheet.absoluteFill, styles.center]}>
-            <Text style={styles.text}>Necesito permiso para usar la cámara.</Text>
-            <Pressable style={styles.primary} onPress={requestPermission}>
-              <Text style={styles.primaryTxt}>Dar permiso</Text>
-            </Pressable>
-          </View>
-        ) : (
-          <>
-            {focused && <CameraView ref={camera} style={StyleSheet.absoluteFill} facing="back" />}
-            <View pointerEvents="none" style={[styles.frame, mode === 'remove' && { borderColor: colors.danger }]} />
-            <View style={styles.overlayTop}>
-              <Text style={styles.overlayTxt} numberOfLines={2}>
-                {ready ? message : 'Cargando catálogo…'}
-              </Text>
-            </View>
-            <View style={styles.controls}>
-              <View style={styles.autoBox}>
-                <Text style={styles.text}>Ráfaga</Text>
-                <Switch
-                  value={auto}
-                  onValueChange={(v) => {
-                    setAuto(v);
-                    setSuggestions([]);
-                    lastAdded.current = null;
-                    setMessage(v ? 'Pasá las cartas de a una frente a la cámara' : 'Apuntá a la carta y tocá Escanear');
-                  }}
-                  trackColor={{ true: colors.accent }}
-                />
-              </View>
-              {!auto && (
-                <Pressable style={styles.shutter} onPress={() => scan(false)} disabled={!ready || busy}>
-                  {busy ? <ActivityIndicator color={colors.bg} /> : <Text style={styles.primaryTxt}>Escanear</Text>}
-                </Pressable>
-              )}
-              {auto && busy && <ActivityIndicator color={colors.accent} />}
-            </View>
-          </>
-        )}
+    <ScrollView
+      style={styles.container}
+      contentContainerStyle={styles.content}
+      refreshControl={<RefreshControl refreshing={loading} onRefresh={load} tintColor={colors.accent} />}>
+      <View style={styles.summary}>
+        <Stat value={stats.cards} label="cartas" />
+        <Stat value={stats.unique} label="distintas" />
+        <Stat value={stats.offered} label="ofrecidas" />
       </View>
+      {stats.value > 0 ? <Text style={styles.value}>Valor cargado: {formatPrice(stats.value)}</Text> : null}
 
-      {suggestions.length > 0 && (
-        <FlatList
-          horizontal
-          style={styles.suggestions}
-          contentContainerStyle={{ gap: 8, paddingHorizontal: 8 }}
-          data={suggestions}
-          keyExtractor={(m) => String(m.printing.id)}
-          renderItem={({ item, index }) => (
-            <Pressable
-              style={[styles.suggestion, index === 0 && styles.suggestionTop]}
-              onPress={() => {
-                add(item.printing, suggestions.map((m) => m.printing));
-                setSuggestions([]);
-                setMessage(`${sign} ${item.printing.name}`);
-              }}>
-              <Text style={styles.suggestionName} numberOfLines={1}>
-                {item.printing.name}
-              </Text>
-              <Text style={styles.suggestionEd} numberOfLines={1}>
-                {item.printing.editionTitle} #{item.printing.number}
-              </Text>
-            </Pressable>
-          )}
-        />
-      )}
-
-      <View style={styles.pendingHeader}>
-        <View style={styles.modes}>
-          {(['add', 'remove'] as const).map((m) => (
-            <Pressable
-              key={m}
-              style={[styles.mode, mode === m && { backgroundColor: m === 'remove' ? colors.danger : colors.accent }]}
-              onPress={() => changeMode(m)}>
-              <Text style={[styles.modeTxt, mode === m && { color: colors.bg }]}>
-                {m === 'add' ? `Agregar (${addCount})` : `Quitar (${removeCount})`}
-              </Text>
-            </Pressable>
-          ))}
-        </View>
-        <Pressable style={[styles.primary, !items.length && { opacity: 0.4 }]} onPress={save} disabled={!items.length || saving}>
-          {saving ? <ActivityIndicator color={colors.bg} /> : <Text style={styles.primaryTxt}>Guardar</Text>}
+      <View style={styles.actions}>
+        <Action icon="scan" label="Escanear cartas" href="/scan" primary />
+        <Action icon="search" label="Buscar y agregar" href="/search" />
+      </View>
+      {pending ? (
+        <Pressable style={styles.pending} onPress={() => router.navigate('/scan')}>
+          <Ionicons name="time" size={18} color={colors.bg} />
+          <Text style={styles.pendingTxt}>
+            {pending} {pending === 1 ? 'carta pendiente' : 'cartas pendientes'} de guardar
+          </Text>
         </Pressable>
-      </View>
-      <FlatList
-        style={styles.list}
-        contentContainerStyle={{ gap: 6, padding: 8 }}
-        data={items}
-        keyExtractor={(i) => i.key}
-        ListEmptyComponent={<Text style={styles.empty}>Las cartas escaneadas aparecen acá. Tocá una para cambiar la edición.</Text>}
-        renderItem={({ item }) => (
-          <CardRow
-            printing={item.printing}
-            onPress={() => !saving && setEditing(item)}
-            subtitle={item.remove ? 'Se quita de la colección' : undefined}
-            danger={item.remove}
-            right={<Stepper value={item.quantity} onChange={(q) => !saving && setQuantity(item.key, q)} />}
-          />
-        )}
-      />
+      ) : null}
 
-      <PrintingPicker
-        current={editing?.printing ?? null}
-        candidates={editing?.candidates ?? []}
-        onClose={() => setEditing(null)}
-        onPick={(p) => {
-          if (editing) replace(editing.key, p);
-          setEditing(null);
-        }}
-      />
-    </SafeAreaView>
+      <Section title="Por edición" onPress={() => router.navigate('/collection')}>
+        {stats.sagas.length ? (
+          stats.sagas.map(([saga, n]) => (
+            <View key={saga} style={styles.barRow}>
+              <Text style={styles.barLabel}>{saga}</Text>
+              <View style={styles.barTrack}>
+                <View style={[styles.bar, { width: `${(n / maxSaga) * 100}%` }]} />
+              </View>
+              <Text style={styles.barValue}>{n}</Text>
+            </View>
+          ))
+        ) : (
+          <Text style={styles.muted}>{loading ? 'Cargando…' : 'Todavía no hay cartas. ¡Escaneá algunas!'}</Text>
+        )}
+      </Section>
+
+      {stats.products.length ? (
+        <Section title="Productos con más cartas" onPress={() => router.navigate('/collection')}>
+          {stats.products.map(([product, n]) => (
+            <View key={product} style={styles.listRow}>
+              <Text style={styles.listLabel} numberOfLines={1}>
+                {product}
+              </Text>
+              <Text style={styles.barValue}>{n}</Text>
+            </View>
+          ))}
+        </Section>
+      ) : null}
+
+      <Section title="Deseados" onPress={() => router.navigate('/wishlist')}>
+        <Text style={styles.muted}>{wanted ? `${wanted} cartas buscadas` : 'Todavía no buscás ninguna carta.'}</Text>
+      </Section>
+    </ScrollView>
+  );
+}
+
+function Stat({ value, label }: { value: number; label: string }) {
+  return (
+    <View style={styles.stat}>
+      <Text style={styles.statValue}>{value}</Text>
+      <Text style={styles.muted}>{label}</Text>
+    </View>
+  );
+}
+
+function Action({ icon, label, href, primary }: { icon: 'scan' | 'search'; label: string; href: Href; primary?: boolean }) {
+  return (
+    <Pressable style={[styles.action, primary && styles.actionPrimary]} onPress={() => router.navigate(href)}>
+      <Ionicons name={icon} size={28} color={primary ? colors.bg : colors.accent} />
+      <Text style={[styles.actionTxt, primary && { color: colors.bg }]}>{label}</Text>
+    </Pressable>
+  );
+}
+
+function Section({ title, onPress, children }: { title: string; onPress: () => void; children: ReactNode }) {
+  return (
+    <View style={styles.section}>
+      <Pressable style={styles.sectionHeader} onPress={onPress}>
+        <Text style={styles.sectionTitle}>{title}</Text>
+        <Ionicons name="chevron-forward" size={18} color={colors.muted} />
+      </Pressable>
+      {children}
+    </View>
   );
 }
 
 const styles = StyleSheet.create({
   container: { flex: 1, backgroundColor: colors.bg },
-  center: { alignItems: 'center', justifyContent: 'center', gap: 16 },
-  text: { color: colors.text },
-  cameraBox: { height: '48%', backgroundColor: '#000', overflow: 'hidden' },
-  frame: {
-    position: 'absolute',
-    alignSelf: 'center',
-    top: '8%',
-    height: '84%',
-    aspectRatio: 63 / 88,
-    borderWidth: 2,
-    borderColor: colors.accent,
+  content: { padding: 12, gap: 12, paddingBottom: 32 },
+  summary: { flexDirection: 'row', gap: 8 },
+  stat: {
+    flex: 1,
+    backgroundColor: colors.card,
+    borderColor: colors.border,
+    borderWidth: 1,
     borderRadius: 12,
-  },
-  overlayTop: { position: 'absolute', top: 8, left: 8, right: 8, backgroundColor: '#000a', borderRadius: 8, padding: 8 },
-  overlayTxt: { color: colors.text, textAlign: 'center' },
-  controls: {
-    position: 'absolute',
-    bottom: 10,
-    left: 10,
-    right: 10,
-    flexDirection: 'row',
+    padding: 12,
     alignItems: 'center',
-    justifyContent: 'space-between',
   },
-  autoBox: { flexDirection: 'row', alignItems: 'center', gap: 4, backgroundColor: '#000a', borderRadius: 20, paddingLeft: 12 },
-  shutter: { backgroundColor: colors.accent, paddingVertical: 14, paddingHorizontal: 28, borderRadius: 30 },
-  primary: { backgroundColor: colors.accent, paddingVertical: 10, paddingHorizontal: 18, borderRadius: 8 },
-  primaryTxt: { color: colors.bg, fontWeight: '700', fontSize: 16 },
-  suggestions: { flexGrow: 0, paddingVertical: 8 },
-  suggestion: { backgroundColor: colors.card, borderRadius: 8, padding: 8, width: 160, borderWidth: 1, borderColor: colors.border },
-  suggestionTop: { borderColor: colors.accent },
-  suggestionName: { color: colors.text, fontWeight: '600' },
-  suggestionEd: { color: colors.muted, fontSize: 12 },
-  pendingHeader: {
-    flexDirection: 'row',
+  statValue: { color: colors.accent, fontSize: 26, fontWeight: '800' },
+  value: { color: colors.muted, textAlign: 'center' },
+  muted: { color: colors.muted },
+  actions: { flexDirection: 'row', gap: 8 },
+  action: {
+    flex: 1,
     alignItems: 'center',
-    justifyContent: 'space-between',
-    paddingHorizontal: 10,
-    paddingTop: 8,
+    gap: 6,
+    padding: 16,
+    borderRadius: 12,
+    borderWidth: 1,
+    borderColor: colors.accent,
+    backgroundColor: colors.card,
   },
-  modes: { flexDirection: 'row', borderRadius: 8, borderWidth: 1, borderColor: colors.border, overflow: 'hidden' },
-  mode: { paddingVertical: 8, paddingHorizontal: 12 },
-  modeTxt: { color: colors.text, fontWeight: '600' },
-  list: { flex: 1 },
-  empty: { color: colors.muted, textAlign: 'center', marginTop: 16, paddingHorizontal: 24 },
+  actionPrimary: { backgroundColor: colors.accent },
+  actionTxt: { color: colors.accent, fontSize: 15, fontWeight: '700' },
+  pending: {
+    flexDirection: 'row',
+    gap: 8,
+    alignItems: 'center',
+    justifyContent: 'center',
+    backgroundColor: colors.ok,
+    borderRadius: 10,
+    padding: 10,
+  },
+  pendingTxt: { color: colors.bg, fontWeight: '700' },
+  section: { backgroundColor: colors.card, borderColor: colors.border, borderWidth: 1, borderRadius: 12, padding: 12, gap: 8 },
+  sectionHeader: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' },
+  sectionTitle: { color: colors.text, fontSize: 16, fontWeight: '700' },
+  barRow: { flexDirection: 'row', alignItems: 'center', gap: 8 },
+  barLabel: { color: colors.text, width: 120 },
+  barTrack: { flex: 1, height: 10, borderRadius: 5, backgroundColor: colors.bg, overflow: 'hidden' },
+  bar: { height: 10, borderRadius: 5, backgroundColor: colors.accent },
+  barValue: { color: colors.muted, minWidth: 36, textAlign: 'right' },
+  listRow: { flexDirection: 'row', alignItems: 'center', gap: 8 },
+  listLabel: { color: colors.text, flex: 1 },
 });
