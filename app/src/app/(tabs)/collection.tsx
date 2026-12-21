@@ -4,9 +4,10 @@ import { Alert, FlatList, Linking, Pressable, RefreshControl, Share, StyleSheet,
 
 import { CardDetail, formatPrice, type CardDetailValue } from '../../components/CardDetail';
 import { CardRow, Stepper } from '../../components/CardRow';
+import { PrintingPicker } from '../../components/PrintingPicker';
 import { getPrinting } from '../../lib/catalog';
 import { normalize, type Printing } from '../../lib/matcher';
-import { deleteRow, fetchCollection, supabase, updateRow, type CollectionRow } from '../../lib/supabase';
+import { changePrinting, deleteRow, fetchCollection, supabase, updateRow, type CollectionRow } from '../../lib/supabase';
 import { colors } from '../../lib/theme';
 
 type Entry = CollectionRow & { printing: Printing };
@@ -19,6 +20,7 @@ export default function CollectionScreen() {
   const [loading, setLoading] = useState(false);
   const [filter, setFilter] = useState('');
   const [editing, setEditing] = useState<Entry | null>(null);
+  const [moving, setMoving] = useState<Entry | null>(null);
 
   const load = useCallback(async () => {
     setLoading(true);
@@ -122,6 +124,26 @@ export default function CollectionScreen() {
     }
   }
 
+  function pickVersion(entry: Entry, target: Printing) {
+    setMoving(null);
+    if (target.id === entry.printing_id) return;
+    const move = async (quantity: number) => {
+      try {
+        await changePrinting(entry.printing_id, target.id, quantity);
+      } catch (e) {
+        Alert.alert('No se pudo cambiar la versión', (e as Error).message);
+      }
+      load();
+    };
+    const to = `${target.editionTitle} #${target.number}`;
+    if (entry.quantity === 1) return move(1);
+    Alert.alert('Cambiar versión', `¿Cuántas copias pasan a ${to}?`, [
+      { text: 'Cancelar', style: 'cancel' },
+      { text: 'Solo 1', onPress: () => move(1) },
+      { text: `Todas (${entry.quantity})`, onPress: () => move(entry.quantity) },
+    ]);
+  }
+
   return (
     <View style={styles.container}>
       <Text style={styles.totals}>
@@ -164,8 +186,18 @@ export default function CollectionScreen() {
           forTrade={editing.for_trade}
           onClose={() => setEditing(null)}
           onSave={(value) => saveDetail(editing, value)}
+          onChangeVersion={() => {
+            setEditing(null);
+            setMoving(editing);
+          }}
         />
       ) : null}
+      <PrintingPicker
+        current={moving?.printing ?? null}
+        candidates={[]}
+        onClose={() => setMoving(null)}
+        onPick={(p) => moving && pickVersion(moving, p)}
+      />
     </View>
   );
 }

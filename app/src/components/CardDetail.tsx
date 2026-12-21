@@ -15,6 +15,8 @@ type Props = {
   forTrade: number;
   onClose: () => void;
   onSave: (value: CardDetailValue) => void;
+  /** Abre el selector para pasar la carta a otra versión. */
+  onChangeVersion?: () => void;
 };
 
 export const formatPrice = (price: number) => `$ ${price.toLocaleString('es-AR')}`;
@@ -30,7 +32,15 @@ export function parsePrice(text: string): number | null {
 }
 
 /** Precio en ARS, cantidad ofrecida y referencia de Tradeck de una carta de la colección. */
-export function CardDetail({ printing, quantity, price: initialPrice, forTrade: initialForTrade, onClose, onSave }: Props) {
+export function CardDetail({
+  printing,
+  quantity,
+  price: initialPrice,
+  forTrade: initialForTrade,
+  onClose,
+  onSave,
+  onChangeVersion,
+}: Props) {
   const [price, setPrice] = useState(initialPrice != null ? String(initialPrice) : '');
   const [forTrade, setForTrade] = useState(initialForTrade);
 
@@ -59,6 +69,12 @@ export function CardDetail({ printing, quantity, price: initialPrice, forTrade: 
             <Text style={styles.label}>Ofrecer para cambio/venta</Text>
             <Stepper value={forTrade} onChange={(q) => setForTrade(Math.max(0, Math.min(quantity, q)))} />
           </View>
+
+          {onChangeVersion ? (
+            <Pressable onPress={onChangeVersion}>
+              <Text style={styles.link}>Cambiar versión…</Text>
+            </Pressable>
+          ) : null}
 
           {url ? (
             <Pressable onPress={() => Linking.openURL(url)}>
