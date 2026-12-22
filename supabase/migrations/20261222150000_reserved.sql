@@ -111,7 +111,12 @@ begin
                 price = coalesce(c.price, excluded.price),
                 notes = coalesce(c.notes, excluded.notes),
                 reserved = c.reserved + excluded.reserved,
-                reserved_for = coalesce(c.reserved_for, excluded.reserved_for),
+                -- Si las dos versiones tenían reservas para personas distintas, quedan las dos.
+                reserved_for = case
+                  when c.reserved_for is null or excluded.reserved_for is null or c.reserved_for = excluded.reserved_for
+                    then coalesce(c.reserved_for, excluded.reserved_for)
+                  else c.reserved_for || ', ' || excluded.reserved_for
+                end,
                 updated_at = now();
 
   if left_qty = 0 then
