@@ -11,6 +11,13 @@ import { changePrinting, deleteRow, fetchCollection, supabase, updateRow, type C
 import { colors } from '../../lib/theme';
 
 type Entry = CollectionRow & { printing: Printing };
+type Sort = 'name' | 'priceDesc' | 'priceAsc';
+
+const SORTS: { value: Sort; label: string }[] = [
+  { value: 'name', label: 'Nombre' },
+  { value: 'priceDesc', label: 'Mayor precio' },
+  { value: 'priceAsc', label: 'Menor precio' },
+];
 
 const WEB_URL = process.env.EXPO_PUBLIC_WEB_URL;
 
@@ -19,6 +26,7 @@ export default function CollectionScreen() {
   const [rows, setRows] = useState<Entry[]>([]);
   const [loading, setLoading] = useState(false);
   const [filter, setFilter] = useState('');
+  const [sort, setSort] = useState<Sort>('name');
   const [editing, setEditing] = useState<Entry | null>(null);
   const [moving, setMoving] = useState<Entry | null>(null);
 
@@ -86,9 +94,16 @@ export default function CollectionScreen() {
 
   const visible = useMemo(() => {
     const q = normalize(filter);
-    if (!q) return rows;
-    return rows.filter((r) => normalize(`${r.printing.name} ${r.printing.editionTitle} ${r.printing.saga ?? ''}`).includes(q));
-  }, [rows, filter]);
+    const filtered = q
+      ? rows.filter((r) => normalize(`${r.printing.name} ${r.printing.editionTitle} ${r.printing.saga ?? ''}`).includes(q))
+      : rows;
+    if (sort === 'name') return filtered;
+    const sign = sort === 'priceDesc' ? -1 : 1;
+    // Las cartas sin precio van al final; `rows` ya viene por nombre y el sort es estable.
+    return [...filtered].sort((a, b) =>
+      a.price == null || b.price == null ? (a.price == null ? 1 : 0) - (b.price == null ? 1 : 0) : sign * (a.price - b.price),
+    );
+  }, [rows, filter, sort]);
 
   const totals = useMemo(
     () => ({ cards: rows.reduce((n, r) => n + r.quantity, 0), unique: rows.length }),
@@ -165,6 +180,13 @@ export default function CollectionScreen() {
         value={filter}
         onChangeText={setFilter}
       />
+      <View style={styles.sorts}>
+        {SORTS.map((o) => (
+          <Pressable key={o.value} onPress={() => setSort(o.value)} style={[styles.sort, sort === o.value && styles.sortActive]}>
+            <Text style={[styles.sortText, sort === o.value && styles.sortTextActive]}>{o.label}</Text>
+          </Pressable>
+        ))}
+      </View>
       <FlatList
         data={visible}
         keyExtractor={(r) => String(r.printing_id)}
@@ -224,6 +246,11 @@ const styles = StyleSheet.create({
     padding: 12,
     fontSize: 16,
   },
+  sorts: { flexDirection: 'row', gap: 8 },
+  sort: { borderRadius: 16, borderWidth: 1, borderColor: colors.accent, paddingVertical: 6, paddingHorizontal: 12 },
+  sortActive: { backgroundColor: colors.accent },
+  sortText: { color: colors.accent, fontSize: 14, fontWeight: '600' },
+  sortTextActive: { color: colors.bg },
   link: { color: colors.accent, fontSize: 16, fontWeight: '600' },
   empty: { color: colors.muted, textAlign: 'center', marginTop: 24 },
 });
