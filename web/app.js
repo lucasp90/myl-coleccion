@@ -15,6 +15,9 @@ async function loadCatalog() {
   const editions = new Map(c.editions.map(([id, title], order) => [id, { id, title, order }]));
   const sagas = new Map(Object.entries(c.sagas ?? {}).flatMap(([saga, ids]) => ids.map((id) => [id, saga])));
   const printings = new Map();
+  // Si otra impresión usa la misma edición y número, la WebP del espejo es la de esa otra carta.
+  const keyCount = new Map();
+  for (const [, ed, number, , , , , , , , , , key] of c.printings) keyCount.set(`${ed}/${key ?? number}`, (keyCount.get(`${ed}/${key ?? number}`) ?? 0) + 1);
   for (const p of c.printings) {
     const [id, ed, number, name, rarity, race, type, , , , , image, key] = p;
     printings.set(id, {
@@ -23,7 +26,7 @@ async function loadCatalog() {
       saga: sagas.get(id) ?? '',
       rarity: c.rarities[rarity] ?? '', race: c.races[race] ?? '', type: c.types[type] ?? '',
       image: image ?? imageUrl(ed, number),
-      thumb: image === '' ? '' : thumbUrl(ed, key ?? number),
+      thumb: image === '' && keyCount.get(`${ed}/${key ?? number}`) > 1 ? '' : thumbUrl(ed, key ?? number),
     });
   }
   return { editions, printings };
@@ -111,28 +114,32 @@ function slot(e) {
   const div = document.createElement('div');
   div.className = 'slot';
   if (!e) return div;
-  div.innerHTML = `${e.p.thumb ? '<img alt="">' : '<span class="noimg"></span>'}${e.quantity > 1 ? `<span class="badge">x${e.quantity}</span>` : ''}${e.for_trade ? '<span class="trade">Ofrece</span>' : ''}`;
+  div.innerHTML = `<img alt="">${e.quantity > 1 ? `<span class="badge">x${e.quantity}</span>` : ''}${e.for_trade ? '<span class="trade">Ofrece</span>' : ''}`;
   div.title = `${e.p.name} — ${e.p.edition.title} #${e.p.number}`;
   div.onclick = () => {
     const d = $('#zoom');
-    d.querySelector('img').src = e.p.image;
-    d.querySelector('img').hidden = !e.p.image;
+    const big = d.querySelector('img');
+    big.hidden = false;
+    big.onerror = () => { big.hidden = true; };
+    big.src = e.p.image || e.p.thumb;
     d.querySelector('p').textContent = [`${e.p.name} · ${e.p.edition.title} #${e.p.number} · x${e.quantity}`, price(e)].filter(Boolean).join(' · ');
     d.showModal();
   };
-  // Las cartas que solo están en myl.cl no tienen imagen que se pueda usar.
   const img = div.querySelector('img');
-  if (!img) {
-    div.querySelector('.noimg').textContent = `${e.p.name} #${e.p.number}`;
-    return div;
-  }
   img.crossOrigin = 'anonymous';
   let fellBack = false;
   // Se resuelve cuando la imagen final (espejo u original) cargó o falló: exportPng espera esto.
   img.settled = new Promise((resolve) => {
     img.onload = resolve;
     img.onerror = () => {
-      if (fellBack) return resolve();
+      // Sin espejo ni imagen usable (las que solo están en myl.cl): queda el nombre.
+      if (fellBack || !e.p.image) {
+        const noimg = document.createElement('span');
+        noimg.className = 'noimg';
+        noimg.textContent = `${e.p.name} #${e.p.number}`;
+        img.replaceWith(noimg);
+        return resolve();
+      }
       fellBack = true;
       // blog.myl.cl no manda CORS: con crossorigin la imagen no carga (y queda fuera del PNG exportado).
       if (!e.p.image.startsWith('https://api.myl.cl/')) img.removeAttribute('crossorigin');

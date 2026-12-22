@@ -150,6 +150,9 @@ export class Matcher {
     const editions = new Map(catalog.editions.map(([id, title, , , block]) => [id, { title, block }]));
     catalog.editions.forEach(([id, , count, printed]) => this.editionCount.set(id, printed ?? count));
     for (const [id, total] of Object.entries(catalog.totals ?? {})) this.totals.set(Number(id), total);
+    // Si otra impresión usa la misma edición y número, la WebP del espejo es la de esa otra carta.
+    const keyCount = new Map<string, number>();
+    for (const p of catalog.printings) keyCount.set(`${p[1]}/${p[12] ?? p[2]}`, (keyCount.get(`${p[1]}/${p[12] ?? p[2]}`) ?? 0) + 1);
     const sagas = new Map<number, string>();
     for (const [saga, ids] of Object.entries(catalog.sagas ?? {})) for (const id of ids) sagas.set(id, saga);
     this.printings = catalog.printings.map((p) => ({
@@ -168,7 +171,7 @@ export class Matcher {
       ability: p[9],
       flavour: p[10],
       image: p[11] ?? imageUrl(p[1], p[2]),
-      thumb: p[11] === '' ? '' : thumbUrl(p[1], p[12] ?? p[2]),
+      thumb: p[11] === '' && keyCount.get(`${p[1]}/${p[12] ?? p[2]}`)! > 1 ? '' : thumbUrl(p[1], p[12] ?? p[2]),
     }));
     this.nameKeys = this.printings.map((p) => normalize(p.name));
     this.tokenSets = this.printings.map((p) => new Set([...tokens(p.name), ...tokens(p.ability), ...tokens(p.flavour)]));
