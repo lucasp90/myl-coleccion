@@ -1,12 +1,29 @@
 -- Copias reservadas para vender: se descuentan de las ofrecidas en la carpeta pública,
 -- que las muestra con el badge "Reservada". "reserved_for" (para quién) es privado:
--- anon (la web y myl-binder) solo puede leer las columnas listadas abajo.
+-- anon y authenticated solo leen las columnas listadas abajo, y el dueño lee sus
+-- "reserved_for" con my_reservations().
 alter table public.collection
   add column if not exists reserved integer not null default 0 check (reserved >= 0),
   add column if not exists reserved_for text;
 
-revoke select on public.collection from anon;
-grant select (owner, printing_id, quantity, for_trade, price, notes, updated_at, reserved) on public.collection to anon;
+revoke select on public.collection from anon, authenticated;
+grant select (owner, printing_id, quantity, for_trade, price, notes, updated_at, reserved)
+  on public.collection to anon, authenticated;
+
+create or replace function public.my_reservations()
+returns table (printing_id integer, reserved_for text)
+language sql
+stable
+security definer
+set search_path = ''
+as $$
+  select c.printing_id, c.reserved_for
+  from public.collection c
+  where c.owner = auth.uid() and c.reserved_for is not null;
+$$;
+
+revoke execute on function public.my_reservations() from public, anon;
+grant execute on function public.my_reservations() to authenticated;
 
 -- Igual que en 20261219150000_remove_from_collection.sql, pero también ajusta "reserved".
 create or replace function public.remove_from_collection(items jsonb)
@@ -56,10 +73,12 @@ $$;
 
 -- Igual que en 20261221150000_change_printing.sql, pero las reservadas siguen la misma
 -- regla que las ofrecidas: se quedan en el origen mientras alcancen y el resto pasa al destino.
+-- Security definer porque lee "reserved_for"; todas las consultas filtran por owner = auth.uid().
 create or replace function public.change_printing(from_id integer, to_id integer, copies integer)
 returns void
 language plpgsql
-security invoker
+security definer
+set search_path = ''
 as $$
 declare
   src public.collection;
@@ -108,3 +127,6 @@ begin
   end if;
 end;
 $$;
+
+revoke execute on function public.change_printing(integer, integer, integer) from public, anon;
+grant execute on function public.change_printing(integer, integer, integer) to authenticated;
