@@ -120,8 +120,13 @@ function slot(e) {
     const d = $('#zoom');
     const big = d.querySelector('img');
     big.hidden = false;
-    big.onerror = () => { big.hidden = true; };
-    big.src = e.p.image || e.p.thumb;
+    const sources = [e.p.image, e.p.thumb, e.p.thumbRaw].filter(Boolean);
+    big.onerror = () => {
+      sources.shift();
+      if (sources.length) big.src = sources[0];
+      else big.hidden = true;
+    };
+    big.src = sources[0];
     d.querySelector('p').textContent = [`${e.p.name} · ${e.p.edition.title} #${e.p.number} · x${e.quantity}`, price(e)].filter(Boolean).join(' · ');
     d.showModal();
   };
