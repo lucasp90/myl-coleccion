@@ -82,8 +82,16 @@ export function imageUrl(editionId: number, number: string): string {
   return `https://api.myl.cl/static/cards/${editionId}/${number}.png`;
 }
 
+const MIRROR_CDN = 'https://cdn.jsdelivr.net/gh/lucasp90/mitos-y-leyendas-cards@main/';
+const MIRROR_RAW = 'https://raw.githubusercontent.com/lucasp90/mitos-y-leyendas-cards/main/';
+
 export function thumbUrl(editionId: number, number: string): string {
-  return `https://cdn.jsdelivr.net/gh/lucasp90/mitos-y-leyendas-cards@main/webp/${editionId}/${number}.webp`;
+  return `${MIRROR_CDN}webp/${editionId}/${number}.webp`;
+}
+
+/** El mismo archivo del espejo desde GitHub: jsDelivr rechaza (403) lo que no tiene en caché porque el repo pasa los 50 MB. */
+export function rawMirrorUrl(url: string): string {
+  return url.startsWith(MIRROR_CDN) ? MIRROR_RAW + url.slice(MIRROR_CDN.length) : '';
 }
 
 /**

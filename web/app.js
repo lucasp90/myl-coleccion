@@ -9,6 +9,8 @@ const price = (e) => (e.price != null ? `$ ${Number(e.price).toLocaleString('es-
 const imageUrl = (ed, num) => `https://api.myl.cl/static/cards/${ed}/${num}.png`;
 // WebP de 360 px en el espejo; mientras no esté copiada se usa la original.
 const thumbUrl = (ed, num) => `https://cdn.jsdelivr.net/gh/lucasp90/mitos-y-leyendas-cards@main/webp/${ed}/${num}.webp`;
+// El mismo archivo desde GitHub: jsDelivr rechaza (403) lo que no tiene en caché porque el repo pasa los 50 MB.
+const thumbRawUrl = (ed, num) => `https://raw.githubusercontent.com/lucasp90/mitos-y-leyendas-cards/main/webp/${ed}/${num}.webp`;
 
 async function loadCatalog() {
   const c = await (await fetch('catalog.json')).json();
@@ -24,6 +26,7 @@ async function loadCatalog() {
       rarity: c.rarities[rarity] ?? '', race: c.races[race] ?? '', type: c.types[type] ?? '',
       image: image ?? imageUrl(ed, number),
       thumb: thumbUrl(ed, key ?? number),
+      thumbRaw: thumbRawUrl(ed, key ?? number),
     });
   }
   return { editions, printings };
@@ -117,18 +120,28 @@ function slot(e) {
     const d = $('#zoom');
     const big = d.querySelector('img');
     big.hidden = false;
-    big.onerror = () => { big.hidden = true; };
-    big.src = e.p.image || e.p.thumb;
+    const sources = [e.p.image, e.p.thumb, e.p.thumbRaw].filter(Boolean);
+    big.onerror = () => {
+      sources.shift();
+      if (sources.length) big.src = sources[0];
+      else big.hidden = true;
+    };
+    big.src = sources[0];
     d.querySelector('p').textContent = [`${e.p.name} · ${e.p.edition.title} #${e.p.number} · x${e.quantity}`, price(e)].filter(Boolean).join(' · ');
     d.showModal();
   };
   const img = div.querySelector('img');
   img.crossOrigin = 'anonymous';
-  let fellBack = false;
+  let triedRaw = false, fellBack = false;
   // Se resuelve cuando la imagen final (espejo u original) cargó o falló: exportPng espera esto.
   img.settled = new Promise((resolve) => {
     img.onload = resolve;
     img.onerror = () => {
+      if (!triedRaw) {
+        triedRaw = true;
+        img.src = e.p.thumbRaw;
+        return;
+      }
       // Sin espejo ni imagen usable (las que solo están en myl.cl): queda el nombre.
       if (fellBack || !e.p.image) {
         const noimg = document.createElement('span');
@@ -260,7 +273,7 @@ async function exportPdf() {
     await Promise.all(Array.from({ length: 8 }, async () => {
       while (next < entries.length) {
         const i = next++;
-        images[i] = (await cardImage(entries[i].p.thumb)) ?? (await cardImage(entries[i].p.image));
+        images[i] = (await cardImage(entries[i].p.thumb)) ?? (await cardImage(entries[i].p.thumbRaw)) ?? (await cardImage(entries[i].p.image));
         button.textContent = `PDF ${++done}/${entries.length}`;
       }
     }));
