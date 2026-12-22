@@ -49,10 +49,12 @@ export default function HomeScreen() {
     const byProduct = new Map<string, number>();
     let cards = 0;
     let offered = 0;
+    let reserved = 0;
     let value = 0;
     for (const r of rows) {
       cards += r.quantity;
       offered += Math.min(r.for_trade, r.quantity);
+      reserved += Math.max(0, Math.min(r.reserved, r.for_trade, r.quantity));
       if (r.price != null) value += r.price * r.quantity;
       const saga = r.printing.saga ?? 'Sin edición';
       bySaga.set(saga, (bySaga.get(saga) ?? 0) + r.quantity);
@@ -60,7 +62,7 @@ export default function HomeScreen() {
     }
     const sagas = [...SAGAS, 'Sin edición'].map((s) => [s, bySaga.get(s) ?? 0] as const).filter(([, n]) => n > 0);
     const products = [...byProduct].sort((a, b) => b[1] - a[1]).slice(0, 5);
-    return { cards, unique: rows.length, offered, value, sagas, products };
+    return { cards, unique: rows.length, offered, reserved, value, sagas, products };
   }, [rows]);
 
   const addTo = (href: Href) => {
@@ -79,6 +81,7 @@ export default function HomeScreen() {
         <Stat value={stats.cards} label="cartas" />
         <Stat value={stats.unique} label="distintas" />
         <Stat value={stats.offered} label="ofrecidas" />
+        {stats.reserved ? <Stat value={stats.reserved} label="reservadas" /> : null}
       </View>
       {stats.value > 0 ? <Text style={styles.value}>Valor cargado: {formatPrice(stats.value)}</Text> : null}
 

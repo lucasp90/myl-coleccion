@@ -25,6 +25,8 @@ main { padding: 8px 16px 40px; }
 .slot .noimg { display: flex; align-items: center; justify-content: center; height: 100%; padding: 8px; text-align: center; font-size: 13px; color: var(--muted, #b9a58c); }
 .badge { position: absolute; right: 6px; bottom: 6px; background: var(--accent); color: var(--bg); font-weight: 800; border-radius: 12px; padding: 1px 8px; font-size: 13px; }
 .trade { position: absolute; left: 6px; top: 6px; background: #2e7d32; color: #fff; border-radius: 10px; padding: 1px 6px; font-size: 11px; font-weight: 700; }
+.reserved { position: absolute; left: 6px; top: 6px; background: #b26a00; color: #fff; border-radius: 10px; padding: 1px 6px; font-size: 11px; font-weight: 700; }
+.trade + .reserved { top: 26px; }
 .export-frame { background: var(--bg); padding: 16px; }
 .share-grid { display: grid; grid-template-columns: repeat(6, 1fr); gap: 10px; }
 .share-cell { display: flex; flex-direction: column; gap: 2px; font-size: 12px; line-height: 1.25; }

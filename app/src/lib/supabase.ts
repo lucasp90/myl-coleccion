@@ -27,6 +27,9 @@ export type CollectionRow = {
   for_trade: number;
   price: number | null;
   notes: string | null;
+  /** Copias ofrecidas que ya están apartadas para alguien; no cuentan como disponibles. */
+  reserved: number;
+  reserved_for: string | null;
 };
 
 export async function addToCollection(items: { printing_id: number; quantity: number }[]) {
@@ -56,7 +59,7 @@ export async function fetchCollection(): Promise<CollectionRow[]> {
   for (let from = 0; ; from += page) {
     const { data, error } = await supabase
       .from('collection')
-      .select('printing_id, quantity, for_trade, price, notes')
+      .select('printing_id, quantity, for_trade, price, notes, reserved, reserved_for')
       .eq('owner', auth.user?.id ?? '')
       .gt('quantity', 0)
       .range(from, from + page - 1);
