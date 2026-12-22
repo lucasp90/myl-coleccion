@@ -101,7 +101,7 @@ export function CardDetail({
           {forTrade > 0 ? (
             <View style={styles.tradeRow}>
               <Text style={styles.label}>Reservadas</Text>
-              <Stepper value={reserved} onChange={(q) => setReserved(Math.max(0, Math.min(forTrade, q)))} />
+              <Stepper value={reserved} onChange={(q) => setReserved(Math.max(0, Math.min(forTrade, quantity, q)))} />
             </View>
           ) : null}
           {reserved > 0 ? (
