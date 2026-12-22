@@ -111,7 +111,7 @@ function slot(e) {
   const div = document.createElement('div');
   div.className = 'slot';
   if (!e) return div;
-  div.innerHTML = `<img alt="">${e.quantity > 1 ? `<span class="badge">x${e.quantity}</span>` : ''}${e.for_trade ? '<span class="trade">Ofrece</span>' : ''}`;
+  div.innerHTML = `<img alt="">${e.quantity > 1 ? `<span class="badge">x${e.quantity}</span>` : ''}${e.for_trade ? `<span class="trade">${['Ofrece', price(e)].filter(Boolean).join(' · ')}</span>` : ''}`;
   div.title = `${e.p.name} — ${e.p.edition.title} #${e.p.number}`;
   div.onclick = () => {
     const d = $('#zoom');
