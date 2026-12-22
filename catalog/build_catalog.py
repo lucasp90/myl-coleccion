@@ -267,6 +267,30 @@ def compact_printing(p):
     return row + [image] if image != IMAGE_URL.format(p["edition_id"], number) else row
 
 
+def unique_mirror_keys(rows):
+    """Da clave propia ("p<id>") a las impresiones cuya edición + número ya usa otra.
+
+    El espejo guarda webp/<edición>/<clave>.webp: sin esto, las sub-series de un producto
+    que repiten números (LootBox PB 2024: 01..33 varias veces) mostrarían la imagen de otra carta.
+    Conserva el número la primera que tiene imagen (o la primera, si ninguna tiene).
+    """
+    groups = {}
+    for row in rows:
+        groups.setdefault((row[1], row[12] if len(row) > 12 else row[2]), []).append(row)
+    for group in groups.values():
+        if len(group) < 2:
+            continue
+        owner = next((r for r in group if len(r) == 11 or r[11]), group[0])
+        for row in group:
+            if row is owner:
+                continue
+            if len(row) == 11:
+                row.append(IMAGE_URL.format(row[1], row[2]))
+            del row[12:]
+            row.append(f"p{row[0]}")
+    return rows
+
+
 def add_mylcl(editions, printings, lookups):
     if not MYLCL.exists():
         return
@@ -659,8 +683,9 @@ def build(refresh=False):
         "types": lookups["types"],
         # [id, edition_id, number, name, rarity, race, type, cost, damage, ability, flavour, image?, key?]
         # number es el impreso. image solo si no es la URL de api.myl.cl derivable de edición + número
-        # ("" si no hay imagen); key, el número de api.myl.cl y del espejo cuando difiere del impreso.
-        "printings": [compact_printing(p) for p in printings],
+        # ("" si no hay imagen); key, el número de api.myl.cl y del espejo cuando difiere del impreso,
+        # o "p<id>" cuando otra impresión de la edición ya usa ese número.
+        "printings": unique_mirror_keys([compact_printing(p) for p in printings]),
         # Total impreso de las impresiones cuyo pie no usa el de su producto: id → total.
         "totals": {str(p["id"]): p["total"] for p in printings if p.get("total")},
         # Saga de Primer Bloque → ids de impresión.
