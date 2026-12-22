@@ -12,7 +12,10 @@ import { colors } from '../../lib/theme';
 
 type Entry = CollectionRow & { printing: Printing };
 
-const SAGAS = ['Espada Sagrada', 'Helénica', 'Hijos de Daana', 'Dominios de Ra', 'Halloween'];
+const SAGAS = [
+  'Espada Sagrada', 'Helénica', 'Hijos de Daana', 'Dominios de Ra', 'Halloween',
+  'El Reto', 'Mundo Gótico', 'La Ira del Nahual', 'Ragnarok', 'La Cofradía', 'Espíritu de Dragón',
+];
 
 export default function HomeScreen() {
   const { items, setMode } = usePending();
