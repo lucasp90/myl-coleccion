@@ -107,6 +107,15 @@ export default function CollectionScreen() {
     }
   }
 
+  const topPrices = useMemo(() => {
+    const counts = new Map<number, number>();
+    for (const r of rows) if (r.price != null) counts.set(r.price, (counts.get(r.price) ?? 0) + 1);
+    return [...counts]
+      .sort((a, b) => b[1] - a[1] || a[0] - b[0])
+      .slice(0, 3)
+      .map(([price]) => price);
+  }, [rows]);
+
   async function saveDetail(entry: Entry, value: CardDetailValue) {
     setEditing(null);
     // Solo lo que cambió, para no pisar con datos viejos lo que otro dispositivo haya actualizado.
@@ -184,6 +193,7 @@ export default function CollectionScreen() {
           quantity={editing.quantity}
           price={editing.price}
           forTrade={editing.for_trade}
+          suggestedPrices={topPrices}
           onClose={() => setEditing(null)}
           onSave={(value) => saveDetail(editing, value)}
           onChangeVersion={() => {

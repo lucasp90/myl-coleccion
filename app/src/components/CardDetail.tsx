@@ -17,6 +17,8 @@ type Props = {
   onSave: (value: CardDetailValue) => void;
   /** Abre el selector para pasar la carta a otra versión. */
   onChangeVersion?: () => void;
+  /** Precios para completar con un toque (los más usados en la colección). */
+  suggestedPrices?: number[];
 };
 
 export const formatPrice = (price: number) => `$ ${price.toLocaleString('es-AR')}`;
@@ -31,6 +33,9 @@ export function parsePrice(text: string): number | null {
   return Number.isFinite(n) ? n : null;
 }
 
+/** Texto del campo de precio: decimales con coma, para que `parsePrice` no lea el punto como de miles. */
+const priceText = (price: number) => String(price).replace('.', ',');
+
 /** Precio en ARS, cantidad ofrecida y referencia de Tradeck de una carta de la colección. */
 export function CardDetail({
   printing,
@@ -40,8 +45,9 @@ export function CardDetail({
   onClose,
   onSave,
   onChangeVersion,
+  suggestedPrices = [],
 }: Props) {
-  const [price, setPrice] = useState(initialPrice != null ? String(initialPrice) : '');
+  const [price, setPrice] = useState(initialPrice != null ? priceText(initialPrice) : '');
   const [forTrade, setForTrade] = useState(initialForTrade);
 
   const url = tradeckUrl(printing);
@@ -64,6 +70,15 @@ export function CardDetail({
             value={price}
             onChangeText={setPrice}
           />
+          {suggestedPrices.length ? (
+            <View style={styles.chips}>
+              {suggestedPrices.map((p) => (
+                <Pressable key={p} onPress={() => setPrice(priceText(p))} style={styles.chip}>
+                  <Text style={styles.chipText}>{formatPrice(p)}</Text>
+                </Pressable>
+              ))}
+            </View>
+          ) : null}
 
           <View style={styles.tradeRow}>
             <Text style={styles.label}>Ofrecer para cambio/venta</Text>
@@ -117,6 +132,9 @@ const styles = StyleSheet.create({
     padding: 12,
     fontSize: 16,
   },
+  chips: { flexDirection: 'row', flexWrap: 'wrap', gap: 8 },
+  chip: { borderRadius: 16, borderWidth: 1, borderColor: colors.accent, paddingVertical: 6, paddingHorizontal: 12 },
+  chipText: { color: colors.accent, fontSize: 14, fontWeight: '600' },
   tradeRow: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: 8 },
   link: { color: colors.accent, fontSize: 15, fontWeight: '600', paddingVertical: 4 },
   actions: { flexDirection: 'row', justifyContent: 'flex-end', gap: 12, marginTop: 6 },
