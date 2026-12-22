@@ -565,7 +565,40 @@ MANUAL_SAGA = {
 MANUAL_SAGA_BY_KEY = {k(n): saga for saga, names in MANUAL_SAGA.items() for n in names for k in (normalize_key, loose_key)}
 
 
+# Sagas de Primera Era: cada expansión base es su saga. Las reimpresiones (Leyendas, Raciales, Extensión…)
+# toman la saga de la expansión base donde salió la carta, o la de su raza; La Cofradía no tiene razas propias.
+PE_PRODUCT_SAGA = {
+    57: "El Reto", 58: "Mundo Gótico", 59: "La Ira del Nahual", 60: "Ragnarok", 61: "La Cofradía",
+    62: "Espíritu de Dragón", 113: "El Reto",
+}
+PE_RACE_SAGA = {
+    "Caballero": "El Reto", "Dragón": "El Reto", "Faerie": "El Reto",
+    "Licántropo": "Mundo Gótico", "Vampiro": "Mundo Gótico", "Cazador": "Mundo Gótico",
+    "Chamán": "La Ira del Nahual", "Guerrero": "La Ira del Nahual", "Bestia": "La Ira del Nahual",
+    "Dios": "Ragnarok", "Abominación": "Ragnarok", "Bárbaro": "Ragnarok",
+    "Kami": "Espíritu de Dragón", "Xian": "Espíritu de Dragón", "Criaturas": "Espíritu de Dragón",
+    "Campeón": "Espíritu de Dragón", "Campeón / Samurái": "Espíritu de Dragón",
+    "Campeón / Shaolín": "Espíritu de Dragón", "Campeón / Ninja": "Espíritu de Dragón",
+}
+PE_SAGAS = ["El Reto", "Mundo Gótico", "La Ira del Nahual", "Ragnarok", "La Cofradía", "Espíritu de Dragón"]
+
+
+def assign_pe_sagas(editions, printings, races):
+    pe = [p for p in printings if editions[p["edition_id"]]["block"] == "PE"]
+    first = {}
+    for p in sorted(pe, key=lambda p: list(PE_PRODUCT_SAGA).index(p["edition_id"]) if p["edition_id"] in PE_PRODUCT_SAGA else 99):
+        if p["edition_id"] in PE_PRODUCT_SAGA:
+            first.setdefault(normalize_key(p["name"]), PE_PRODUCT_SAGA[p["edition_id"]])
+    for p in pe:
+        p["saga"] = (
+            PE_PRODUCT_SAGA.get(p["edition_id"])
+            or first.get(normalize_key(p["name"]))
+            or PE_RACE_SAGA.get(races.get(p["race_id"]))
+        )
+
+
 def assign_sagas(editions, printings, races):
+    assign_pe_sagas(editions, printings, races)
     pb = [p for p in printings if editions[p["edition_id"]]["block"] == "PB"]
     by_name = {}
     for p in pb:
@@ -688,10 +721,10 @@ def build(refresh=False):
         "printings": unique_mirror_keys([compact_printing(p) for p in printings]),
         # Total impreso de las impresiones cuyo pie no usa el de su producto: id → total.
         "totals": {str(p["id"]): p["total"] for p in printings if p.get("total")},
-        # Saga de Primer Bloque → ids de impresión.
+        # Saga (Primer Bloque y Primera Era) → ids de impresión.
         "sagas": {
             saga: [p["id"] for p in printings if p.get("saga") == saga]
-            for saga in [*dict.fromkeys(RACE_SAGA.values()), "Halloween"]
+            for saga in [*dict.fromkeys(RACE_SAGA.values()), "Halloween", *PE_SAGAS]
         },
     }
     blob = json.dumps(compact, ensure_ascii=False, separators=(",", ":"))

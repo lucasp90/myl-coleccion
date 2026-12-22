@@ -15,7 +15,7 @@ export type CompactCatalog = {
   types: Record<string, string>;
   /** Total impreso de las impresiones cuyo pie no usa el de su producto: id → total. */
   totals?: Record<string, number>;
-  /** Saga de Primer Bloque → ids de impresión. */
+  /** Saga (Primer Bloque y Primera Era) → ids de impresión. */
   sagas?: Record<string, number[]>;
   printings: [
     id: number,
@@ -41,7 +41,7 @@ export type Printing = {
   editionId: number;
   editionTitle: string;
   block: string | null;
-  /** Saga de Primer Bloque (Espada Sagrada, Helénica, Hijos de Daana, Dominios de Ra, Halloween). */
+  /** Saga: Espada Sagrada…Halloween en Primer Bloque, El Reto…Espíritu de Dragón en Primera Era. */
   saga: string | null;
   number: string;
   name: string;
