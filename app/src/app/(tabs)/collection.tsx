@@ -29,6 +29,12 @@ const ONLY: { value: Only; label: string }[] = [
 const reservedOf = (r: CollectionRow) => Math.max(0, Math.min(r.reserved, r.for_trade, r.quantity));
 const availableOf = (r: CollectionRow) => Math.max(0, Math.min(r.for_trade, r.quantity) - reservedOf(r));
 
+/** Al bajar copias, las reservas que ya no alcanzan se borran (no vuelven solas al sumar copias). */
+function dropReservations(r: CollectionRow, quantity: number): Partial<CollectionRow> {
+  if (r.reserved <= quantity) return {};
+  return { reserved: quantity, ...(quantity === 0 ? { reserved_for: null } : {}) };
+}
+
 const WEB_URL = process.env.EXPO_PUBLIC_WEB_URL;
 
 export default function CollectionScreen() {
@@ -127,10 +133,14 @@ export default function CollectionScreen() {
 
   async function changeQty(entry: Entry, quantity: number) {
     const previous = rows;
-    setRows((rs) => (quantity <= 0 ? rs.filter((r) => r !== entry) : rs.map((r) => (r === entry ? { ...r, quantity } : r))));
+    setRows((rs) =>
+      quantity <= 0
+        ? rs.filter((r) => r !== entry)
+        : rs.map((r) => (r === entry ? { ...r, quantity, ...dropReservations(entry, quantity) } : r)),
+    );
     try {
       if (quantity <= 0) await deleteRow(entry.printing_id);
-      else await updateRow(entry.printing_id, { quantity });
+      else await updateRow(entry.printing_id, { quantity, ...dropReservations(entry, quantity) });
     } catch (e) {
       setRows(previous);
       Alert.alert('No se pudo actualizar', (e as Error).message);
