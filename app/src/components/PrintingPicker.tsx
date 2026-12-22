@@ -32,7 +32,7 @@ export function PrintingPicker({ current, candidates, onPick, onClose }: Props) 
               <Pressable
                 style={[styles.option, item.id === current.id && styles.selected]}
                 onPress={() => onPick(item)}>
-                <CardImage printing={item} style={styles.img} contentFit="contain" />
+                <CardImage key={item.id} printing={item} style={styles.img} contentFit="contain" />
                 <Text style={styles.name} numberOfLines={1}>
                   {item.name}
                 </Text>

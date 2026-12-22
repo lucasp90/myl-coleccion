@@ -168,7 +168,7 @@ export class Matcher {
       ability: p[9],
       flavour: p[10],
       image: p[11] ?? imageUrl(p[1], p[2]),
-      thumb: p[11] === '' ? '' : thumbUrl(p[1], p[12] ?? p[2]),
+      thumb: thumbUrl(p[1], p[12] ?? p[2]),
     }));
     this.nameKeys = this.printings.map((p) => normalize(p.name));
     this.tokenSets = this.printings.map((p) => new Set([...tokens(p.name), ...tokens(p.ability), ...tokens(p.flavour)]));
