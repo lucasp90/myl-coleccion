@@ -15,6 +15,9 @@ async function loadCatalog() {
   const editions = new Map(c.editions.map(([id, title], order) => [id, { id, title, order }]));
   const sagas = new Map(Object.entries(c.sagas ?? {}).flatMap(([saga, ids]) => ids.map((id) => [id, saga])));
   const printings = new Map();
+  // Si otra impresión usa la misma edición y número, la WebP del espejo es la de esa otra carta.
+  const keyCount = new Map();
+  for (const [, ed, number, , , , , , , , , , key] of c.printings) keyCount.set(`${ed}/${key ?? number}`, (keyCount.get(`${ed}/${key ?? number}`) ?? 0) + 1);
   for (const p of c.printings) {
     const [id, ed, number, name, rarity, race, type, , , , , image, key] = p;
     printings.set(id, {
@@ -23,7 +26,7 @@ async function loadCatalog() {
       saga: sagas.get(id) ?? '',
       rarity: c.rarities[rarity] ?? '', race: c.races[race] ?? '', type: c.types[type] ?? '',
       image: image ?? imageUrl(ed, number),
-      thumb: thumbUrl(ed, key ?? number),
+      thumb: image === '' && keyCount.get(`${ed}/${key ?? number}`) > 1 ? '' : thumbUrl(ed, key ?? number),
     });
   }
   return { editions, printings };
