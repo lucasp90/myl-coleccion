@@ -27,6 +27,9 @@ export type CollectionRow = {
   for_trade: number;
   price: number | null;
   notes: string | null;
+  /** Copias ofrecidas que ya están apartadas para alguien; no cuentan como disponibles. */
+  reserved: number;
+  reserved_for: string | null;
 };
 
 export async function addToCollection(items: { printing_id: number; quantity: number }[]) {
@@ -56,14 +59,21 @@ export async function fetchCollection(): Promise<CollectionRow[]> {
   for (let from = 0; ; from += page) {
     const { data, error } = await supabase
       .from('collection')
-      .select('printing_id, quantity, for_trade, price, notes')
+      .select('printing_id, quantity, for_trade, price, notes, reserved')
       .eq('owner', auth.user?.id ?? '')
       .gt('quantity', 0)
       .range(from, from + page - 1);
     if (error) throw error;
-    rows.push(...(data ?? []));
-    if (!data || data.length < page) return rows;
+    rows.push(...(data ?? []).map((r) => ({ ...r, reserved_for: null })));
+    if (!data || data.length < page) break;
   }
+  // "reserved_for" no es legible por columna: solo el dueño lo ve, con my_reservations().
+  const { data: reservations, error } = await supabase.rpc('my_reservations');
+  if (error) throw error;
+  const forWhom = new Map<number, string>(
+    (reservations ?? []).map((r: { printing_id: number; reserved_for: string }) => [r.printing_id, r.reserved_for]),
+  );
+  return rows.map((r) => ({ ...r, reserved_for: forWhom.get(r.printing_id) ?? null }));
 }
 
 export async function updateRow(printingId: number, patch: Partial<CollectionRow>) {
@@ -104,9 +114,16 @@ export async function fetchWishlist(): Promise<WishlistRow[]> {
       .eq('owner', owner)
       .range(from, from + page - 1);
     if (error) throw error;
-    rows.push(...(data ?? []));
-    if (!data || data.length < page) return rows;
+    rows.push(...(data ?? []).map((r) => ({ ...r, reserved_for: null })));
+    if (!data || data.length < page) break;
   }
+  // "reserved_for" no es legible por columna: solo el dueño lo ve, con my_reservations().
+  const { data: reservations, error } = await supabase.rpc('my_reservations');
+  if (error) throw error;
+  const forWhom = new Map<number, string>(
+    (reservations ?? []).map((r: { printing_id: number; reserved_for: string }) => [r.printing_id, r.reserved_for]),
+  );
+  return rows.map((r) => ({ ...r, reserved_for: forWhom.get(r.printing_id) ?? null }));
 }
 
 /** Agrega la impresión a deseados; si ya estaba, la deja como está. */

@@ -12,12 +12,28 @@ import { colors } from '../../lib/theme';
 
 type Entry = CollectionRow & { printing: Printing };
 type Sort = 'name' | 'priceDesc' | 'priceAsc';
+type Only = 'unpriced' | 'reserved';
 
 const SORTS: { value: Sort; label: string }[] = [
   { value: 'name', label: 'Nombre' },
   { value: 'priceDesc', label: 'Mayor precio' },
   { value: 'priceAsc', label: 'Menor precio' },
 ];
+
+const ONLY: { value: Only; label: string }[] = [
+  { value: 'unpriced', label: 'Sin precio' },
+  { value: 'reserved', label: 'Reservadas' },
+];
+
+// Si bajaste la cantidad con el stepper, no se puede ofrecer ni reservar más de lo que tenés.
+const reservedOf = (r: CollectionRow) => Math.max(0, Math.min(r.reserved, r.for_trade, r.quantity));
+const availableOf = (r: CollectionRow) => Math.max(0, Math.min(r.for_trade, r.quantity) - reservedOf(r));
+
+/** Al bajar copias, las reservas que ya no alcanzan se borran (no vuelven solas al sumar copias). */
+function dropReservations(r: CollectionRow, quantity: number): Partial<CollectionRow> {
+  if (r.reserved <= quantity) return {};
+  return { reserved: quantity, ...(quantity === 0 ? { reserved_for: null } : {}) };
+}
 
 const WEB_URL = process.env.EXPO_PUBLIC_WEB_URL;
 
@@ -27,6 +43,7 @@ export default function CollectionScreen() {
   const [loading, setLoading] = useState(false);
   const [filter, setFilter] = useState('');
   const [sort, setSort] = useState<Sort>('name');
+  const [only, setOnly] = useState<Only | null>(null);
   const [editing, setEditing] = useState<Entry | null>(null);
   const [moving, setMoving] = useState<Entry | null>(null);
 
@@ -54,10 +71,7 @@ export default function CollectionScreen() {
 
   const share = useCallback(() => {
     const cards = rows.reduce((n, r) => n + r.quantity, 0);
-    // Si bajaste la cantidad con el stepper, no se puede ofrecer más de lo que tenés.
-    const offered = rows
-      .map((r) => ({ ...r, for_trade: Math.min(r.for_trade, r.quantity) }))
-      .filter((r) => r.for_trade > 0);
+    const offered = rows.map((r) => ({ ...r, for_trade: availableOf(r) })).filter((r) => r.for_trade > 0);
     const MAX = 30;
     const lines = offered.slice(0, MAX).map((r) => {
       const p = r.printing;
@@ -94,28 +108,39 @@ export default function CollectionScreen() {
 
   const visible = useMemo(() => {
     const q = normalize(filter);
-    const filtered = q
-      ? rows.filter((r) => normalize(`${r.printing.name} ${r.printing.editionTitle} ${r.printing.saga ?? ''}`).includes(q))
-      : rows;
+    const filtered = rows.filter(
+      (r) =>
+        (!q || normalize(`${r.printing.name} ${r.printing.editionTitle} ${r.printing.saga ?? ''}`).includes(q)) &&
+        (only !== 'unpriced' || r.price == null) &&
+        (only !== 'reserved' || reservedOf(r) > 0),
+    );
     if (sort === 'name') return filtered;
     const sign = sort === 'priceDesc' ? -1 : 1;
     // Las cartas sin precio van al final; `rows` ya viene por nombre y el sort es estable.
     return [...filtered].sort((a, b) =>
       a.price == null || b.price == null ? (a.price == null ? 1 : 0) - (b.price == null ? 1 : 0) : sign * (a.price - b.price),
     );
-  }, [rows, filter, sort]);
+  }, [rows, filter, sort, only]);
 
   const totals = useMemo(
-    () => ({ cards: rows.reduce((n, r) => n + r.quantity, 0), unique: rows.length }),
+    () => ({
+      cards: rows.reduce((n, r) => n + r.quantity, 0),
+      unique: rows.length,
+      reserved: rows.reduce((n, r) => n + reservedOf(r), 0),
+    }),
     [rows],
   );
 
   async function changeQty(entry: Entry, quantity: number) {
     const previous = rows;
-    setRows((rs) => (quantity <= 0 ? rs.filter((r) => r !== entry) : rs.map((r) => (r === entry ? { ...r, quantity } : r))));
+    setRows((rs) =>
+      quantity <= 0
+        ? rs.filter((r) => r !== entry)
+        : rs.map((r) => (r === entry ? { ...r, quantity, ...dropReservations(entry, quantity) } : r)),
+    );
     try {
       if (quantity <= 0) await deleteRow(entry.printing_id);
-      else await updateRow(entry.printing_id, { quantity });
+      else await updateRow(entry.printing_id, { quantity, ...dropReservations(entry, quantity) });
     } catch (e) {
       setRows(previous);
       Alert.alert('No se pudo actualizar', (e as Error).message);
@@ -137,6 +162,8 @@ export default function CollectionScreen() {
     const patch: Partial<CardDetailValue> = {};
     if (value.price !== entry.price) patch.price = value.price;
     if (value.for_trade !== entry.for_trade) patch.for_trade = value.for_trade;
+    if (value.reserved !== entry.reserved) patch.reserved = value.reserved;
+    if (value.reserved_for !== entry.reserved_for) patch.reserved_for = value.reserved_for;
     if (!Object.keys(patch).length) return;
     const previous = rows;
     setRows((rs) => rs.map((r) => (r === entry ? { ...r, ...patch } : r)));
@@ -172,6 +199,7 @@ export default function CollectionScreen() {
     <View style={styles.container}>
       <Text style={styles.totals}>
         {totals.cards} cartas · {totals.unique} distintas
+        {totals.reserved ? ` · ${totals.reserved} reservadas` : ''}
       </Text>
       <TextInput
         style={styles.input}
@@ -187,22 +215,42 @@ export default function CollectionScreen() {
           </Pressable>
         ))}
       </View>
+      <View style={styles.sorts}>
+        {ONLY.map((o) => (
+          <Pressable
+            key={o.value}
+            onPress={() => setOnly(only === o.value ? null : o.value)}
+            style={[styles.sort, only === o.value && styles.sortActive]}>
+            <Text style={[styles.sortText, only === o.value && styles.sortTextActive]}>{o.label}</Text>
+          </Pressable>
+        ))}
+      </View>
       <FlatList
         data={visible}
         keyExtractor={(r) => String(r.printing_id)}
         contentContainerStyle={{ gap: 6, paddingBottom: 24 }}
         refreshControl={<RefreshControl refreshing={loading} onRefresh={load} tintColor={colors.accent} />}
-        ListEmptyComponent={loading ? undefined : <Text style={styles.empty}>Todavía no hay cartas. ¡Escaneá algunas!</Text>}
+        ListEmptyComponent={
+          loading ? undefined : (
+            <Text style={styles.empty}>
+              {rows.length ? 'Ninguna carta coincide con el filtro.' : 'Todavía no hay cartas. ¡Escaneá algunas!'}
+            </Text>
+          )
+        }
         renderItem={({ item }) => (
           <CardRow
             printing={item.printing}
             onPress={() => setEditing(item)}
             subtitle={
-              item.for_trade || item.price != null
-                ? [item.for_trade ? `Ofrecida: ${item.for_trade}` : '', item.price != null ? formatPrice(item.price) : '']
-                    .filter(Boolean)
-                    .join(' · ')
-                : undefined
+              [
+                item.for_trade ? `Ofrecida: ${item.for_trade}` : '',
+                reservedOf(item)
+                  ? `Reservada: ${reservedOf(item)}${item.reserved_for ? ` (${item.reserved_for})` : ''}`
+                  : '',
+                item.price != null ? formatPrice(item.price) : '',
+              ]
+                .filter(Boolean)
+                .join(' · ') || undefined
             }
             right={<Stepper value={item.quantity} onChange={(q) => changeQty(item, q)} />}
           />
@@ -215,6 +263,8 @@ export default function CollectionScreen() {
           quantity={editing.quantity}
           price={editing.price}
           forTrade={editing.for_trade}
+          reserved={editing.reserved}
+          reservedFor={editing.reserved_for}
           suggestedPrices={topPrices}
           onClose={() => setEditing(null)}
           onSave={(value) => saveDetail(editing, value)}

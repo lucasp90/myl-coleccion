@@ -6,13 +6,15 @@ import { colors } from '../lib/theme';
 import { tradeckUrl } from '../lib/tradeck';
 import { Stepper } from './CardRow';
 
-export type CardDetailValue = { price: number | null; for_trade: number };
+export type CardDetailValue = { price: number | null; for_trade: number; reserved: number; reserved_for: string | null };
 
 type Props = {
   printing: Printing;
   quantity: number;
   price: number | null;
   forTrade: number;
+  reserved: number;
+  reservedFor: string | null;
   onClose: () => void;
   onSave: (value: CardDetailValue) => void;
   /** Abre el selector para pasar la carta a otra versión. */
@@ -36,12 +38,14 @@ export function parsePrice(text: string): number | null {
 /** Texto del campo de precio: decimales con coma, para que `parsePrice` no lea el punto como de miles. */
 const priceText = (price: number) => String(price).replace('.', ',');
 
-/** Precio en ARS, cantidad ofrecida y referencia de Tradeck de una carta de la colección. */
+/** Precio en ARS, cantidad ofrecida, reservas y referencia de Tradeck de una carta de la colección. */
 export function CardDetail({
   printing,
   quantity,
   price: initialPrice,
   forTrade: initialForTrade,
+  reserved: initialReserved,
+  reservedFor: initialReservedFor,
   onClose,
   onSave,
   onChangeVersion,
@@ -49,6 +53,8 @@ export function CardDetail({
 }: Props) {
   const [price, setPrice] = useState(initialPrice != null ? priceText(initialPrice) : '');
   const [forTrade, setForTrade] = useState(initialForTrade);
+  const [reserved, setReserved] = useState(Math.min(initialReserved, initialForTrade, quantity));
+  const [reservedFor, setReservedFor] = useState(initialReservedFor ?? '');
 
   const url = tradeckUrl(printing);
 
@@ -82,8 +88,31 @@ export function CardDetail({
 
           <View style={styles.tradeRow}>
             <Text style={styles.label}>Ofrecer para cambio/venta</Text>
-            <Stepper value={forTrade} onChange={(q) => setForTrade(Math.max(0, Math.min(quantity, q)))} />
+            <Stepper
+              value={forTrade}
+              onChange={(q) => {
+                const next = Math.max(0, Math.min(quantity, q));
+                setForTrade(next);
+                setReserved((r) => Math.min(r, next));
+              }}
+            />
           </View>
+
+          {forTrade > 0 ? (
+            <View style={styles.tradeRow}>
+              <Text style={styles.label}>Reservadas</Text>
+              <Stepper value={reserved} onChange={(q) => setReserved(Math.max(0, Math.min(forTrade, quantity, q)))} />
+            </View>
+          ) : null}
+          {reserved > 0 ? (
+            <TextInput
+              style={styles.input}
+              placeholder="Para quién (solo lo ves vos)"
+              placeholderTextColor={colors.muted}
+              value={reservedFor}
+              onChangeText={setReservedFor}
+            />
+          ) : null}
 
           {onChangeVersion ? (
             <Pressable onPress={onChangeVersion}>
@@ -105,7 +134,12 @@ export function CardDetail({
               onPress={() => {
                 const parsed = parsePrice(price);
                 if (price.trim() && parsed === null) return Alert.alert('Precio inválido', 'Usá un formato como 2.000 o 2.000,50.');
-                onSave({ price: parsed, for_trade: forTrade });
+                onSave({
+                  price: parsed,
+                  for_trade: forTrade,
+                  reserved,
+                  reserved_for: reserved > 0 ? reservedFor.trim() || null : null,
+                });
               }}
               style={[styles.button, styles.primary]}>
               <Text style={styles.save}>Guardar</Text>

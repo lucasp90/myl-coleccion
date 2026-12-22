@@ -63,7 +63,7 @@ function demoCollection(catalog, count) {
   let seed = 42 + count;
   const rand = () => ((seed = (seed * 16807) % 2147483647) / 2147483647);
   for (let i = 0; i < count; i++) {
-    rows.push({ printing_id: ids[Math.floor(rand() * ids.length)], quantity: 1 + Math.floor(rand() * 3), for_trade: rand() > 0.7 ? 1 : 0 });
+    rows.push({ printing_id: ids[Math.floor(rand() * ids.length)], quantity: 1 + Math.floor(rand() * 3), for_trade: rand() > 0.7 ? 1 : 0, reserved: rand() > 0.5 ? 1 : 0 });
   }
   return rows;
 }
@@ -78,10 +78,10 @@ function applyFilters() {
   const q = norm($('#q').value.trim());
   const saga = $('#saga').value, ed = $('#edition').value, type = $('#type').value, race = $('#race').value, rarity = $('#rarity').value;
   const trade = state.source === 'collection' && $('#trade').checked;
-  state.filtered = state.entries.filter(({ p, for_trade }) =>
+  state.filtered = state.entries.filter(({ p, for_trade, reserved }) =>
     (!q || norm(p.name).includes(q)) &&
     (!saga || p.saga === saga) && (!ed || p.edition.title === ed) && (!type || p.type === type) &&
-    (!race || p.race === race) && (!rarity || p.rarity === rarity) && (!trade || for_trade > 0));
+    (!race || p.race === race) && (!rarity || p.rarity === rarity) && (!trade || for_trade > 0 || reserved > 0));
   state.page = 0;
   syncUrl();
   render();
@@ -114,7 +114,7 @@ function slot(e) {
   const div = document.createElement('div');
   div.className = 'slot';
   if (!e) return div;
-  div.innerHTML = `<img alt="">${e.quantity > 1 ? `<span class="badge">x${e.quantity}</span>` : ''}${e.for_trade ? `<span class="trade">${price(e) || 'Ofrece'}</span>` : ''}`;
+  div.innerHTML = `<img alt="">${e.quantity > 1 ? `<span class="badge">x${e.quantity}</span>` : ''}${e.for_trade ? `<span class="trade">${price(e) || 'Ofrece'}</span>` : ''}${e.reserved ? `<span class="reserved">Reservada${e.reserved > 1 ? ` x${e.reserved}` : ''}</span>` : ''}`;
   div.title = `${e.p.name} — ${e.p.edition.title} #${e.p.number}`;
   div.onclick = () => {
     const d = $('#zoom');
@@ -190,7 +190,7 @@ function render() {
   const tbody = $('#list');
   tbody.replaceChildren(...state.filtered.map((e) => {
     const tr = document.createElement('tr');
-    for (const [v, cls] of [[e.p.name], [e.p.saga], [e.p.edition.title], [e.p.number], [e.p.type], [e.p.race], [e.p.rarity], [e.quantity, 'num'], [e.for_trade || '', 'num'], [price(e), 'num']]) {
+    for (const [v, cls] of [[e.p.name], [e.p.saga], [e.p.edition.title], [e.p.number], [e.p.type], [e.p.race], [e.p.rarity], [e.quantity, 'num'], [e.for_trade || '', 'num'], [e.reserved || '', 'num'], [price(e), 'num']]) {
       const td = document.createElement('td');
       td.textContent = v;
       if (cls) td.className = cls;
@@ -204,10 +204,10 @@ async function exportXlsx() {
   const XLSX = await import('https://cdn.sheetjs.com/xlsx-0.20.3/package/xlsx.mjs');
   const rows = state.filtered.map((e) => ({
     Carta: e.p.name, Edición: e.p.saga, Producto: e.p.edition.title, Número: e.p.number, Tipo: e.p.type, Raza: e.p.race,
-    Rareza: e.p.rarity, Cantidad: e.quantity, 'Para cambio': e.for_trade || 0, Precio: e.price ?? '', Imagen: e.p.image,
+    Rareza: e.p.rarity, Cantidad: e.quantity, 'Para cambio': e.for_trade || 0, Reservadas: e.reserved || 0, Precio: e.price ?? '', Imagen: e.p.image,
   }));
   const ws = XLSX.utils.json_to_sheet(rows);
-  ws['!cols'] = [{ wch: 28 }, { wch: 16 }, { wch: 28 }, { wch: 8 }, { wch: 12 }, { wch: 14 }, { wch: 14 }, { wch: 9 }, { wch: 11 }, { wch: 8 }, { wch: 50 }];
+  ws['!cols'] = [{ wch: 28 }, { wch: 16 }, { wch: 28 }, { wch: 8 }, { wch: 12 }, { wch: 14 }, { wch: 14 }, { wch: 9 }, { wch: 11 }, { wch: 11 }, { wch: 8 }, { wch: 50 }];
   const wb = XLSX.utils.book_new();
   const wishlist = state.source === 'wishlist';
   XLSX.utils.book_append_sheet(wb, ws, wishlist ? 'Deseados' : 'Colección');
@@ -298,7 +298,7 @@ async function exportPdf() {
         }
         doc.setFontSize(7.5).setTextColor(40).text(doc.splitTextToSize(e.p.name, W)[0], x, y + H + 3.3);
         doc.setTextColor(110).text(doc.splitTextToSize(`#${e.p.number} · ${e.p.edition.title}`, W)[0], x, y + H + 6.3);
-        const info = [`x${e.quantity}`, e.for_trade ? `Ofrece ${e.for_trade}` : '', price(e)].filter(Boolean).join(' · ');
+        const info = [`x${e.quantity}`, e.for_trade ? `Ofrece ${e.for_trade}` : '', e.reserved ? `Reservada ${e.reserved}` : '', price(e)].filter(Boolean).join(' · ');
         doc.text(info, x, y + H + 9.3);
       }
     }
@@ -437,11 +437,19 @@ async function main() {
     .filter((e) => e.p)
     .sort((a, b) => a.p.edition.order - b.p.edition.order || a.p.number.localeCompare(b.p.number));
   const [collection, wishlist] = await Promise.all([
-    loadRows(catalog, 'collection', 'printing_id, quantity, for_trade, price'),
+    // Sin la migración de reservas, la columna "reserved" no existe: se carga sin ella.
+    loadRows(catalog, 'collection', 'printing_id, quantity, for_trade, price, reserved')
+      .catch(() => loadRows(catalog, 'collection', 'printing_id, quantity, for_trade, price')),
     // Si la tabla todavía no existe (migración sin aplicar), la colección se muestra igual.
     loadRows(catalog, 'wishlist', 'printing_id, quantity').catch((e) => { console.warn(e); return []; }),
   ]);
-  state.sources = { collection: toEntries(collection), wishlist: toEntries(wishlist.map((r) => ({ ...r, for_trade: 0 }))) };
+  // Las reservadas se descuentan de las ofrecidas: "for_trade" pasa a ser lo disponible.
+  const withReserved = (r) => {
+    const offered = Math.max(0, Math.min(r.for_trade || 0, r.quantity));
+    const reserved = Math.max(0, Math.min(r.reserved || 0, offered));
+    return { ...r, for_trade: offered - reserved, reserved };
+  };
+  state.sources = { collection: toEntries(collection.map(withReserved)), wishlist: toEntries(wishlist.map((r) => ({ ...r, for_trade: 0 }))) };
 
   for (const id of ['#q', '#saga', '#edition', '#type', '#race', '#rarity', '#trade']) $(id).addEventListener('input', applyFilters);
   document.querySelectorAll('.tabs button[data-source]').forEach((b) => b.addEventListener('click', () => {
