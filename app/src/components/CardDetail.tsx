@@ -33,6 +33,9 @@ export function parsePrice(text: string): number | null {
   return Number.isFinite(n) ? n : null;
 }
 
+/** Texto del campo de precio: decimales con coma, para que `parsePrice` no lea el punto como de miles. */
+const priceText = (price: number) => String(price).replace('.', ',');
+
 /** Precio en ARS, cantidad ofrecida y referencia de Tradeck de una carta de la colección. */
 export function CardDetail({
   printing,
@@ -44,7 +47,7 @@ export function CardDetail({
   onChangeVersion,
   suggestedPrices = [],
 }: Props) {
-  const [price, setPrice] = useState(initialPrice != null ? String(initialPrice) : '');
+  const [price, setPrice] = useState(initialPrice != null ? priceText(initialPrice) : '');
   const [forTrade, setForTrade] = useState(initialForTrade);
 
   const url = tradeckUrl(printing);
@@ -70,7 +73,7 @@ export function CardDetail({
           {suggestedPrices.length ? (
             <View style={styles.chips}>
               {suggestedPrices.map((p) => (
-                <Pressable key={p} onPress={() => setPrice(String(p))} style={styles.chip}>
+                <Pressable key={p} onPress={() => setPrice(priceText(p))} style={styles.chip}>
                   <Text style={styles.chipText}>{formatPrice(p)}</Text>
                 </Pressable>
               ))}
