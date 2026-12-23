@@ -1,6 +1,6 @@
 import { useFocusEffect, useNavigation } from 'expo-router';
 import { useCallback, useLayoutEffect, useMemo, useState } from 'react';
-import { Alert, FlatList, Linking, Pressable, RefreshControl, Share, StyleSheet, Text, TextInput, View } from 'react-native';
+import { Alert, FlatList, Linking, Pressable, RefreshControl, ScrollView, Share, StyleSheet, Text, TextInput, View } from 'react-native';
 
 import { CardDetail, formatPrice, type CardDetailValue } from '../../components/CardDetail';
 import { CardRow, Stepper } from '../../components/CardRow';
@@ -35,6 +35,14 @@ function dropReservations(r: CollectionRow, quantity: number): Partial<Collectio
   return { reserved: quantity, ...(quantity === 0 ? { reserved_for: null } : {}) };
 }
 
+/** "Para quién" puede traer varias personas separadas por coma (al juntar versiones). '' = sin nombre. */
+const peopleOf = (r: CollectionRow) => {
+  const names = (r.reserved_for ?? '').split(',').map((s) => s.trim()).filter(Boolean);
+  return names.length ? names : [''];
+};
+
+type Person = { key: string; label: string; copies: number; total: number; unpriced: number };
+
 const WEB_URL = process.env.EXPO_PUBLIC_WEB_URL;
 
 export default function CollectionScreen() {
@@ -44,6 +52,7 @@ export default function CollectionScreen() {
   const [filter, setFilter] = useState('');
   const [sort, setSort] = useState<Sort>('name');
   const [only, setOnly] = useState<Only | null>(null);
+  const [person, setPerson] = useState<string | null>(null);
   const [editing, setEditing] = useState<Entry | null>(null);
   const [moving, setMoving] = useState<Entry | null>(null);
 
@@ -106,13 +115,33 @@ export default function CollectionScreen() {
     });
   }, [navigation, share, rows.length]);
 
+  const people = useMemo(() => {
+    const map = new Map<string, Person>();
+    for (const r of rows) {
+      const n = reservedOf(r);
+      if (!n) continue;
+      for (const name of peopleOf(r)) {
+        const key = normalize(name);
+        const p = map.get(key) ?? { key, label: name || 'Sin nombre', copies: 0, total: 0, unpriced: 0 };
+        p.copies += n;
+        if (r.price != null) p.total += n * r.price;
+        else p.unpriced += n;
+        map.set(key, p);
+      }
+    }
+    return [...map.values()].sort((a, b) => (a.key ? 0 : 1) - (b.key ? 0 : 1) || a.label.localeCompare(b.label, 'es'));
+  }, [rows]);
+
+  const selectedPerson = only === 'reserved' ? people.find((p) => p.key === person) : undefined;
+
   const visible = useMemo(() => {
     const q = normalize(filter);
     const filtered = rows.filter(
       (r) =>
         (!q || normalize(`${r.printing.name} ${r.printing.editionTitle} ${r.printing.saga ?? ''}`).includes(q)) &&
         (only !== 'unpriced' || r.price == null) &&
-        (only !== 'reserved' || reservedOf(r) > 0),
+        (only !== 'reserved' || reservedOf(r) > 0) &&
+        (!selectedPerson || peopleOf(r).some((name) => normalize(name) === selectedPerson.key)),
     );
     if (sort === 'name') return filtered;
     const sign = sort === 'priceDesc' ? -1 : 1;
@@ -120,7 +149,20 @@ export default function CollectionScreen() {
     return [...filtered].sort((a, b) =>
       a.price == null || b.price == null ? (a.price == null ? 1 : 0) - (b.price == null ? 1 : 0) : sign * (a.price - b.price),
     );
-  }, [rows, filter, sort, only]);
+  }, [rows, filter, sort, only, selectedPerson]);
+
+  function sharePerson(p: Person) {
+    const lines = visible.map((r) => {
+      const n = reservedOf(r);
+      return `• ${r.printing.name} (${r.printing.editionTitle} #${r.printing.number}) x${n}${r.price != null ? ` — ${formatPrice(r.price)}${n > 1 ? ' c/u' : ''}` : ''}`;
+    });
+    const message = [
+      `Cartas reservadas${p.key ? ` para ${p.label}` : ''}:`,
+      ...lines,
+      ...(p.total ? ['', `Total: ${formatPrice(p.total)}${p.unpriced ? ` (+${p.unpriced} sin precio)` : ''}`] : []),
+    ].join('\n');
+    Share.share({ message });
+  }
 
   const totals = useMemo(
     () => ({
@@ -225,6 +267,32 @@ export default function CollectionScreen() {
           </Pressable>
         ))}
       </View>
+      {only === 'reserved' && people.length ? (
+        <ScrollView horizontal showsHorizontalScrollIndicator={false} style={styles.people} contentContainerStyle={styles.sorts}>
+          {people.map((p) => (
+            <Pressable
+              key={p.key}
+              onPress={() => setPerson(person === p.key ? null : p.key)}
+              style={[styles.sort, person === p.key && styles.sortActive]}>
+              <Text style={[styles.sortText, person === p.key && styles.sortTextActive]}>
+                {p.label} ({p.copies})
+              </Text>
+            </Pressable>
+          ))}
+        </ScrollView>
+      ) : null}
+      {selectedPerson ? (
+        <View style={styles.personSummary}>
+          <Text style={styles.totals}>
+            {selectedPerson.copies} {selectedPerson.copies === 1 ? 'copia' : 'copias'}
+            {selectedPerson.total ? ` · ${formatPrice(selectedPerson.total)}` : ''}
+            {selectedPerson.unpriced ? ` · ${selectedPerson.unpriced} sin precio` : ''}
+          </Text>
+          <Pressable onPress={() => sharePerson(selectedPerson)}>
+            <Text style={styles.link}>Enviar lista</Text>
+          </Pressable>
+        </View>
+      ) : null}
       <FlatList
         data={visible}
         keyExtractor={(r) => String(r.printing_id)}
@@ -301,6 +369,8 @@ const styles = StyleSheet.create({
   sortActive: { backgroundColor: colors.accent },
   sortText: { color: colors.accent, fontSize: 14, fontWeight: '600' },
   sortTextActive: { color: colors.bg },
+  people: { flexGrow: 0 },
+  personSummary: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', paddingHorizontal: 4 },
   link: { color: colors.accent, fontSize: 16, fontWeight: '600' },
   empty: { color: colors.muted, textAlign: 'center', marginTop: 24 },
 });
