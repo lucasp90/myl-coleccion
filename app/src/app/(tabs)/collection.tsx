@@ -7,12 +7,21 @@ import { CardRow, Stepper } from '../../components/CardRow';
 import { PrintingPicker } from '../../components/PrintingPicker';
 import { getPrinting } from '../../lib/catalog';
 import { normalize, type Printing } from '../../lib/matcher';
-import { changePrinting, deleteRow, fetchCollection, supabase, updateRow, type CollectionRow } from '../../lib/supabase';
+import {
+  changePrinting,
+  deleteRow,
+  fetchCollection,
+  fetchReservations,
+  supabase,
+  updateRow,
+  type CollectionRow,
+  type Reservation,
+} from '../../lib/supabase';
 import { colors } from '../../lib/theme';
 
 type Entry = CollectionRow & { printing: Printing };
 type Sort = 'name' | 'priceDesc' | 'priceAsc';
-type Only = 'unpriced' | 'reserved';
+type Only = 'unpriced';
 
 const SORTS: { value: Sort; label: string }[] = [
   { value: 'name', label: 'Nombre' },
@@ -22,18 +31,11 @@ const SORTS: { value: Sort; label: string }[] = [
 
 const ONLY: { value: Only; label: string }[] = [
   { value: 'unpriced', label: 'Sin precio' },
-  { value: 'reserved', label: 'Reservadas' },
 ];
 
-// Si bajaste la cantidad con el stepper, no se puede ofrecer ni reservar más de lo que tenés.
+// Si bajaste la cantidad con el stepper, no se puede ofrecer más de lo que tenés.
 const reservedOf = (r: CollectionRow) => Math.max(0, Math.min(r.reserved, r.for_trade, r.quantity));
 const availableOf = (r: CollectionRow) => Math.max(0, Math.min(r.for_trade, r.quantity) - reservedOf(r));
-
-/** Al bajar copias, las reservas que ya no alcanzan se borran (no vuelven solas al sumar copias). */
-function dropReservations(r: CollectionRow, quantity: number): Partial<CollectionRow> {
-  if (r.reserved <= quantity) return {};
-  return { reserved: quantity, ...(quantity === 0 ? { reserved_for: null } : {}) };
-}
 
 const WEB_URL = process.env.EXPO_PUBLIC_WEB_URL;
 
@@ -44,13 +46,15 @@ export default function CollectionScreen() {
   const [filter, setFilter] = useState('');
   const [sort, setSort] = useState<Sort>('name');
   const [only, setOnly] = useState<Only | null>(null);
+  const [reservations, setReservations] = useState<Reservation[]>([]);
   const [editing, setEditing] = useState<Entry | null>(null);
   const [moving, setMoving] = useState<Entry | null>(null);
 
   const load = useCallback(async () => {
     setLoading(true);
     try {
-      const data = await fetchCollection();
+      const [data, reserved] = await Promise.all([fetchCollection(), fetchReservations()]);
+      setReservations(reserved);
       const entries = data
         .map((r) => ({ ...r, printing: getPrinting(r.printing_id) }))
         .filter((r): r is Entry => Boolean(r.printing))
@@ -111,8 +115,7 @@ export default function CollectionScreen() {
     const filtered = rows.filter(
       (r) =>
         (!q || normalize(`${r.printing.name} ${r.printing.editionTitle} ${r.printing.saga ?? ''}`).includes(q)) &&
-        (only !== 'unpriced' || r.price == null) &&
-        (only !== 'reserved' || reservedOf(r) > 0),
+        (only !== 'unpriced' || r.price == null),
     );
     if (sort === 'name') return filtered;
     const sign = sort === 'priceDesc' ? -1 : 1;
@@ -132,15 +135,20 @@ export default function CollectionScreen() {
   );
 
   async function changeQty(entry: Entry, quantity: number) {
+    const reserved = reservedOf(entry);
+    if (quantity < reserved) {
+      return Alert.alert(
+        `${reserved} ${reserved === 1 ? 'copia reservada' : 'copias reservadas'}`,
+        'Para bajar la cantidad, liberá la reserva o marcala como entregada en Reservas.',
+      );
+    }
     const previous = rows;
     setRows((rs) =>
-      quantity <= 0
-        ? rs.filter((r) => r !== entry)
-        : rs.map((r) => (r === entry ? { ...r, quantity, ...dropReservations(entry, quantity) } : r)),
+      quantity <= 0 ? rs.filter((r) => r !== entry) : rs.map((r) => (r === entry ? { ...r, quantity } : r)),
     );
     try {
       if (quantity <= 0) await deleteRow(entry.printing_id);
-      else await updateRow(entry.printing_id, { quantity, ...dropReservations(entry, quantity) });
+      else await updateRow(entry.printing_id, { quantity });
     } catch (e) {
       setRows(previous);
       Alert.alert('No se pudo actualizar', (e as Error).message);
@@ -162,8 +170,6 @@ export default function CollectionScreen() {
     const patch: Partial<CardDetailValue> = {};
     if (value.price !== entry.price) patch.price = value.price;
     if (value.for_trade !== entry.for_trade) patch.for_trade = value.for_trade;
-    if (value.reserved !== entry.reserved) patch.reserved = value.reserved;
-    if (value.reserved_for !== entry.reserved_for) patch.reserved_for = value.reserved_for;
     if (!Object.keys(patch).length) return;
     const previous = rows;
     setRows((rs) => rs.map((r) => (r === entry ? { ...r, ...patch } : r)));
@@ -244,9 +250,7 @@ export default function CollectionScreen() {
             subtitle={
               [
                 item.for_trade ? `Ofrecida: ${item.for_trade}` : '',
-                reservedOf(item)
-                  ? `Reservada: ${reservedOf(item)}${item.reserved_for ? ` (${item.reserved_for})` : ''}`
-                  : '',
+                reservedOf(item) ? `Reservada: ${reservedOf(item)}` : '',
                 item.price != null ? formatPrice(item.price) : '',
               ]
                 .filter(Boolean)
@@ -263,8 +267,7 @@ export default function CollectionScreen() {
           quantity={editing.quantity}
           price={editing.price}
           forTrade={editing.for_trade}
-          reserved={editing.reserved}
-          reservedFor={editing.reserved_for}
+          reservations={reservations.filter((r) => r.printing_id === editing.printing_id)}
           suggestedPrices={topPrices}
           onClose={() => setEditing(null)}
           onSave={(value) => saveDetail(editing, value)}

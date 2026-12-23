@@ -62,6 +62,13 @@ export default function TabLayout() {
           tabBarIcon: ({ color, size }) => <Ionicons name="albums" color={color as string} size={size} />,
         }}
       />
+      <Tabs.Screen
+        name="reservations"
+        options={{
+          title: 'Reservas',
+          tabBarIcon: ({ color, size }) => <Ionicons name="bookmark" color={color as string} size={size} />,
+        }}
+      />
     </Tabs>
   );
 }
