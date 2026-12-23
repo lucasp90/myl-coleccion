@@ -71,6 +71,57 @@ set reserved = coalesce((select sum(v.quantity) from public.reservations v
     reserved_for = (select string_agg(v.person, ', ' order by v.created_at) from public.reservations v
                     where v.owner = c.owner and v.printing_id = c.printing_id);
 
+-- "reserved" y "reserved_for" solo los escriben los triggers: la app (también las versiones
+-- viejas que editaban la reserva en el detalle) ya no puede cambiarlos y desincronizarlos.
+revoke insert, update on public.collection from authenticated;
+grant insert (owner, printing_id, quantity, for_trade, price, notes, updated_at) on public.collection to authenticated;
+grant update (quantity, for_trade, price, notes, updated_at) on public.collection to authenticated;
+
+-- Igual que en 20261222150000_reserved.sql, pero sin tocar "reserved": lo ajustan los triggers.
+create or replace function public.remove_from_collection(items jsonb)
+returns jsonb
+language plpgsql
+security invoker
+as $$
+declare
+  result jsonb;
+begin
+  perform 1
+  from public.collection c
+  where c.owner = auth.uid()
+    and c.printing_id in (select (i ->> 'printing_id')::integer from jsonb_array_elements(items) as i)
+  order by c.printing_id
+  for update;
+
+  with req as (
+    select (i ->> 'printing_id')::integer as printing_id, sum((i ->> 'quantity')::integer) as quantity
+    from jsonb_array_elements(items) as i
+    group by 1
+    having sum((i ->> 'quantity')::integer) > 0
+  ),
+  gone as (
+    delete from public.collection c
+    using req r
+    where c.owner = auth.uid() and c.printing_id = r.printing_id and c.quantity <= r.quantity
+  ),
+  kept as (
+    update public.collection c
+    set quantity = c.quantity - r.quantity,
+        for_trade = least(c.for_trade, c.quantity - r.quantity),
+        updated_at = now()
+    from req r
+    where c.owner = auth.uid() and c.printing_id = r.printing_id and c.quantity > r.quantity
+  )
+  select coalesce(jsonb_agg(jsonb_build_object('printing_id', r.printing_id,
+                                               'missing', r.quantity - coalesce(c.quantity, 0))), '[]'::jsonb)
+  from req r
+  left join public.collection c on c.owner = auth.uid() and c.printing_id = r.printing_id
+  where r.quantity > coalesce(c.quantity, 0)
+  into result;
+  return result;
+end;
+$$;
+
 -- Si bajan las copias u ofrecidas por debajo de lo reservado, se liberan primero las reservas más nuevas.
 create or replace function public.trim_reservations()
 returns trigger
