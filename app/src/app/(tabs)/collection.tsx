@@ -120,8 +120,11 @@ export default function CollectionScreen() {
     for (const r of rows) {
       const n = reservedOf(r);
       if (!n) continue;
+      const seen = new Set<string>();
       for (const name of peopleOf(r)) {
         const key = normalize(name);
+        if (seen.has(key)) continue;
+        seen.add(key);
         const p = map.get(key) ?? { key, label: name || 'Sin nombre', copies: 0, total: 0, unpriced: 0 };
         p.copies += n;
         if (r.price != null) p.total += n * r.price;
