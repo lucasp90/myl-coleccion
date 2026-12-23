@@ -49,6 +49,11 @@ begin
           union all
           select old.owner, old.printing_id where tg_op <> 'INSERT') x
   loop
+    -- Primero el lock: si otra transacción cambió reservas de la misma carta, la suma de
+    -- abajo (con snapshot nuevo, después de esperar) ya ve lo que esa transacción commiteó.
+    perform 1 from public.collection c
+    where c.owner = r.owner and c.printing_id = r.printing_id
+    for update;
     update public.collection c
     set reserved = coalesce((select sum(v.quantity) from public.reservations v
                              where v.owner = r.owner and v.printing_id = r.printing_id), 0),
