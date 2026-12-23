@@ -8,6 +8,9 @@ import { CardRow, Stepper } from './CardRow';
 
 type Entry = CollectionRow & { printing: Printing };
 
+/** Clave para juntar nombres sin mayúsculas ni acentos; si no quedan letras (p. ej. "🙂"), el nombre tal cual. */
+export const personKey = (name: string) => normalize(name) || name.trim();
+
 type Props = {
   /** Nombres ya usados; si el texto coincide (sin mayúsculas ni acentos) se usa el existente. */
   people: string[];
@@ -24,9 +27,9 @@ export function NewReservation({ people, entries, initialPerson = '', onClose }:
   const [taken, setTaken] = useState<Record<number, number>>({});
   const [done, setDone] = useState<string[]>([]);
 
-  const key = normalize(person);
-  const label = people.find((p) => normalize(p) === key) ?? person.trim();
-  const suggestions = people.filter((p) => normalize(p) !== key && (!key || normalize(p).includes(key))).slice(0, 8);
+  const key = personKey(person);
+  const label = (key && people.find((p) => personKey(p) === key)) || person.trim();
+  const suggestions = people.filter((p) => personKey(p) !== key && (!key || personKey(p).includes(key))).slice(0, 8);
 
   const results = useMemo(() => {
     const q = normalize(query);

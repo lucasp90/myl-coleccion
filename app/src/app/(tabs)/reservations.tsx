@@ -4,9 +4,9 @@ import { Alert, Pressable, RefreshControl, SectionList, Share, StyleSheet, Text,
 
 import { formatPrice } from '../../components/CardDetail';
 import { CardRow } from '../../components/CardRow';
-import { NewReservation } from '../../components/NewReservation';
+import { NewReservation, personKey } from '../../components/NewReservation';
 import { getPrinting } from '../../lib/catalog';
-import { normalize, type Printing } from '../../lib/matcher';
+import type { Printing } from '../../lib/matcher';
 import {
   deliverReservation,
   fetchCollection,
@@ -60,7 +60,7 @@ export default function ReservationsScreen() {
   const groups = useMemo(() => {
     const map = new Map<string, Group>();
     for (const r of items) {
-      const key = normalize(r.person);
+      const key = personKey(r.person);
       const g = map.get(key) ?? { key, title: r.person, copies: 0, total: 0, unpriced: 0, data: [] };
       g.copies += r.quantity;
       if (r.price != null) g.total += r.quantity * r.price;
