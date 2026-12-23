@@ -208,7 +208,8 @@ revoke execute on function public.reserve(integer, text, integer) from public, a
 grant execute on function public.reserve(integer, text, integer) to authenticated;
 
 -- Entregada: borra la reserva y descuenta esas copias de la colección (y de las ofrecidas).
-create or replace function public.deliver_reservation(p_id bigint)
+-- p_quantity es lo que el usuario confirmó; si la reserva cambió mientras tanto, no se entrega.
+create or replace function public.deliver_reservation(p_id bigint, p_quantity integer)
 returns void
 language plpgsql
 security invoker
@@ -217,10 +218,10 @@ declare
   v public.reservations;
 begin
   delete from public.reservations r
-  where r.id = p_id and r.owner = auth.uid()
+  where r.id = p_id and r.owner = auth.uid() and r.quantity = p_quantity
   returning * into v;
   if not found then
-    return;
+    raise exception 'La reserva cambió; actualizá la lista y volvé a intentar';
   end if;
 
   delete from public.collection c
@@ -234,8 +235,8 @@ begin
 end;
 $$;
 
-revoke execute on function public.deliver_reservation(bigint) from public, anon;
-grant execute on function public.deliver_reservation(bigint) to authenticated;
+revoke execute on function public.deliver_reservation(bigint, integer) from public, anon;
+grant execute on function public.deliver_reservation(bigint, integer) to authenticated;
 
 -- Igual que en 20261222150000_reserved.sql, pero las reservas que no entran en el origen
 -- pasan al destino (las más nuevas primero) en lugar de juntarse en "reserved_for".

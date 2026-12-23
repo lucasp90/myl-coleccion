@@ -94,8 +94,8 @@ export async function releaseReservation(id: number) {
 }
 
 /** Borra la reserva y descuenta esas copias de la colección. */
-export async function deliverReservation(id: number) {
-  const { error } = await supabase.rpc('deliver_reservation', { p_id: id });
+export async function deliverReservation(id: number, quantity: number) {
+  const { error } = await supabase.rpc('deliver_reservation', { p_id: id, p_quantity: quantity });
   if (error) throw error;
 }
 

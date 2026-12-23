@@ -118,7 +118,7 @@ export default function ReservationsScreen() {
         onPress: () =>
           Alert.alert('¿Entregada?', `Se descuentan ${r.quantity} de tu colección.`, [
             { text: 'Cancelar', style: 'cancel' },
-            { text: 'Entregada', onPress: () => run(() => deliverReservation(r.id)) },
+            { text: 'Entregada', onPress: () => run(() => deliverReservation(r.id, r.quantity)) },
           ]),
       },
     ]);
