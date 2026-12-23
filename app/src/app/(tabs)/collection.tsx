@@ -155,14 +155,18 @@ export default function CollectionScreen() {
   }, [rows, filter, sort, only, selectedPerson]);
 
   function sharePerson(p: Person) {
+    let total = 0;
+    let unpriced = 0;
     const lines = visible.map((r) => {
       const n = reservedOf(r);
+      if (r.price != null) total += n * r.price;
+      else unpriced += n;
       return `• ${r.printing.name} (${r.printing.editionTitle} #${r.printing.number}) x${n}${r.price != null ? ` — ${formatPrice(r.price)}${n > 1 ? ' c/u' : ''}` : ''}`;
     });
     const message = [
       `Cartas reservadas${p.key ? ` para ${p.label}` : ''}:`,
       ...lines,
-      ...(p.total ? ['', `Total: ${formatPrice(p.total)}${p.unpriced ? ` (+${p.unpriced} sin precio)` : ''}`] : []),
+      ...(total ? ['', `Total: ${formatPrice(total)}${unpriced ? ` (+${unpriced} sin precio)` : ''}`] : []),
     ].join('\n');
     Share.share({ message });
   }
