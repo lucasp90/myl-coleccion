@@ -86,6 +86,8 @@ export function TradeEditor({ trade, gives, entries, people, reload, onClose }: 
 
   async function savePerson(name = person) {
     const k = personKey(name);
+    // Misma persona escrita igual o con otra grafía: no renombrar el cambio.
+    if (trade && k && k === personKey(trade.person)) return true;
     const who = (k && people.find((p) => personKey(p) === k)) || name.trim();
     if (!who) return true;
     setPerson(who);
