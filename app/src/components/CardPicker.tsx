@@ -1,13 +1,27 @@
-import { useMemo, useRef, useState } from 'react';
-import { ActivityIndicator, Alert, FlatList, Modal, Pressable, StyleSheet, Text, TextInput, View } from 'react-native';
+import { useMemo, useRef, useState } from "react";
+import {
+  ActivityIndicator,
+  Alert,
+  FlatList,
+  Modal,
+  Pressable,
+  StyleSheet,
+  Text,
+  TextInput,
+  View,
+} from "react-native";
 
-import type { Printing } from '../lib/matcher';
-import { colors } from '../lib/theme';
-import { CardRow, Stepper } from './CardRow';
+import type { Printing } from "../lib/matcher";
+import { colors } from "../lib/theme";
+import { CardRow, Stepper } from "./CardRow";
 
-type Added = { id: number; label: string; status: 'saving' | 'ok' | 'error' };
+type Added = { id: number; label: string; status: "saving" | "ok" | "error" };
 
-export type PickerOption = { printing: Printing; subtitle?: string; max?: number };
+export type PickerOption = {
+  printing: Printing;
+  subtitle?: string;
+  max?: number;
+};
 
 type Props = {
   title: string;
@@ -19,40 +33,63 @@ type Props = {
 };
 
 /** Buscar una carta y agregar N copias; se pueden agregar varias antes de cerrar. */
-export function CardPicker({ title, placeholder, search, onPick, onClose }: Props) {
-  const [query, setQuery] = useState('');
+export function CardPicker({
+  title,
+  placeholder,
+  search,
+  onPick,
+  onClose,
+}: Props) {
+  const [query, setQuery] = useState("");
   const [quantity, setQuantity] = useState(1);
   const [added, setAdded] = useState<Added[]>([]);
   const results = useMemo(() => search(query), [search, query]);
   // De a una por vez, para que cada carta se guarde sobre lo que guardó la anterior.
   const queue = useRef(Promise.resolve());
   const nextId = useRef(0);
-  const pending = added.filter((a) => a.status === 'saving').length;
+  const pending = added.filter((a) => a.status === "saving").length;
 
   function pick(o: PickerOption) {
     const n = Math.min(quantity, o.max ?? quantity);
     const id = nextId.current++;
-    const set = (status: Added['status']) => setAdded((list) => list.map((a) => (a.id === id ? { ...a, status } : a)));
-    setAdded((list) => [...list, { id, label: `${o.printing.name} x${n}`, status: 'saving' }]);
+    const set = (status: Added["status"]) =>
+      setAdded((list) => list.map((a) => (a.id === id ? { ...a, status } : a)));
+    setAdded((list) => [
+      ...list,
+      { id, label: `${o.printing.name} x${n}`, status: "saving" },
+    ]);
     queue.current = queue.current.then(async () => {
       try {
         await onPick(o.printing, n);
-        set('ok');
+        set("ok");
       } catch (e) {
-        set('error');
-        Alert.alert('No se pudo agregar', `${o.printing.name}: ${(e as Error).message}`);
+        set("error");
+        Alert.alert(
+          "No se pudo agregar",
+          `${o.printing.name}: ${(e as Error).message}`,
+        );
       }
     });
   }
 
   return (
-    <Modal visible animationType="slide" transparent onRequestClose={() => pending === 0 && onClose()}>
+    <Modal
+      visible
+      animationType="slide"
+      transparent
+      onRequestClose={() => {
+        if (pending === 0) onClose();
+      }}
+    >
       <View style={styles.backdrop}>
         <View style={styles.sheet}>
           <Text style={styles.title}>{title}</Text>
           <View style={styles.row}>
             <Text style={styles.label}>Copias por carta</Text>
-            <Stepper value={quantity} onChange={(q) => setQuantity(Math.max(1, q))} />
+            <Stepper
+              value={quantity}
+              onChange={(q) => setQuantity(Math.max(1, q))}
+            />
           </View>
           <TextInput
             style={styles.input}
@@ -64,14 +101,20 @@ export function CardPicker({ title, placeholder, search, onPick, onClose }: Prop
           />
           {added.length ? (
             <View style={styles.added}>
-              {pending ? <ActivityIndicator size="small" color={colors.accent} /> : null}
+              {pending ? (
+                <ActivityIndicator size="small" color={colors.accent} />
+              ) : null}
               <Text style={styles.addedText}>
                 {added.map((a, i) => (
                   <Text key={a.id} style={styles[a.status]}>
-                    {i ? ' · ' : ''}
-                    {a.status === 'ok' ? '✓ ' : a.status === 'error' ? '✗ ' : ''}
+                    {i ? " · " : ""}
+                    {a.status === "ok"
+                      ? "✓ "
+                      : a.status === "error"
+                        ? "✗ "
+                        : ""}
                     {a.label}
-                    {a.status === 'saving' ? '…' : ''}
+                    {a.status === "saving" ? "…" : ""}
                   </Text>
                 ))}
               </Text>
@@ -82,12 +125,26 @@ export function CardPicker({ title, placeholder, search, onPick, onClose }: Prop
             keyExtractor={(o) => String(o.printing.id)}
             contentContainerStyle={{ gap: 6 }}
             keyboardShouldPersistTaps="handled"
-            ListEmptyComponent={<Text style={styles.empty}>Sin resultados.</Text>}
-            renderItem={({ item }) => <CardRow printing={item.printing} onPress={() => pick(item)} subtitle={item.subtitle} />}
+            ListEmptyComponent={
+              <Text style={styles.empty}>Sin resultados.</Text>
+            }
+            renderItem={({ item }) => (
+              <CardRow
+                printing={item.printing}
+                onPress={() => pick(item)}
+                subtitle={item.subtitle}
+              />
+            )}
           />
-          <Pressable style={styles.close} onPress={onClose} disabled={pending > 0}>
-            <Text style={[styles.closeTxt, pending > 0 && { color: colors.muted }]}>
-              {pending ? `Guardando ${pending}…` : 'Listo'}
+          <Pressable
+            style={styles.close}
+            onPress={onClose}
+            disabled={pending > 0}
+          >
+            <Text
+              style={[styles.closeTxt, pending > 0 && { color: colors.muted }]}
+            >
+              {pending ? `Guardando ${pending}…` : "Listo"}
             </Text>
           </Pressable>
         </View>
@@ -97,9 +154,16 @@ export function CardPicker({ title, placeholder, search, onPick, onClose }: Prop
 }
 
 const styles = StyleSheet.create({
-  backdrop: { flex: 1, backgroundColor: '#000a', justifyContent: 'flex-end' },
-  sheet: { height: '90%', backgroundColor: colors.bg, padding: 12, gap: 8, borderTopLeftRadius: 16, borderTopRightRadius: 16 },
-  title: { color: colors.text, fontSize: 18, fontWeight: '700' },
+  backdrop: { flex: 1, backgroundColor: "#000a", justifyContent: "flex-end" },
+  sheet: {
+    height: "90%",
+    backgroundColor: colors.bg,
+    padding: 12,
+    gap: 8,
+    borderTopLeftRadius: 16,
+    borderTopRightRadius: 16,
+  },
+  title: { color: colors.text, fontSize: 18, fontWeight: "700" },
   input: {
     backgroundColor: colors.card,
     color: colors.text,
@@ -109,14 +173,18 @@ const styles = StyleSheet.create({
     padding: 12,
     fontSize: 16,
   },
-  row: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' },
+  row: {
+    flexDirection: "row",
+    alignItems: "center",
+    justifyContent: "space-between",
+  },
   label: { color: colors.text, fontSize: 15 },
-  added: { flexDirection: 'row', alignItems: 'center', gap: 6 },
+  added: { flexDirection: "row", alignItems: "center", gap: 6 },
   addedText: { flex: 1 },
   saving: { color: colors.muted },
   ok: { color: colors.ok },
   error: { color: colors.danger },
-  empty: { color: colors.muted, textAlign: 'center', marginTop: 16 },
-  close: { alignSelf: 'center', paddingVertical: 10, paddingHorizontal: 24 },
-  closeTxt: { color: colors.accent, fontSize: 16, fontWeight: '700' },
+  empty: { color: colors.muted, textAlign: "center", marginTop: 16 },
+  close: { alignSelf: "center", paddingVertical: 10, paddingHorizontal: 24 },
+  closeTxt: { color: colors.accent, fontSize: 16, fontWeight: "700" },
 });
