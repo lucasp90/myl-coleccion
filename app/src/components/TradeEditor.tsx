@@ -100,7 +100,8 @@ export function TradeEditor({ trade, gives, entries, people, reload, onClose }: 
     const parsed = amount.trim() ? parsePrice(amount) : 0;
     if (parsed === null) return Alert.alert('Monto inválido', 'Usá un formato como 2.000 o 2.000,50.');
     const money = nextSign * parsed;
-    if (money !== trade.money) run(() => updateTrade(trade.id, { money }));
+    // Si cambia el monto o quién paga, el pago anterior ya no vale.
+    if (money !== trade.money) run(() => updateTrade(trade.id, { money, paid: false }));
   }
 
   const searchGive = useCallback(
