@@ -13,7 +13,7 @@ type Props = {
   quantity: number;
   price: number | null;
   forTrade: number;
-  /** Reservas de la carta; se gestionan en la pestaña Reservas. */
+  /** Reservas de la carta; se gestionan en la pestaña Tratos. */
   reservations?: { person: string; quantity: number }[];
   onClose: () => void;
   onSave: (value: CardDetailValue) => void;
@@ -89,7 +89,7 @@ export function CardDetail({
             <Stepper
               value={forTrade}
               onChange={(q) => {
-                // No se puede ofrecer menos de lo reservado: las reservas se liberan en la pestaña Reservas.
+                // No se puede ofrecer menos de lo reservado: las reservas se liberan en la pestaña Tratos.
                 setForTrade(Math.max(Math.min(reserved, quantity), Math.min(quantity, q)));
               }}
             />

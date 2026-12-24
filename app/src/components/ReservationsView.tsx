@@ -1,12 +1,9 @@
-import { useFocusEffect, useNavigation } from 'expo-router';
-import { useCallback, useLayoutEffect, useMemo, useState } from 'react';
+import { useFocusEffect } from 'expo-router';
+import { useCallback, useMemo, useState } from 'react';
 import { Alert, Pressable, RefreshControl, SectionList, Share, StyleSheet, Text, View } from 'react-native';
 
-import { formatPrice } from '../../components/CardDetail';
-import { CardRow } from '../../components/CardRow';
-import { NewReservation, personKey } from '../../components/NewReservation';
-import { getPrinting } from '../../lib/catalog';
-import type { Printing } from '../../lib/matcher';
+import { getPrinting } from '../lib/catalog';
+import type { Printing } from '../lib/matcher';
 import {
   deliverReservation,
   fetchCollection,
@@ -14,15 +11,18 @@ import {
   releaseReservation,
   type CollectionRow,
   type Reservation,
-} from '../../lib/supabase';
-import { colors } from '../../lib/theme';
+} from '../lib/supabase';
+import { colors } from '../lib/theme';
+import { formatPrice } from './CardDetail';
+import { CardRow } from './CardRow';
+import { NewReservation, personKey } from './NewReservation';
 
 type Entry = CollectionRow & { printing: Printing };
 type Item = Reservation & { printing: Printing; price: number | null };
 type Group = { key: string; title: string; copies: number; total: number; unpriced: number; data: Item[] };
 
-export default function ReservationsScreen() {
-  const navigation = useNavigation();
+/** Reservas sueltas (las de un cambio pendiente se ven en Cambios), agrupadas por persona. */
+export function ReservationsView() {
   const [items, setItems] = useState<Item[]>([]);
   const [entries, setEntries] = useState<Entry[]>([]);
   const [loading, setLoading] = useState(false);
@@ -40,6 +40,7 @@ export default function ReservationsScreen() {
       setEntries(collection);
       setItems(
         reservations
+          .filter((r) => r.trade_id == null)
           .map((r) => ({ ...r, printing: byId.get(r.printing_id)?.printing, price: byId.get(r.printing_id)?.price ?? null }))
           .filter((r): r is Item => Boolean(r.printing)),
       );
@@ -74,16 +75,6 @@ export default function ReservationsScreen() {
   }, [items]);
 
   const people = useMemo(() => groups.map((g) => g.title), [groups]);
-
-  useLayoutEffect(() => {
-    navigation.setOptions({
-      headerRight: () => (
-        <Pressable onPress={() => setAdding({ person: '' })} style={{ marginRight: 12 }}>
-          <Text style={styles.link}>Nueva</Text>
-        </Pressable>
-      ),
-    });
-  }, [navigation]);
 
   function share(g: Group) {
     const lines = g.data.map(
@@ -126,6 +117,9 @@ export default function ReservationsScreen() {
 
   return (
     <View style={styles.container}>
+      <Pressable onPress={() => setAdding({ person: '' })} style={styles.add}>
+        <Text style={styles.link}>+ Nueva reserva</Text>
+      </Pressable>
       <SectionList
         sections={groups}
         keyExtractor={(r) => String(r.id)}
@@ -133,7 +127,7 @@ export default function ReservationsScreen() {
         stickySectionHeadersEnabled={false}
         refreshControl={<RefreshControl refreshing={loading} onRefresh={load} tintColor={colors.accent} />}
         ListEmptyComponent={
-          loading ? undefined : <Text style={styles.empty}>No tenés reservas. Tocá «Nueva» para apartar cartas.</Text>
+          loading ? undefined : <Text style={styles.empty}>No tenés reservas. Tocá «Nueva reserva» para apartar cartas.</Text>
         }
         renderSectionHeader={({ section: g }) => (
           <View style={styles.header}>
@@ -177,7 +171,8 @@ export default function ReservationsScreen() {
 }
 
 const styles = StyleSheet.create({
-  container: { flex: 1, padding: 8, backgroundColor: colors.bg },
+  container: { flex: 1 },
+  add: { alignSelf: 'flex-start', paddingVertical: 8, paddingHorizontal: 4 },
   header: { flexDirection: 'row', alignItems: 'center', gap: 16, paddingTop: 12, paddingBottom: 2, paddingHorizontal: 4 },
   person: { color: colors.text, fontSize: 17, fontWeight: '700' },
   meta: { color: colors.muted },
