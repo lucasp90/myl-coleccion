@@ -63,10 +63,10 @@ export default function TabLayout() {
         }}
       />
       <Tabs.Screen
-        name="reservations"
+        name="deals"
         options={{
-          title: 'Reservas',
-          tabBarIcon: ({ color, size }) => <Ionicons name="bookmark" color={color as string} size={size} />,
+          title: 'Tratos',
+          tabBarIcon: ({ color, size }) => <Ionicons name="swap-horizontal" color={color as string} size={size} />,
         }}
       />
     </Tabs>

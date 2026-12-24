@@ -1,0 +1,355 @@
+import { useCallback, useState } from 'react';
+import { Alert, Modal, Pressable, ScrollView, Share, StyleSheet, Text, TextInput, View } from 'react-native';
+
+import { getMatcher, getPrinting } from '../lib/catalog';
+import { normalize, type Printing } from '../lib/matcher';
+import {
+  completeTrade,
+  createTrade,
+  deleteTrade,
+  releaseReservation,
+  reserve,
+  setTradeGet,
+  updateTrade,
+  type CollectionRow,
+  type Reservation,
+  type Trade,
+} from '../lib/supabase';
+import { colors } from '../lib/theme';
+import { formatPrice, parsePrice } from './CardDetail';
+import { CardPicker, type PickerOption } from './CardPicker';
+import { CardRow, Stepper } from './CardRow';
+import { personKey } from './NewReservation';
+
+type Entry = CollectionRow & { printing: Printing };
+type Line = { id: number; printing: Printing; quantity: number };
+
+type Props = {
+  /** null: cambio nuevo (se crea al poner la persona). */
+  trade: Trade | null;
+  /** Cartas que doy mientras el cambio está pendiente. */
+  gives: Reservation[];
+  entries: Entry[];
+  people: string[];
+  /** Vuelve a leer todo y deja abierto el cambio `id`. */
+  reload: (id: number) => Promise<void>;
+  onClose: () => void;
+};
+
+function toLines(rows: { id: number; printing_id: number; quantity: number }[]): Line[] {
+  return rows.flatMap((r) => {
+    const printing = getPrinting(r.printing_id);
+    return printing ? [{ id: r.id, printing, quantity: r.quantity }] : [];
+  });
+}
+
+const amountText = (money: number) => (money ? String(Math.abs(money)).replace('.', ',') : '');
+
+export function tradeSummary(person: string, give: Line[], get: Line[], money: number) {
+  const list = (lines: Line[]) =>
+    lines.map((l) => `• ${l.printing.name} (${l.printing.editionTitle} #${l.printing.number}) x${l.quantity}`);
+  return [
+    `Cambio con ${person}:`,
+    ...(give.length ? ['', 'Te doy:', ...list(give)] : []),
+    ...(get.length ? ['', 'Me das:', ...list(get)] : []),
+    ...(money > 0 ? ['', `Me pagás: ${formatPrice(money)}`] : money < 0 ? ['', `Te pago: ${formatPrice(-money)}`] : []),
+  ].join('\n');
+}
+
+export function TradeEditor({ trade, gives, entries, people, reload, onClose }: Props) {
+  const [person, setPerson] = useState(trade?.person ?? '');
+  const [amount, setAmount] = useState(amountText(trade?.money ?? 0));
+  const [sign, setSign] = useState<1 | -1>((trade?.money ?? 0) < 0 ? -1 : 1);
+  const [picking, setPicking] = useState<'give' | 'get' | null>(null);
+  const done = Boolean(trade?.done_at);
+
+  const giveLines = toLines(done ? (trade?.trade_items ?? []).filter((i) => i.direction === 'give') : gives);
+  const getItems = (trade?.trade_items ?? []).filter((i) => i.direction === 'get');
+  const getLines = toLines(getItems);
+
+  const key = personKey(person);
+  const suggestions = done
+    ? []
+    : people.filter((p) => personKey(p) !== key && (!key || personKey(p).includes(key))).slice(0, 6);
+
+  async function run(action: () => Promise<unknown>) {
+    try {
+      await action();
+    } catch (e) {
+      Alert.alert('No se pudo actualizar', (e as Error).message);
+    }
+    if (trade) await reload(trade.id);
+  }
+
+  async function savePerson(name = person) {
+    const k = personKey(name);
+    const who = (k && people.find((p) => personKey(p) === k)) || name.trim();
+    if (!who) return;
+    setPerson(who);
+    if (!trade) {
+      try {
+        await reload(await createTrade(who));
+      } catch (e) {
+        Alert.alert('No se pudo crear el cambio', (e as Error).message);
+      }
+    } else if (who !== trade.person) run(() => updateTrade(trade.id, { person: who }));
+  }
+
+  function saveMoney(nextSign = sign) {
+    if (!trade) return;
+    const parsed = amount.trim() ? parsePrice(amount) : 0;
+    if (parsed === null) return Alert.alert('Monto inválido', 'Usá un formato como 2.000 o 2.000,50.');
+    const money = nextSign * parsed;
+    if (money !== trade.money) run(() => updateTrade(trade.id, { money }));
+  }
+
+  const searchGive = useCallback(
+    (q: string): PickerOption[] => {
+      const n = normalize(q);
+      return entries
+        .filter((r) => r.quantity - r.reserved > 0 && (!n || normalize(`${r.printing.name} ${r.printing.editionTitle}`).includes(n)))
+        .map((r) => ({ printing: r.printing, max: r.quantity - r.reserved, subtitle: `Sin reservar: ${r.quantity - r.reserved}` }));
+    },
+    [entries],
+  );
+
+  const searchGet = useCallback(
+    (q: string): PickerOption[] => (q.trim().length >= 2 ? getMatcher().search(q, 100).map((p) => ({ printing: p })) : []),
+    [],
+  );
+
+  function complete() {
+    if (!trade) return;
+    Alert.alert(
+      '¿Concretar el cambio?',
+      [
+        giveLines.length ? `Se descuentan de tu colección ${giveLines.reduce((n, l) => n + l.quantity, 0)} cartas.` : '',
+        getLines.length ? `Se suman ${getLines.reduce((n, l) => n + l.quantity, 0)} cartas (y se quitan de deseados).` : '',
+        trade.money && !trade.paid ? 'El pago queda pendiente hasta que lo marques.' : '',
+      ]
+        .filter(Boolean)
+        .join('\n'),
+      [
+        { text: 'Cancelar', style: 'cancel' },
+        { text: 'Concretar', onPress: () => run(() => completeTrade(trade.id)) },
+      ],
+    );
+  }
+
+  function remove() {
+    if (!trade) return onClose();
+    Alert.alert(
+      done ? '¿Borrar del historial?' : '¿Cancelar el cambio?',
+      done ? 'Tu colección no cambia.' : 'Se liberan las cartas que ibas a dar.',
+      [
+        { text: 'Volver', style: 'cancel' },
+        {
+          text: done ? 'Borrar' : 'Cancelar cambio',
+          style: 'destructive',
+          onPress: async () => {
+            try {
+              await deleteTrade(trade.id);
+              onClose();
+            } catch (e) {
+              Alert.alert('No se pudo borrar', (e as Error).message);
+            }
+          },
+        },
+      ],
+    );
+  }
+
+  return (
+    <Modal visible animationType="slide" onRequestClose={onClose}>
+      <ScrollView style={styles.container} contentContainerStyle={{ gap: 10, paddingBottom: 32 }} keyboardShouldPersistTaps="handled">
+        <View style={styles.top}>
+          <Text style={styles.title}>{trade ? (done ? 'Cambio concretado' : 'Cambio pendiente') : 'Nuevo cambio'}</Text>
+          <Pressable onPress={onClose} hitSlop={8}>
+            <Text style={styles.link}>Cerrar</Text>
+          </Pressable>
+        </View>
+
+        <TextInput
+          style={styles.input}
+          placeholder="Con quién"
+          placeholderTextColor={colors.muted}
+          value={person}
+          onChangeText={setPerson}
+          onEndEditing={() => trade && savePerson()}
+          editable={!done}
+        />
+        {suggestions.length ? (
+          <View style={styles.chips}>
+            {suggestions.map((p) => (
+              <Pressable key={p} onPress={() => (trade ? savePerson(p) : setPerson(p))} style={styles.chip}>
+                <Text style={styles.chipText}>{p}</Text>
+              </Pressable>
+            ))}
+          </View>
+        ) : null}
+
+        {!trade ? (
+          <Pressable style={[styles.button, styles.primary]} onPress={() => savePerson()}>
+            <Text style={styles.primaryTxt}>Crear cambio</Text>
+          </Pressable>
+        ) : (
+          <>
+            <View style={styles.section}>
+              <Text style={styles.heading}>Doy</Text>
+              {!done ? (
+                <Pressable onPress={() => setPicking('give')} hitSlop={8}>
+                  <Text style={styles.link}>+ Agregar</Text>
+                </Pressable>
+              ) : null}
+            </View>
+            {giveLines.length ? null : <Text style={styles.meta}>Ninguna carta.</Text>}
+            {giveLines.map((l) => (
+              <CardRow
+                key={l.id}
+                printing={l.printing}
+                subtitle={`x${l.quantity}`}
+                right={
+                  done ? undefined : (
+                    <Pressable onPress={() => run(() => releaseReservation(l.id))} hitSlop={8}>
+                      <Text style={styles.danger}>Quitar</Text>
+                    </Pressable>
+                  )
+                }
+              />
+            ))}
+
+            <View style={styles.section}>
+              <Text style={styles.heading}>Recibo</Text>
+              {!done ? (
+                <Pressable onPress={() => setPicking('get')} hitSlop={8}>
+                  <Text style={styles.link}>+ Agregar</Text>
+                </Pressable>
+              ) : null}
+            </View>
+            {getLines.length ? null : <Text style={styles.meta}>Ninguna carta.</Text>}
+            {getLines.map((l) => (
+              <CardRow
+                key={l.id}
+                printing={l.printing}
+                subtitle={done ? `x${l.quantity}` : undefined}
+                right={
+                  done ? undefined : (
+                    <Stepper
+                      value={l.quantity}
+                      onChange={(q) => run(() => setTradeGet(trade.id, getItems.find((i) => i.id === l.id), l.printing.id, Math.max(0, q)))}
+                    />
+                  )
+                }
+              />
+            ))}
+
+            <Text style={styles.heading}>Dinero</Text>
+            <View style={styles.chips}>
+              {([1, -1] as const).map((s) => (
+                <Pressable
+                  key={s}
+                  onPress={() => {
+                    setSign(s);
+                    saveMoney(s);
+                  }}
+                  style={[styles.chip, sign === s && styles.chipActive]}>
+                  <Text style={[styles.chipText, sign === s && styles.chipTextActive]}>{s > 0 ? 'Me pagan' : 'Pago yo'}</Text>
+                </Pressable>
+              ))}
+            </View>
+            <TextInput
+              style={styles.input}
+              placeholder="Monto (ARS), opcional"
+              placeholderTextColor={colors.muted}
+              keyboardType="decimal-pad"
+              value={amount}
+              onChangeText={setAmount}
+              onEndEditing={() => saveMoney()}
+            />
+            {trade.money ? (
+              <Pressable
+                onPress={() => run(() => updateTrade(trade.id, { paid: !trade.paid }))}
+                style={[styles.chip, styles.paid, trade.paid && styles.chipActive]}>
+                <Text style={[styles.chipText, trade.paid && styles.chipTextActive]}>
+                  {trade.paid ? '✓ Pagado' : 'Marcar como pagado'}
+                </Text>
+              </Pressable>
+            ) : null}
+
+            <View style={styles.actions}>
+              {!done ? (
+                <Pressable style={[styles.button, styles.primary]} onPress={complete}>
+                  <Text style={styles.primaryTxt}>Concretar</Text>
+                </Pressable>
+              ) : null}
+              <Pressable
+                style={styles.button}
+                onPress={() => Share.share({ message: tradeSummary(trade.person, giveLines, getLines, trade.money) })}>
+                <Text style={styles.link}>Enviar resumen</Text>
+              </Pressable>
+              <Pressable style={styles.button} onPress={remove}>
+                <Text style={styles.danger}>{done ? 'Borrar del historial' : 'Cancelar cambio'}</Text>
+              </Pressable>
+            </View>
+          </>
+        )}
+      </ScrollView>
+
+      {trade && picking === 'give' ? (
+        <CardPicker
+          title="Cartas que doy"
+          placeholder="Buscar en tu colección…"
+          search={searchGive}
+          onPick={async (p, n) => {
+            await reserve(p.id, trade.person, n, trade.id);
+            await reload(trade.id);
+          }}
+          onClose={() => setPicking(null)}
+        />
+      ) : null}
+      {trade && picking === 'get' ? (
+        <CardPicker
+          title="Cartas que recibo"
+          placeholder="Nombre, producto o número…"
+          search={searchGet}
+          onPick={async (p, n) => {
+            const item = getItems.find((i) => i.printing_id === p.id);
+            await setTradeGet(trade.id, item, p.id, (item?.quantity ?? 0) + n);
+            await reload(trade.id);
+          }}
+          onClose={() => setPicking(null)}
+        />
+      ) : null}
+    </Modal>
+  );
+}
+
+const styles = StyleSheet.create({
+  container: { flex: 1, backgroundColor: colors.bg, padding: 12 },
+  top: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' },
+  title: { color: colors.text, fontSize: 20, fontWeight: '700' },
+  input: {
+    backgroundColor: colors.card,
+    color: colors.text,
+    borderRadius: 10,
+    borderWidth: 1,
+    borderColor: colors.border,
+    padding: 12,
+    fontSize: 16,
+  },
+  chips: { flexDirection: 'row', flexWrap: 'wrap', gap: 8 },
+  chip: { borderRadius: 16, borderWidth: 1, borderColor: colors.accent, paddingVertical: 6, paddingHorizontal: 12 },
+  chipActive: { backgroundColor: colors.accent },
+  chipText: { color: colors.accent, fontSize: 14, fontWeight: '600' },
+  chipTextActive: { color: colors.bg },
+  paid: { alignSelf: 'flex-start' },
+  section: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', marginTop: 6 },
+  heading: { color: colors.text, fontSize: 17, fontWeight: '700', marginTop: 6 },
+  meta: { color: colors.muted },
+  link: { color: colors.accent, fontSize: 15, fontWeight: '600' },
+  danger: { color: colors.danger, fontSize: 15, fontWeight: '600' },
+  actions: { gap: 4, marginTop: 12 },
+  button: { alignItems: 'center', paddingVertical: 12, borderRadius: 10 },
+  primary: { backgroundColor: colors.accent },
+  primaryTxt: { color: colors.bg, fontSize: 16, fontWeight: '700' },
+});

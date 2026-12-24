@@ -139,7 +139,7 @@ export default function CollectionScreen() {
     if (quantity < reserved) {
       return Alert.alert(
         `${reserved} ${reserved === 1 ? 'copia reservada' : 'copias reservadas'}`,
-        'Para bajar la cantidad, liberá la reserva o marcala como entregada en Reservas.',
+        'Para bajar la cantidad, liberá la reserva o marcala como entregada en Tratos.',
       );
     }
     const previous = rows;

@@ -69,22 +69,34 @@ export async function fetchCollection(): Promise<CollectionRow[]> {
   return rows;
 }
 
-export type Reservation = { id: number; printing_id: number; person: string; quantity: number };
+export type Reservation = {
+  id: number;
+  printing_id: number;
+  person: string;
+  quantity: number;
+  /** Si es parte de un cambio pendiente: las cartas que doy. */
+  trade_id: number | null;
+};
 
 /** Solo el dueño ve sus reservas (RLS). */
 export async function fetchReservations(): Promise<Reservation[]> {
   const { data, error } = await supabase
     .from('reservations')
-    .select('id, printing_id, person, quantity')
+    .select('id, printing_id, person, quantity, trade_id')
     .eq('owner', await ownerId())
     .order('created_at');
   if (error) throw error;
   return data ?? [];
 }
 
-/** Aparta copias para una persona; si hace falta, sube las ofrecidas. */
-export async function reserve(printingId: number, person: string, quantity: number) {
-  const { error } = await supabase.rpc('reserve', { p_printing_id: printingId, p_person: person, p_quantity: quantity });
+/** Aparta copias para una persona (o para un cambio pendiente); si hace falta, sube las ofrecidas. */
+export async function reserve(printingId: number, person: string, quantity: number, tradeId?: number) {
+  const { error } = await supabase.rpc('reserve', {
+    p_printing_id: printingId,
+    p_person: person,
+    p_quantity: quantity,
+    ...(tradeId != null ? { p_trade_id: tradeId } : {}),
+  });
   if (error) throw error;
 }
 
@@ -158,5 +170,64 @@ export async function setWishlistQuantity(printingId: number, quantity: number) 
       ? supabase.from('wishlist').update({ quantity })
       : supabase.from('wishlist').delete();
   const { error } = await query.eq('owner', owner).eq('printing_id', printingId);
+  if (error) throw error;
+}
+
+export type TradeItem = { id: number; printing_id: number; direction: 'get' | 'give'; quantity: number };
+
+/**
+ * Cambio con otra persona. `money` > 0: me pagan; < 0: pago yo. Las cartas que doy de un cambio
+ * pendiente son reservas con `trade_id`; al concretarlo pasan a `items` con `direction: 'give'`.
+ */
+export type Trade = {
+  id: number;
+  person: string;
+  money: number;
+  paid: boolean;
+  created_at: string;
+  done_at: string | null;
+  trade_items: TradeItem[];
+};
+
+export async function fetchTrades(): Promise<Trade[]> {
+  const { data, error } = await supabase
+    .from('trades')
+    .select('id, person, money, paid, created_at, done_at, trade_items(id, printing_id, direction, quantity)')
+    .eq('owner', await ownerId())
+    .order('created_at', { ascending: false });
+  if (error) throw error;
+  return (data ?? []).map((t) => ({ ...t, money: Number(t.money) }));
+}
+
+export async function createTrade(person: string): Promise<number> {
+  const { data, error } = await supabase.from('trades').insert({ person }).select('id').single();
+  if (error) throw error;
+  return data.id;
+}
+
+export async function updateTrade(id: number, patch: Partial<Pick<Trade, 'person' | 'money' | 'paid'>>) {
+  const { error } = await supabase.from('trades').update(patch).eq('id', id);
+  if (error) throw error;
+}
+
+/** Borra el cambio; si estaba pendiente, libera las cartas que iba a dar. */
+export async function deleteTrade(id: number) {
+  const { error } = await supabase.from('trades').delete().eq('id', id);
+  if (error) throw error;
+}
+
+/** Fija cuántas copias de una carta recibo en el cambio (0 la quita). */
+export async function setTradeGet(tradeId: number, item: TradeItem | undefined, printingId: number, quantity: number) {
+  const { error } = item
+    ? quantity > 0
+      ? await supabase.from('trade_items').update({ quantity }).eq('id', item.id)
+      : await supabase.from('trade_items').delete().eq('id', item.id)
+    : await supabase.from('trade_items').insert({ trade_id: tradeId, printing_id: printingId, quantity });
+  if (error) throw error;
+}
+
+/** Entrega las cartas que doy y suma a la colección las que recibo (descontándolas de deseados). */
+export async function completeTrade(id: number) {
+  const { error } = await supabase.rpc('complete_trade', { p_id: id });
   if (error) throw error;
 }
