@@ -46,7 +46,7 @@ export function CardPicker({ title, placeholder, search, onPick, onClose }: Prop
   }
 
   return (
-    <Modal visible animationType="slide" transparent onRequestClose={onClose}>
+    <Modal visible animationType="slide" transparent onRequestClose={() => pending === 0 && onClose()}>
       <View style={styles.backdrop}>
         <View style={styles.sheet}>
           <Text style={styles.title}>{title}</Text>
