@@ -99,6 +99,8 @@ export function TradeEditor({ trade, gives, entries, people, reload, onClose }: 
   }
 
   function openPicker(which: 'give' | 'get') {
+    // getItems tiene que estar al día: si se está guardando algo, esperar.
+    if (saving) return;
     gotten.current = new Map(getItems.map((i) => [i.printing_id, { id: i.id, quantity: i.quantity }]));
     setPicking(which);
   }
