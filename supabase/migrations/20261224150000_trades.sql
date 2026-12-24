@@ -269,3 +269,35 @@ $$;
 
 revoke execute on function public.change_printing(integer, integer, integer) from public, anon;
 grant execute on function public.change_printing(integer, integer, integer) to authenticated;
+
+-- Igual que en 20261223150000_reservations.sql, pero las reservas de un cambio solo se
+-- entregan al concretarlo (así quedan en su historial), no desde Reservas en la v0.18.0.
+create or replace function public.deliver_reservation(p_id bigint, p_quantity integer)
+returns void
+language plpgsql
+security invoker
+as $$
+declare
+  v public.reservations;
+begin
+  if exists (select 1 from public.reservations r where r.id = p_id and r.trade_id is not null) then
+    raise exception 'Esa reserva es de un cambio: concretalo en Tratos';
+  end if;
+
+  delete from public.reservations r
+  where r.id = p_id and r.owner = auth.uid() and r.quantity = p_quantity
+  returning * into v;
+  if not found then
+    raise exception 'La reserva cambió; actualizá la lista y volvé a intentar';
+  end if;
+
+  delete from public.collection c
+  where c.owner = auth.uid() and c.printing_id = v.printing_id and c.quantity <= v.quantity;
+
+  update public.collection c
+  set quantity = c.quantity - v.quantity,
+      for_trade = greatest(0, c.for_trade - v.quantity),
+      updated_at = now()
+  where c.owner = auth.uid() and c.printing_id = v.printing_id and c.quantity > v.quantity;
+end;
+$$;
