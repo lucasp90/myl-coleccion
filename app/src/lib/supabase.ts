@@ -133,9 +133,10 @@ export async function deleteRow(printingId: number) {
 
 export type WishlistRow = { printing_id: number; quantity: number; notes: string | null };
 
+/** Sesión guardada en el celular: no consulta al servidor de auth (RLS igual filtra por dueño). */
 async function ownerId() {
-  const { data: auth } = await supabase.auth.getUser();
-  return auth.user?.id ?? '';
+  const { data } = await supabase.auth.getSession();
+  return data.session?.user.id ?? '';
 }
 
 export async function fetchWishlist(): Promise<WishlistRow[]> {
@@ -217,13 +218,27 @@ export async function deleteTrade(id: number) {
 }
 
 /** Fija cuántas copias de una carta recibo en el cambio (0 la quita). */
-export async function setTradeGet(tradeId: number, item: TradeItem | undefined, printingId: number, quantity: number) {
-  const { error } = item
-    ? quantity > 0
-      ? await supabase.from('trade_items').update({ quantity }).eq('id', item.id)
-      : await supabase.from('trade_items').delete().eq('id', item.id)
-    : await supabase.from('trade_items').insert({ trade_id: tradeId, printing_id: printingId, quantity });
+/** Devuelve la fila guardada, o null si se borró. */
+export async function setTradeGet(
+  tradeId: number,
+  item: Pick<TradeItem, 'id'> | undefined,
+  printingId: number,
+  quantity: number,
+): Promise<{ id: number; quantity: number } | null> {
+  if (item && quantity <= 0) {
+    const { error } = await supabase.from('trade_items').delete().eq('id', item.id);
+    if (error) throw error;
+    return null;
+  }
+  const { data, error } = item
+    ? await supabase.from('trade_items').update({ quantity }).eq('id', item.id).select('id, quantity').single()
+    : await supabase
+        .from('trade_items')
+        .insert({ trade_id: tradeId, printing_id: printingId, quantity })
+        .select('id, quantity')
+        .single();
   if (error) throw error;
+  return data;
 }
 
 /** Entrega las cartas que doy y suma a la colección las que recibo (descontándolas de deseados). */
