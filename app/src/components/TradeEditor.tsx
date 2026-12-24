@@ -73,26 +73,31 @@ export function TradeEditor({ trade, gives, entries, people, reload, onClose }: 
     : people.filter((p) => personKey(p) !== key && (!key || personKey(p).includes(key))).slice(0, 6);
 
   async function run(action: () => Promise<unknown>) {
+    let ok = true;
     try {
       await action();
     } catch (e) {
+      ok = false;
       Alert.alert('No se pudo actualizar', (e as Error).message);
     }
     if (trade) await reload(trade.id);
+    return ok;
   }
 
   async function savePerson(name = person) {
     const k = personKey(name);
     const who = (k && people.find((p) => personKey(p) === k)) || name.trim();
-    if (!who) return;
+    if (!who) return true;
     setPerson(who);
     if (!trade) {
       try {
         await reload(await createTrade(who));
       } catch (e) {
         Alert.alert('No se pudo crear el cambio', (e as Error).message);
+        return false;
       }
-    } else if (who !== trade.person) await run(() => updateTrade(trade.id, { person: who }));
+    } else if (who !== trade.person) return run(() => updateTrade(trade.id, { person: who }));
+    return true;
   }
 
   /** Guarda el monto en pantalla; devuelve el monto guardado, o null si es inválido. */
@@ -105,13 +110,13 @@ export function TradeEditor({ trade, gives, entries, people, reload, onClose }: 
     }
     const money = nextSign * parsed;
     // Si cambia el monto o quién paga, el pago anterior ya no vale.
-    if (money !== trade.money) await run(() => updateTrade(trade.id, { money, paid: false }));
+    if (money !== trade.money && !(await run(() => updateTrade(trade.id, { money, paid: false })))) return null;
     return money;
   }
 
   /** Lo que está en pantalla puede no estar guardado si el campo sigue con foco. */
   async function commitEdits() {
-    await savePerson();
+    if (!(await savePerson())) return null;
     return saveMoney();
   }
 
