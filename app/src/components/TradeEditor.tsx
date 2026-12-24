@@ -124,8 +124,8 @@ export function TradeEditor({ trade, gives, entries, people, reload, onClose }: 
     if (!trade) return;
     const money = await commitEdits();
     if (money === null) return;
-    // Si commitEdits cambió el monto, ya desmarcó Pagado.
-    run(() => updateTrade(trade.id, { paid: money === trade.money ? !trade.paid : true }));
+    // Se invierte lo que se veía al tocar, aunque commitEdits haya desmarcado Pagado.
+    run(() => updateTrade(trade.id, { paid: !trade.paid }));
   }
 
   async function share() {
