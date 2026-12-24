@@ -29,6 +29,13 @@ export function TradesView() {
   const [loading, setLoading] = useState(false);
   const [editing, setEditing] = useState<{ id: number | null } | null>(null);
 
+  /** Solo reservas y cambios: lo que cambia mientras se edita un cambio. */
+  const loadDeals = useCallback(async () => {
+    const [res, ts] = await Promise.all([fetchReservations(), fetchTrades()]);
+    setReservations(res);
+    setTrades(ts);
+  }, []);
+
   const load = useCallback(async () => {
     setLoading(true);
     try {
@@ -53,6 +60,13 @@ export function TradesView() {
       load();
     }, [load]),
   );
+
+  // collection.reserved es la suma de las reservas: se recalcula acá para no recargar la colección.
+  const available = useMemo(() => {
+    const reserved = new Map<number, number>();
+    for (const r of reservations) reserved.set(r.printing_id, (reserved.get(r.printing_id) ?? 0) + r.quantity);
+    return entries.map((e) => ({ ...e, reserved: reserved.get(e.printing_id) ?? 0 }));
+  }, [entries, reservations]);
 
   const sections = useMemo(
     () =>
@@ -125,10 +139,14 @@ export function TradesView() {
           key={editingTrade?.id ?? 'new'}
           trade={editingTrade}
           gives={editingTrade ? reservations.filter((r) => r.trade_id === editingTrade.id) : []}
-          entries={entries}
+          entries={available}
           people={people}
           reload={async (id) => {
-            await load();
+            try {
+              await loadDeals();
+            } catch (e) {
+              Alert.alert('No se pudieron cargar los cambios', (e as Error).message);
+            }
             setEditing({ id });
           }}
           onClose={() => {

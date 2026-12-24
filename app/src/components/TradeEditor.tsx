@@ -1,5 +1,5 @@
-import { useCallback, useState } from 'react';
-import { Alert, Modal, Pressable, ScrollView, Share, StyleSheet, Text, TextInput, View } from 'react-native';
+import { useCallback, useRef, useState } from 'react';
+import { ActivityIndicator, Alert, Modal, Pressable, ScrollView, Share, StyleSheet, Text, TextInput, View } from 'react-native';
 
 import { getMatcher, getPrinting } from '../lib/catalog';
 import { normalize, type Printing } from '../lib/matcher';
@@ -61,6 +61,9 @@ export function TradeEditor({ trade, gives, entries, people, reload, onClose }: 
   const [amount, setAmount] = useState(amountText(trade?.money ?? 0));
   const [sign, setSign] = useState<1 | -1>((trade?.money ?? 0) < 0 ? -1 : 1);
   const [picking, setPicking] = useState<'give' | 'get' | null>(null);
+  const [saving, setSaving] = useState(0);
+  /** Lo recibido según lo último guardado, para sumar varias veces la misma carta sin esperar a recargar. */
+  const gotten = useRef(new Map<number, { id: number; quantity: number }>());
   const done = Boolean(trade?.done_at);
 
   const giveLines = toLines(done ? (trade?.trade_items ?? []).filter((i) => i.direction === 'give') : gives);
@@ -72,16 +75,32 @@ export function TradeEditor({ trade, gives, entries, people, reload, onClose }: 
     ? []
     : people.filter((p) => personKey(p) !== key && (!key || personKey(p).includes(key))).slice(0, 6);
 
-  async function run(action: () => Promise<unknown>) {
-    let ok = true;
+  async function busy<T>(action: () => Promise<T>) {
+    setSaving((n) => n + 1);
     try {
-      await action();
-    } catch (e) {
-      ok = false;
-      Alert.alert('No se pudo actualizar', (e as Error).message);
+      return await action();
+    } finally {
+      setSaving((n) => n - 1);
     }
-    if (trade) await reload(trade.id);
-    return ok;
+  }
+
+  async function run(action: () => Promise<unknown>) {
+    return busy(async () => {
+      let ok = true;
+      try {
+        await action();
+      } catch (e) {
+        ok = false;
+        Alert.alert('No se pudo actualizar', (e as Error).message);
+      }
+      if (trade) await reload(trade.id);
+      return ok;
+    });
+  }
+
+  function openPicker(which: 'give' | 'get') {
+    gotten.current = new Map(getItems.map((i) => [i.printing_id, { id: i.id, quantity: i.quantity }]));
+    setPicking(which);
   }
 
   async function savePerson(name = person) {
@@ -200,6 +219,12 @@ export function TradeEditor({ trade, gives, entries, people, reload, onClose }: 
       <ScrollView style={styles.container} contentContainerStyle={{ gap: 10, paddingBottom: 32 }} keyboardShouldPersistTaps="handled">
         <View style={styles.top}>
           <Text style={styles.title}>{trade ? (done ? 'Cambio concretado' : 'Cambio pendiente') : 'Nuevo cambio'}</Text>
+          {saving ? (
+            <View style={styles.saving}>
+              <ActivityIndicator size="small" color={colors.accent} />
+              <Text style={styles.meta}>Guardando…</Text>
+            </View>
+          ) : null}
           <Pressable onPress={onClose} hitSlop={8}>
             <Text style={styles.link}>Cerrar</Text>
           </Pressable>
@@ -233,7 +258,7 @@ export function TradeEditor({ trade, gives, entries, people, reload, onClose }: 
             <View style={styles.section}>
               <Text style={styles.heading}>Doy</Text>
               {!done ? (
-                <Pressable onPress={() => setPicking('give')} hitSlop={8}>
+                <Pressable onPress={() => openPicker('give')} hitSlop={8}>
                   <Text style={styles.link}>+ Agregar</Text>
                 </Pressable>
               ) : null}
@@ -257,7 +282,7 @@ export function TradeEditor({ trade, gives, entries, people, reload, onClose }: 
             <View style={styles.section}>
               <Text style={styles.heading}>Recibo</Text>
               {!done ? (
-                <Pressable onPress={() => setPicking('get')} hitSlop={8}>
+                <Pressable onPress={() => openPicker('get')} hitSlop={8}>
                   <Text style={styles.link}>+ Agregar</Text>
                 </Pressable>
               ) : null}
@@ -336,10 +361,12 @@ export function TradeEditor({ trade, gives, entries, people, reload, onClose }: 
           title="Cartas que doy"
           placeholder="Buscar en tu colección…"
           search={searchGive}
-          onPick={async (p, n) => {
-            await reserve(p.id, trade.person, n, trade.id);
-            await reload(trade.id);
-          }}
+          onPick={(p, n) =>
+            busy(async () => {
+              await reserve(p.id, trade.person, n, trade.id);
+              await reload(trade.id);
+            })
+          }
           onClose={() => setPicking(null)}
         />
       ) : null}
@@ -348,11 +375,14 @@ export function TradeEditor({ trade, gives, entries, people, reload, onClose }: 
           title="Cartas que recibo"
           placeholder="Nombre, producto o número…"
           search={searchGet}
-          onPick={async (p, n) => {
-            const item = getItems.find((i) => i.printing_id === p.id);
-            await setTradeGet(trade.id, item, p.id, (item?.quantity ?? 0) + n);
-            await reload(trade.id);
-          }}
+          onPick={(p, n) =>
+            busy(async () => {
+              const item = gotten.current.get(p.id);
+              const saved = await setTradeGet(trade.id, item, p.id, (item?.quantity ?? 0) + n);
+              if (saved) gotten.current.set(p.id, saved);
+              await reload(trade.id);
+            })
+          }
           onClose={() => setPicking(null)}
         />
       ) : null}
@@ -362,7 +392,8 @@ export function TradeEditor({ trade, gives, entries, people, reload, onClose }: 
 
 const styles = StyleSheet.create({
   container: { flex: 1, backgroundColor: colors.bg, padding: 12 },
-  top: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' },
+  top: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: 8 },
+  saving: { flexDirection: 'row', alignItems: 'center', gap: 6 },
   title: { color: colors.text, fontSize: 20, fontWeight: '700' },
   input: {
     backgroundColor: colors.card,
