@@ -120,6 +120,14 @@ export function TradeEditor({ trade, gives, entries, people, reload, onClose }: 
     return saveMoney();
   }
 
+  async function togglePaid() {
+    if (!trade) return;
+    const money = await commitEdits();
+    if (money === null) return;
+    // Si commitEdits cambió el monto, ya desmarcó Pagado.
+    run(() => updateTrade(trade.id, { paid: money === trade.money ? !trade.paid : true }));
+  }
+
   async function share() {
     if (!trade) return;
     const money = await commitEdits();
@@ -294,7 +302,7 @@ export function TradeEditor({ trade, gives, entries, people, reload, onClose }: 
             />
             {trade.money ? (
               <Pressable
-                onPress={() => run(() => updateTrade(trade.id, { paid: !trade.paid }))}
+                onPress={togglePaid}
                 style={[styles.chip, styles.paid, trade.paid && styles.chipActive]}>
                 <Text style={[styles.chipText, trade.paid && styles.chipTextActive]}>
                   {trade.paid ? '✓ Pagado' : 'Marcar como pagado'}
