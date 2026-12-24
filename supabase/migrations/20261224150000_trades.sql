@@ -152,6 +152,23 @@ begin
     raise exception 'Ese trato ya no está pendiente';
   end if;
 
+  -- Primero lo que recibo: si doy todas las copias de una carta que también recibo,
+  -- la fila no se borra y conserva precio y notas.
+  for v in
+    select i.printing_id, i.quantity from public.trade_items i
+    where i.trade_id = p_id and i.owner = auth.uid() and i.direction = 'get'
+  loop
+    insert into public.collection as c (owner, printing_id, quantity)
+    values (auth.uid(), v.printing_id, v.quantity)
+    on conflict (owner, printing_id)
+    do update set quantity = c.quantity + excluded.quantity, updated_at = now();
+
+    delete from public.wishlist w
+    where w.owner = auth.uid() and w.printing_id = v.printing_id and w.quantity <= v.quantity;
+    update public.wishlist w set quantity = w.quantity - v.quantity
+    where w.owner = auth.uid() and w.printing_id = v.printing_id and w.quantity > v.quantity;
+  end loop;
+
   for v in
     delete from public.reservations r
     where r.trade_id = p_id and r.owner = auth.uid()
@@ -167,21 +184,6 @@ begin
         for_trade = greatest(0, c.for_trade - v.quantity),
         updated_at = now()
     where c.owner = auth.uid() and c.printing_id = v.printing_id and c.quantity > v.quantity;
-  end loop;
-
-  for v in
-    select i.printing_id, i.quantity from public.trade_items i
-    where i.trade_id = p_id and i.owner = auth.uid() and i.direction = 'get'
-  loop
-    insert into public.collection as c (owner, printing_id, quantity)
-    values (auth.uid(), v.printing_id, v.quantity)
-    on conflict (owner, printing_id)
-    do update set quantity = c.quantity + excluded.quantity, updated_at = now();
-
-    delete from public.wishlist w
-    where w.owner = auth.uid() and w.printing_id = v.printing_id and w.quantity <= v.quantity;
-    update public.wishlist w set quantity = w.quantity - v.quantity
-    where w.owner = auth.uid() and w.printing_id = v.printing_id and w.quantity > v.quantity;
   end loop;
 
   update public.trades t set done_at = now() where t.id = p_id;
