@@ -92,16 +92,34 @@ export function TradeEditor({ trade, gives, entries, people, reload, onClose }: 
       } catch (e) {
         Alert.alert('No se pudo crear el cambio', (e as Error).message);
       }
-    } else if (who !== trade.person) run(() => updateTrade(trade.id, { person: who }));
+    } else if (who !== trade.person) await run(() => updateTrade(trade.id, { person: who }));
   }
 
-  function saveMoney(nextSign = sign) {
-    if (!trade) return;
+  /** Guarda el monto en pantalla; devuelve el monto guardado, o null si es inválido. */
+  async function saveMoney(nextSign = sign): Promise<number | null> {
+    if (!trade) return null;
     const parsed = amount.trim() ? parsePrice(amount) : 0;
-    if (parsed === null) return Alert.alert('Monto inválido', 'Usá un formato como 2.000 o 2.000,50.');
+    if (parsed === null) {
+      Alert.alert('Monto inválido', 'Usá un formato como 2.000 o 2.000,50.');
+      return null;
+    }
     const money = nextSign * parsed;
     // Si cambia el monto o quién paga, el pago anterior ya no vale.
-    if (money !== trade.money) run(() => updateTrade(trade.id, { money, paid: false }));
+    if (money !== trade.money) await run(() => updateTrade(trade.id, { money, paid: false }));
+    return money;
+  }
+
+  /** Lo que está en pantalla puede no estar guardado si el campo sigue con foco. */
+  async function commitEdits() {
+    await savePerson();
+    return saveMoney();
+  }
+
+  async function share() {
+    if (!trade) return;
+    const money = await commitEdits();
+    if (money === null) return;
+    Share.share({ message: tradeSummary(person.trim() || trade.person, giveLines, getLines, money) });
   }
 
   const searchGive = useCallback(
@@ -119,14 +137,16 @@ export function TradeEditor({ trade, gives, entries, people, reload, onClose }: 
     [],
   );
 
-  function complete() {
+  async function complete() {
     if (!trade) return;
+    const money = await commitEdits();
+    if (money === null) return;
     Alert.alert(
       '¿Concretar el cambio?',
       [
         giveLines.length ? `Se descuentan de tu colección ${giveLines.reduce((n, l) => n + l.quantity, 0)} cartas.` : '',
         getLines.length ? `Se suman ${getLines.reduce((n, l) => n + l.quantity, 0)} cartas (y se quitan de deseados).` : '',
-        trade.money && !trade.paid ? 'El pago queda pendiente hasta que lo marques.' : '',
+        money && (money !== trade.money || !trade.paid) ? 'El pago queda pendiente hasta que lo marques.' : '',
       ]
         .filter(Boolean)
         .join('\n'),
@@ -285,7 +305,7 @@ export function TradeEditor({ trade, gives, entries, people, reload, onClose }: 
               ) : null}
               <Pressable
                 style={styles.button}
-                onPress={() => Share.share({ message: tradeSummary(trade.person, giveLines, getLines, trade.money) })}>
+                onPress={share}>
                 <Text style={styles.link}>Enviar resumen</Text>
               </Pressable>
               <Pressable style={styles.button} onPress={remove}>
