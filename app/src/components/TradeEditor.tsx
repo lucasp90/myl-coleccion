@@ -1,5 +1,18 @@
 import { useCallback, useRef, useState } from 'react';
-import { ActivityIndicator, Alert, Modal, Pressable, ScrollView, Share, StyleSheet, Text, TextInput, View } from 'react-native';
+import {
+  ActivityIndicator,
+  Alert,
+  KeyboardAvoidingView,
+  Modal,
+  Pressable,
+  ScrollView,
+  Share,
+  StyleSheet,
+  Text,
+  TextInput,
+  View,
+} from 'react-native';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { getMatcher, getPrinting } from '../lib/catalog';
 import { normalize, type Printing } from '../lib/matcher';
@@ -61,6 +74,7 @@ export function TradeEditor({ trade, gives, entries, people, reload, onClose }: 
   const [amount, setAmount] = useState(amountText(trade?.money ?? 0));
   const [sign, setSign] = useState<1 | -1>((trade?.money ?? 0) < 0 ? -1 : 1);
   const [picking, setPicking] = useState<'give' | 'get' | null>(null);
+  const insets = useSafeAreaInsets();
   const [saving, setSaving] = useState(0);
   /** Lo recibido según lo último guardado, para sumar varias veces la misma carta sin esperar a recargar. */
   const gotten = useRef(new Map<number, { id: number; quantity: number }>());
@@ -217,146 +231,150 @@ export function TradeEditor({ trade, gives, entries, people, reload, onClose }: 
   }
 
   return (
-    <Modal visible animationType="slide" onRequestClose={onClose}>
-      <ScrollView style={styles.container} contentContainerStyle={{ gap: 10, paddingBottom: 32 }} keyboardShouldPersistTaps="handled">
-        <View style={styles.top}>
-          <Text style={styles.title}>{trade ? (done ? 'Cambio concretado' : 'Cambio pendiente') : 'Nuevo cambio'}</Text>
-          {saving ? (
-            <View style={styles.saving}>
-              <ActivityIndicator size="small" color={colors.accent} />
-              <Text style={styles.meta}>Guardando…</Text>
-            </View>
-          ) : null}
-          <Pressable onPress={onClose} hitSlop={8}>
-            <Text style={styles.link}>Cerrar</Text>
-          </Pressable>
-        </View>
-
-        <TextInput
-          style={styles.input}
-          placeholder="Con quién"
-          placeholderTextColor={colors.muted}
-          value={person}
-          onChangeText={setPerson}
-          onEndEditing={() => trade && savePerson()}
-          editable={!done}
-        />
-        {suggestions.length ? (
-          <View style={styles.chips}>
-            {suggestions.map((p) => (
-              <Pressable key={p} onPress={() => (trade ? savePerson(p) : setPerson(p))} style={styles.chip}>
-                <Text style={styles.chipText}>{p}</Text>
-              </Pressable>
-            ))}
+    <Modal visible animationType="slide" transparent onRequestClose={onClose}>
+      <KeyboardAvoidingView style={styles.backdrop} behavior="padding">
+        <Pressable style={StyleSheet.absoluteFill} onPress={onClose} />
+        <View style={[styles.sheet, { marginTop: insets.top + 24, paddingBottom: insets.bottom + 12 }]}>
+          <View style={styles.top}>
+            <Text style={styles.title}>{trade ? (done ? 'Cambio concretado' : 'Cambio pendiente') : 'Nuevo cambio'}</Text>
+            {saving ? (
+              <View style={styles.saving}>
+                <ActivityIndicator size="small" color={colors.accent} />
+                <Text style={styles.meta}>Guardando…</Text>
+              </View>
+            ) : null}
+            <Pressable onPress={onClose} hitSlop={8}>
+              <Text style={styles.link}>Cerrar</Text>
+            </Pressable>
           </View>
-        ) : null}
-
-        {!trade ? (
-          <Pressable style={[styles.button, styles.primary]} onPress={() => savePerson()}>
-            <Text style={styles.primaryTxt}>Crear cambio</Text>
-          </Pressable>
-        ) : (
-          <>
-            <View style={styles.section}>
-              <Text style={styles.heading}>Doy</Text>
-              {!done ? (
-                <Pressable onPress={() => openPicker('give')} hitSlop={8}>
-                  <Text style={styles.link}>+ Agregar</Text>
-                </Pressable>
-              ) : null}
-            </View>
-            {giveLines.length ? null : <Text style={styles.meta}>Ninguna carta.</Text>}
-            {giveLines.map((l) => (
-              <CardRow
-                key={l.id}
-                printing={l.printing}
-                subtitle={`x${l.quantity}`}
-                right={
-                  done ? undefined : (
-                    <Pressable onPress={() => run(() => releaseReservation(l.id))} hitSlop={8}>
-                      <Text style={styles.danger}>Quitar</Text>
-                    </Pressable>
-                  )
-                }
-              />
-            ))}
-
-            <View style={styles.section}>
-              <Text style={styles.heading}>Recibo</Text>
-              {!done ? (
-                <Pressable onPress={() => openPicker('get')} hitSlop={8}>
-                  <Text style={styles.link}>+ Agregar</Text>
-                </Pressable>
-              ) : null}
-            </View>
-            {getLines.length ? null : <Text style={styles.meta}>Ninguna carta.</Text>}
-            {getLines.map((l) => (
-              <CardRow
-                key={l.id}
-                printing={l.printing}
-                subtitle={done ? `x${l.quantity}` : undefined}
-                right={
-                  done ? undefined : (
-                    <Stepper
-                      value={l.quantity}
-                      onChange={(q) => run(() => setTradeGet(trade.id, getItems.find((i) => i.id === l.id), l.printing.id, Math.max(0, q)))}
-                    />
-                  )
-                }
-              />
-            ))}
-
-            <Text style={styles.heading}>Dinero</Text>
-            <View style={styles.chips}>
-              {([1, -1] as const).map((s) => (
-                <Pressable
-                  key={s}
-                  onPress={() => {
-                    setSign(s);
-                    saveMoney(s);
-                  }}
-                  style={[styles.chip, sign === s && styles.chipActive]}>
-                  <Text style={[styles.chipText, sign === s && styles.chipTextActive]}>{s > 0 ? 'Me pagan' : 'Pago yo'}</Text>
-                </Pressable>
-              ))}
-            </View>
+          <ScrollView style={styles.body} contentContainerStyle={{ gap: 10 }} keyboardShouldPersistTaps="handled">
             <TextInput
               style={styles.input}
-              placeholder="Monto (ARS), opcional"
+              placeholder="Con quién"
               placeholderTextColor={colors.muted}
-              keyboardType="decimal-pad"
-              value={amount}
-              onChangeText={setAmount}
-              onEndEditing={() => saveMoney()}
+              value={person}
+              onChangeText={setPerson}
+              onEndEditing={() => trade && savePerson()}
+              editable={!done}
             />
-            {trade.money ? (
-              <Pressable
-                onPress={togglePaid}
-                style={[styles.chip, styles.paid, trade.paid && styles.chipActive]}>
-                <Text style={[styles.chipText, trade.paid && styles.chipTextActive]}>
-                  {trade.paid ? '✓ Pagado' : 'Marcar como pagado'}
-                </Text>
-              </Pressable>
+            {suggestions.length ? (
+              <View style={styles.chips}>
+                {suggestions.map((p) => (
+                  <Pressable key={p} onPress={() => (trade ? savePerson(p) : setPerson(p))} style={styles.chip}>
+                    <Text style={styles.chipText}>{p}</Text>
+                  </Pressable>
+                ))}
+              </View>
             ) : null}
 
-            <View style={styles.actions}>
-              {!done ? (
-                <Pressable style={[styles.button, styles.primary]} onPress={complete}>
-                  <Text style={styles.primaryTxt}>Concretar</Text>
-                </Pressable>
-              ) : null}
-              <Pressable
-                style={styles.button}
-                onPress={share}>
-                <Text style={styles.link}>Enviar resumen</Text>
+            {!trade ? (
+              <Pressable style={[styles.button, styles.primary]} onPress={() => savePerson()}>
+                <Text style={styles.primaryTxt}>Crear cambio</Text>
               </Pressable>
-              <Pressable style={styles.button} onPress={remove}>
-                <Text style={styles.danger}>{done ? 'Borrar del historial' : 'Cancelar cambio'}</Text>
-              </Pressable>
-            </View>
-          </>
-        )}
-      </ScrollView>
+            ) : (
+              <>
+                <View style={styles.section}>
+                  <Text style={styles.heading}>Doy</Text>
+                  {!done ? (
+                    <Pressable onPress={() => openPicker('give')} hitSlop={8}>
+                      <Text style={styles.link}>+ Agregar</Text>
+                    </Pressable>
+                  ) : null}
+                </View>
+                {giveLines.length ? null : <Text style={styles.meta}>Ninguna carta.</Text>}
+                {giveLines.map((l) => (
+                  <CardRow
+                    key={l.id}
+                    printing={l.printing}
+                    subtitle={`x${l.quantity}`}
+                    right={
+                      done ? undefined : (
+                        <Pressable onPress={() => run(() => releaseReservation(l.id))} hitSlop={8}>
+                          <Text style={styles.danger}>Quitar</Text>
+                        </Pressable>
+                      )
+                    }
+                  />
+                ))}
+
+                <View style={styles.section}>
+                  <Text style={styles.heading}>Recibo</Text>
+                  {!done ? (
+                    <Pressable onPress={() => openPicker('get')} hitSlop={8}>
+                      <Text style={styles.link}>+ Agregar</Text>
+                    </Pressable>
+                  ) : null}
+                </View>
+                {getLines.length ? null : <Text style={styles.meta}>Ninguna carta.</Text>}
+                {getLines.map((l) => (
+                  <CardRow
+                    key={l.id}
+                    printing={l.printing}
+                    subtitle={done ? `x${l.quantity}` : undefined}
+                    right={
+                      done ? undefined : (
+                        <Stepper
+                          value={l.quantity}
+                          onChange={(q) => run(() => setTradeGet(trade.id, getItems.find((i) => i.id === l.id), l.printing.id, Math.max(0, q)))}
+                        />
+                      )
+                    }
+                  />
+                ))}
+
+                <Text style={styles.heading}>Dinero</Text>
+                <View style={styles.chips}>
+                  {([1, -1] as const).map((s) => (
+                    <Pressable
+                      key={s}
+                      onPress={() => {
+                        setSign(s);
+                        saveMoney(s);
+                      }}
+                      style={[styles.chip, sign === s && styles.chipActive]}>
+                      <Text style={[styles.chipText, sign === s && styles.chipTextActive]}>{s > 0 ? 'Me pagan' : 'Pago yo'}</Text>
+                    </Pressable>
+                  ))}
+                </View>
+                <TextInput
+                  style={styles.input}
+                  placeholder="Monto (ARS), opcional"
+                  placeholderTextColor={colors.muted}
+                  keyboardType="decimal-pad"
+                  value={amount}
+                  onChangeText={setAmount}
+                  onEndEditing={() => saveMoney()}
+                />
+                {trade.money ? (
+                  <Pressable
+                    onPress={togglePaid}
+                    style={[styles.chip, styles.paid, trade.paid && styles.chipActive]}>
+                    <Text style={[styles.chipText, trade.paid && styles.chipTextActive]}>
+                      {trade.paid ? '✓ Pagado' : 'Marcar como pagado'}
+                    </Text>
+                  </Pressable>
+                ) : null}
+
+                <View style={styles.actions}>
+                  {!done ? (
+                    <Pressable style={[styles.button, styles.primary]} onPress={complete}>
+                      <Text style={styles.primaryTxt}>Concretar</Text>
+                    </Pressable>
+                  ) : null}
+                  <Pressable
+                    style={styles.button}
+                    onPress={share}>
+                    <Text style={styles.link}>Enviar resumen</Text>
+                  </Pressable>
+                  <Pressable style={styles.button} onPress={remove}>
+                    <Text style={styles.danger}>{done ? 'Borrar del historial' : 'Cancelar cambio'}</Text>
+                  </Pressable>
+                </View>
+              </>
+            )}
+          </ScrollView>
+        </View>
+      </KeyboardAvoidingView>
 
       {trade && picking === 'give' ? (
         <CardPicker
@@ -393,7 +411,9 @@ export function TradeEditor({ trade, gives, entries, people, reload, onClose }: 
 }
 
 const styles = StyleSheet.create({
-  container: { flex: 1, backgroundColor: colors.bg, padding: 12 },
+  backdrop: { flex: 1, backgroundColor: '#000a', justifyContent: 'flex-end' },
+  sheet: { flexShrink: 1, backgroundColor: colors.bg, padding: 12, gap: 10, borderTopLeftRadius: 16, borderTopRightRadius: 16 },
+  body: { flexGrow: 0 },
   top: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: 8 },
   saving: { flexDirection: 'row', alignItems: 'center', gap: 6 },
   title: { color: colors.text, fontSize: 20, fontWeight: '700' },
