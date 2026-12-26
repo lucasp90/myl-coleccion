@@ -157,6 +157,11 @@ export function TradeEditor({ trade, gives, entries, people, reload, onClose }: 
     return saveMoney();
   }
 
+  async function close() {
+    if (trade && (await commitEdits()) === null) return;
+    onClose();
+  }
+
   async function togglePaid() {
     if (!trade) return;
     const money = await commitEdits();
@@ -231,9 +236,9 @@ export function TradeEditor({ trade, gives, entries, people, reload, onClose }: 
   }
 
   return (
-    <Modal visible animationType="slide" transparent onRequestClose={onClose}>
+    <Modal visible animationType="slide" transparent onRequestClose={close}>
       <KeyboardAvoidingView style={styles.backdrop} behavior="padding">
-        <Pressable style={StyleSheet.absoluteFill} onPress={onClose} />
+        <Pressable style={StyleSheet.absoluteFill} onPress={close} />
         <View style={[styles.sheet, { marginTop: insets.top + 24, paddingBottom: insets.bottom + 12 }]}>
           <View style={styles.top}>
             <Text style={styles.title}>{trade ? (done ? 'Cambio concretado' : 'Cambio pendiente') : 'Nuevo cambio'}</Text>
@@ -243,7 +248,7 @@ export function TradeEditor({ trade, gives, entries, people, reload, onClose }: 
                 <Text style={styles.meta}>Guardando…</Text>
               </View>
             ) : null}
-            <Pressable onPress={onClose} hitSlop={8}>
+            <Pressable onPress={close} hitSlop={8}>
               <Text style={styles.link}>Cerrar</Text>
             </Pressable>
           </View>
