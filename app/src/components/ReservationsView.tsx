@@ -100,6 +100,24 @@ export function ReservationsView() {
     load();
   }
 
+  function deliverAll(g: Group) {
+    Alert.alert(
+      `¿Entregar todo a ${g.title}?`,
+      `Se descuentan ${g.copies} ${g.copies === 1 ? 'copia' : 'copias'} de tu colección.`,
+      [
+        { text: 'Cancelar', style: 'cancel' },
+        {
+          text: 'Entregar todo',
+          onPress: () =>
+            run(async () => {
+              // Una por una: si alguna falla, las anteriores ya quedan entregadas.
+              for (const r of g.data) await deliverReservation(r.id, r.quantity);
+            }),
+        },
+      ],
+    );
+  }
+
   function manage(r: Item) {
     Alert.alert(r.printing.name, `${r.quantity} ${r.quantity === 1 ? 'copia reservada' : 'copias reservadas'} para ${r.person}.`, [
       { text: 'Cancelar', style: 'cancel' },
@@ -131,20 +149,23 @@ export function ReservationsView() {
         }
         renderSectionHeader={({ section: g }) => (
           <View style={styles.header}>
-            <View style={{ flex: 1 }}>
-              <Text style={styles.person}>{g.title}</Text>
-              <Text style={styles.meta}>
-                {g.copies} {g.copies === 1 ? 'copia' : 'copias'}
-                {g.total ? ` · ${formatPrice(g.total)}` : ''}
-                {g.unpriced ? ` · ${g.unpriced} sin precio` : ''}
-              </Text>
+            <Text style={styles.person}>{g.title}</Text>
+            <Text style={styles.meta}>
+              {g.copies} {g.copies === 1 ? 'copia' : 'copias'}
+              {g.total ? ` · ${formatPrice(g.total)}` : ''}
+              {g.unpriced ? ` · ${g.unpriced} sin precio` : ''}
+            </Text>
+            <View style={styles.actions}>
+              <Pressable onPress={() => setAdding({ person: g.title })} hitSlop={8}>
+                <Text style={styles.link}>Agregar</Text>
+              </Pressable>
+              <Pressable onPress={() => share(g)} hitSlop={8}>
+                <Text style={styles.link}>Enviar lista</Text>
+              </Pressable>
+              <Pressable onPress={() => deliverAll(g)} hitSlop={8}>
+                <Text style={styles.link}>Entregar todo</Text>
+              </Pressable>
             </View>
-            <Pressable onPress={() => setAdding({ person: g.title })} hitSlop={8}>
-              <Text style={styles.link}>Agregar</Text>
-            </Pressable>
-            <Pressable onPress={() => share(g)} hitSlop={8}>
-              <Text style={styles.link}>Enviar lista</Text>
-            </Pressable>
           </View>
         )}
         renderItem={({ item }) => (
@@ -173,7 +194,8 @@ export function ReservationsView() {
 const styles = StyleSheet.create({
   container: { flex: 1 },
   add: { alignSelf: 'flex-start', paddingVertical: 8, paddingHorizontal: 4 },
-  header: { flexDirection: 'row', alignItems: 'center', gap: 16, paddingTop: 12, paddingBottom: 2, paddingHorizontal: 4 },
+  header: { gap: 2, paddingTop: 12, paddingBottom: 2, paddingHorizontal: 4 },
+  actions: { flexDirection: 'row', gap: 20, marginTop: 4 },
   person: { color: colors.text, fontSize: 17, fontWeight: '700' },
   meta: { color: colors.muted },
   link: { color: colors.accent, fontSize: 15, fontWeight: '600' },
