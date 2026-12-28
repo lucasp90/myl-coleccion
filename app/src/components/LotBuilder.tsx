@@ -4,7 +4,7 @@ import { Alert, Modal, Pressable, ScrollView, Share, StyleSheet, Switch, Text, T
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { captureRef } from 'react-native-view-shot';
 
-import { lotRaces, lotText, lotTotals, proposeLot, type LotItem, type LotSource } from '../lib/lot';
+import { lotRaces, lotSum, lotText, lotTotals, proposeLot, type LotItem, type LotSource } from '../lib/lot';
 import { colors } from '../lib/theme';
 import { formatPrice, parsePrice } from './CardDetail';
 import { CardImage } from './CardImage';
@@ -28,6 +28,7 @@ export function LotBuilder({ rows, onClose }: Props) {
   const items = useMemo(() => proposed.filter((i) => !excluded.has(i.printing.id)), [proposed, excluded]);
   const totals = lotTotals(items);
   const bulkPrice = parsePrice(bulk);
+  const sumLine = lotSum(totals, bulkPrice);
   const bulkInvalid = Boolean(bulk.trim()) && bulkPrice === null;
   const loading = items.some((i) => !settled.has(i.printing.id));
 
@@ -159,11 +160,7 @@ export function LotBuilder({ rows, onClose }: Props) {
                     ))}
                   </View>
                   <View style={styles.imageFooter}>
-                    {totals.sum && (bulkPrice == null || bulkPrice < totals.sum) ? (
-                      <Text style={[styles.imageSum, bulkPrice != null && styles.struck]}>
-                        {bulkPrice == null ? 'Total' : 'Suma'} {formatPrice(totals.sum)}
-                      </Text>
-                    ) : null}
+                    {sumLine ? <Text style={[styles.imageSum, sumLine.struck && styles.struck]}>{sumLine.text}</Text> : null}
                     {bulkPrice != null ? <Text style={styles.imageBulk}>Precio por todo: {formatPrice(bulkPrice)}</Text> : null}
                   </View>
                 </View>

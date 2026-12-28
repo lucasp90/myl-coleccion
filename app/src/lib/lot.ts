@@ -34,11 +34,21 @@ export function lotTotals(items: LotItem[]) {
     if (i.price == null) unpriced += i.available;
     else sum += i.price * i.available;
   }
-  return { sum, copies, unpriced };
+  // Redondeo a centavos: 0,1 × 3 no debe quedar por encima de 0,3.
+  return { sum: Math.round(sum * 100) / 100, copies, unpriced };
+}
+
+/** Línea de la suma de precios sueltos: tachada si el precio por todo es menor; aclara si quedan copias sin precio. */
+export function lotSum({ sum, copies, unpriced }: ReturnType<typeof lotTotals>, bulkPrice: number | null) {
+  if (!sum || (bulkPrice != null && bulkPrice >= sum)) return null;
+  const label = unpriced ? `Suma de ${copies - unpriced} con precio` : bulkPrice == null ? 'Total' : 'Suma';
+  return { text: `${label}: ${formatPrice(sum)}`, struck: bulkPrice != null };
 }
 
 export function lotText(title: string, items: LotItem[], bulkPrice: number | null, showPrices: boolean) {
-  const { sum, copies } = lotTotals(items);
+  const totals = lotTotals(items);
+  const { copies } = totals;
+  const sumLine = lotSum(totals, bulkPrice);
   const line = (i: LotItem) =>
     `• ${i.available}x ${i.printing.name} (${i.printing.editionTitle} #${i.printing.number})` +
     (showPrices && i.price != null ? ` — ${formatPrice(i.price)}${i.available > 1 ? ' c/u' : ''}` : '');
@@ -49,7 +59,7 @@ export function lotText(title: string, items: LotItem[], bulkPrice: number | nul
     ...(allies.length ? ['', '*Aliados*', ...allies.map(line)] : []),
     ...(others.length ? ['', '*Armas, tótems y talismanes*', ...others.map(line)] : []),
     '',
-    ...(sum && bulkPrice != null && bulkPrice < sum ? [`Suma: ~${formatPrice(sum)}~`] : sum && bulkPrice == null ? [`Total: ${formatPrice(sum)}`] : []),
+    ...(sumLine ? [sumLine.struck ? `~${sumLine.text}~` : sumLine.text] : []),
     ...(bulkPrice != null ? [`*Precio por todo: ${formatPrice(bulkPrice)}*`] : []),
   ].join('\n');
 }
