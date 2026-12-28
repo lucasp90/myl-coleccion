@@ -1,9 +1,10 @@
 import { useFocusEffect, useNavigation } from 'expo-router';
 import { useCallback, useLayoutEffect, useMemo, useState } from 'react';
-import { Alert, FlatList, Linking, Pressable, RefreshControl, Share, StyleSheet, Text, TextInput, View } from 'react-native';
+import { Alert, BackHandler, FlatList, Linking, Pressable, RefreshControl, Share, StyleSheet, Text, TextInput, View } from 'react-native';
 
 import { CardDetail, formatPrice, type CardDetailValue } from '../../components/CardDetail';
 import { CardRow, Stepper } from '../../components/CardRow';
+import { PriceDialog } from '../../components/PriceDialog';
 import { PrintingPicker } from '../../components/PrintingPicker';
 import { getPrinting } from '../../lib/catalog';
 import { normalize, type Printing } from '../../lib/matcher';
@@ -13,6 +14,7 @@ import {
   fetchCollection,
   fetchReservations,
   offerAll,
+  setPrices,
   supabase,
   updateRow,
   type CollectionRow,
@@ -50,6 +52,20 @@ export default function CollectionScreen() {
   const [reservations, setReservations] = useState<Reservation[]>([]);
   const [editing, setEditing] = useState<Entry | null>(null);
   const [moving, setMoving] = useState<Entry | null>(null);
+  /** `null`: no se está seleccionando. Se mantiene al cambiar el filtro. */
+  const [selected, setSelected] = useState<Set<number> | null>(null);
+  const [pricing, setPricing] = useState(false);
+
+  useFocusEffect(
+    useCallback(() => {
+      if (!selected) return;
+      const sub = BackHandler.addEventListener('hardwareBackPress', () => {
+        setSelected(null);
+        return true;
+      });
+      return () => sub.remove();
+    }, [selected]),
+  );
 
   const load = useCallback(async () => {
     setLoading(true);
@@ -208,6 +224,29 @@ export default function CollectionScreen() {
     }
   }
 
+  function toggle(id: number) {
+    setSelected((s) => {
+      const next = new Set(s);
+      if (next.has(id)) next.delete(id);
+      else next.add(id);
+      return next;
+    });
+  }
+
+  async function savePrices(price: number | null) {
+    const ids = selected ?? new Set<number>();
+    setPricing(false);
+    setSelected(null);
+    setRows((rs) => rs.map((r) => (ids.has(r.printing_id) ? { ...r, price } : r)));
+    try {
+      await setPrices([...ids], price);
+    } catch (e) {
+      Alert.alert('No se pudo actualizar', (e as Error).message);
+      // Las tandas anteriores pueden haberse guardado: mostrar lo que quedó en Supabase.
+      load();
+    }
+  }
+
   function pickVersion(entry: Entry, target: Printing) {
     setMoving(null);
     if (target.id === entry.printing_id) return;
@@ -278,7 +317,9 @@ export default function CollectionScreen() {
         renderItem={({ item }) => (
           <CardRow
             printing={item.printing}
-            onPress={() => setEditing(item)}
+            onPress={() => (selected ? toggle(item.printing_id) : setEditing(item))}
+            onLongPress={() => (selected ? toggle(item.printing_id) : setSelected(new Set([item.printing_id])))}
+            selected={selected?.has(item.printing_id)}
             subtitle={
               [
                 item.for_trade ? `Ofrecida: ${item.for_trade}` : '',
@@ -288,10 +329,42 @@ export default function CollectionScreen() {
                 .filter(Boolean)
                 .join(' · ') || undefined
             }
-            right={<Stepper value={item.quantity} onChange={(q) => changeQty(item, q)} />}
+            right={
+              selected ? (
+                <Text style={styles.check}>{selected.has(item.printing_id) ? '✓' : ''}</Text>
+              ) : (
+                <Stepper value={item.quantity} onChange={(q) => changeQty(item, q)} />
+              )
+            }
           />
         )}
       />
+      {selected ? (
+        <View style={styles.selectBar}>
+          <Text style={styles.selectCount}>
+            {selected.size} {selected.size === 1 ? 'seleccionada' : 'seleccionadas'}
+          </Text>
+          <Pressable
+            onPress={() => setSelected((s) => new Set([...(s ?? []), ...visible.map((r) => r.printing_id)]))}
+            hitSlop={8}>
+            <Text style={styles.link}>{filtered ? 'Filtradas' : 'Todas'}</Text>
+          </Pressable>
+          <Pressable onPress={() => setPricing(true)} disabled={!selected.size} hitSlop={8}>
+            <Text style={[styles.link, !selected.size && { opacity: 0.4 }]}>Precio</Text>
+          </Pressable>
+          <Pressable onPress={() => setSelected(null)} hitSlop={8}>
+            <Text style={styles.link}>Listo</Text>
+          </Pressable>
+        </View>
+      ) : null}
+      {pricing && selected ? (
+        <PriceDialog
+          title={`Precio de ${selected.size} ${selected.size === 1 ? 'carta' : 'cartas'}`}
+          suggestedPrices={topPrices}
+          onClose={() => setPricing(false)}
+          onSave={savePrices}
+        />
+      ) : null}
       {editing ? (
         <CardDetail
           key={editing.printing_id}
@@ -338,5 +411,17 @@ const styles = StyleSheet.create({
   sortText: { color: colors.accent, fontSize: 14, fontWeight: '600' },
   sortTextActive: { color: colors.bg },
   link: { color: colors.accent, fontSize: 16, fontWeight: '600' },
+  check: { color: colors.accent, fontSize: 22, fontWeight: '700', width: 32, textAlign: 'center' },
+  selectBar: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 16,
+    padding: 12,
+    backgroundColor: colors.card,
+    borderRadius: 10,
+    borderWidth: 1,
+    borderColor: colors.accent,
+  },
+  selectCount: { color: colors.text, fontSize: 15, flex: 1 },
   empty: { color: colors.muted, textAlign: 'center', marginTop: 24 },
 });

@@ -36,7 +36,7 @@ export function parsePrice(text: string): number | null {
 }
 
 /** Texto del campo de precio: decimales con coma, para que `parsePrice` no lea el punto como de miles. */
-const priceText = (price: number) => String(price).replace('.', ',');
+export const priceText = (price: number) => String(price).replace('.', ',');
 
 /** Precio en ARS, cantidad ofrecida y referencia de Tradeck de una carta de la colección. */
 export function CardDetail({

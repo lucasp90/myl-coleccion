@@ -130,6 +130,19 @@ export async function offerAll(rows: Pick<CollectionRow, 'printing_id' | 'quanti
   }
 }
 
+/** Mismo precio a muchas cartas, en tandas para no hacer un pedido por carta. */
+export async function setPrices(printingIds: number[], price: number | null) {
+  const owner = await ownerId();
+  for (let i = 0; i < printingIds.length; i += 200) {
+    const { error } = await supabase
+      .from('collection')
+      .update({ price, updated_at: new Date().toISOString() })
+      .eq('owner', owner)
+      .in('printing_id', printingIds.slice(i, i + 200));
+    if (error) throw error;
+  }
+}
+
 export async function updateRow(printingId: number, patch: Partial<CollectionRow>) {
   const { data: auth } = await supabase.auth.getUser();
   const { error } = await supabase

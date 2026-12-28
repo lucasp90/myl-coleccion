@@ -5,13 +5,27 @@ import type { Printing } from '../lib/matcher';
 import { colors } from '../lib/theme';
 import { CardImage } from './CardImage';
 
-type Props = { printing: Printing; right?: ReactNode; onPress?: () => void; subtitle?: string; danger?: boolean };
+type Props = {
+  printing: Printing;
+  right?: ReactNode;
+  onPress?: () => void;
+  onLongPress?: () => void;
+  subtitle?: string;
+  danger?: boolean;
+  selected?: boolean;
+};
 
-export function CardRow({ printing, right, onPress, subtitle, danger }: Props) {
+export function CardRow({ printing, right, onPress, onLongPress, subtitle, danger, selected }: Props) {
   return (
     <Pressable
       onPress={onPress}
-      style={({ pressed }) => [styles.row, danger && { borderColor: colors.danger }, pressed && onPress && { opacity: 0.7 }]}>
+      onLongPress={onLongPress}
+      style={({ pressed }) => [
+        styles.row,
+        danger && { borderColor: colors.danger },
+        selected && styles.selected,
+        pressed && onPress && { opacity: 0.7 },
+      ]}>
       <CardImage key={printing.id} printing={printing} style={styles.thumb} contentFit="cover" />
       <View style={styles.info}>
         <Text style={styles.name} numberOfLines={1}>
@@ -54,6 +68,7 @@ const styles = StyleSheet.create({
     borderWidth: 1,
     borderColor: colors.border,
   },
+  selected: { borderColor: colors.accent, backgroundColor: '#3a2a16' },
   thumb: { width: 48, height: 69, borderRadius: 4, backgroundColor: colors.border },
   info: { flex: 1 },
   name: { color: colors.text, fontSize: 16, fontWeight: '600' },
