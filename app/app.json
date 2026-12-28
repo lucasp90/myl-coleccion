@@ -34,7 +34,15 @@
         }
       ],
       "expo-font",
-      "expo-sharing"
+      "expo-sharing",
+      [
+        "expo-splash-screen",
+        {
+          "image": "./assets/splash-icon.png",
+          "imageWidth": 200,
+          "backgroundColor": "#14100d"
+        }
+      ]
     ],
     "scheme": "mylcoleccion",
     "experiments": {

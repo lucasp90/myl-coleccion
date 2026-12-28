@@ -4,6 +4,7 @@ import { useCallback, useMemo, useState, type ReactNode } from 'react';
 import { Alert, Pressable, RefreshControl, ScrollView, StyleSheet, Text, View } from 'react-native';
 
 import { formatPrice } from '../../components/CardDetail';
+import { appVersion, releases, WhatsNew } from '../../components/WhatsNew';
 import { getPrinting } from '../../lib/catalog';
 import type { Printing } from '../../lib/matcher';
 import { usePending } from '../../lib/pending';
@@ -23,6 +24,7 @@ export default function HomeScreen() {
   const [rows, setRows] = useState<Entry[]>([]);
   const [wanted, setWanted] = useState(0);
   const [loading, setLoading] = useState(false);
+  const [showChangelog, setShowChangelog] = useState(false);
 
   const load = useCallback(async () => {
     setLoading(true);
@@ -133,6 +135,11 @@ export default function HomeScreen() {
       <Section title="Deseados" onPress={() => router.navigate('/wishlist')}>
         <Text style={styles.muted}>{wanted ? `${wanted} cartas buscadas` : 'Todavía no buscás ninguna carta.'}</Text>
       </Section>
+
+      <Pressable onPress={() => setShowChangelog(true)}>
+        <Text style={styles.version}>{appVersion ? `v${appVersion} · ` : ''}Novedades</Text>
+      </Pressable>
+      {showChangelog ? <WhatsNew releases={releases} title="Novedades" onClose={() => setShowChangelog(false)} /> : null}
     </ScrollView>
   );
 }
@@ -226,4 +233,5 @@ const styles = StyleSheet.create({
   barValue: { color: colors.muted, minWidth: 36, textAlign: 'right' },
   listRow: { flexDirection: 'row', alignItems: 'center', gap: 8 },
   listLabel: { color: colors.text, flex: 1 },
+  version: { color: colors.muted, textAlign: 'center', textDecorationLine: 'underline', padding: 8 },
 });
