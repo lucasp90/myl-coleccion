@@ -582,6 +582,7 @@ PE_RACE_SAGA = {
 }
 LPB45 = 1020
 PE_SAGA_RUNS = [1025, 1026]
+PE_MANUAL_SAGA = {normalize_key("Bayard"): "El Reto"}
 PE_SAGAS = ["El Reto", "Mundo Gótico", "La Ira del Nahual", "Ragnarok", "La Cofradía", "Espíritu de Dragón"]
 
 
@@ -596,6 +597,7 @@ def assign_pe_sagas(editions, printings, races):
             PE_PRODUCT_SAGA.get(p["edition_id"])
             or first.get(normalize_key(p["name"]))
             or PE_RACE_SAGA.get(races.get(p["race_id"]))
+            or PE_MANUAL_SAGA.get(normalize_key(p["name"]))
         )
     # Tinieblas y Abismo van por saga: cada bloque de aliados va seguido de sus talismanes, armas, tótems y oros.
     for ed in PE_SAGA_RUNS:
