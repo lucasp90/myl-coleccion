@@ -4,6 +4,7 @@ import { Alert, BackHandler, FlatList, Linking, Pressable, RefreshControl, Share
 
 import { CardDetail, formatPrice, type CardDetailValue } from '../../components/CardDetail';
 import { CardRow, Stepper } from '../../components/CardRow';
+import { LotBuilder } from '../../components/LotBuilder';
 import { PriceDialog } from '../../components/PriceDialog';
 import { PrintingPicker } from '../../components/PrintingPicker';
 import { getPrinting } from '../../lib/catalog';
@@ -55,6 +56,7 @@ export default function CollectionScreen() {
   /** `null`: no se está seleccionando. Se mantiene al cambiar el filtro. */
   const [selected, setSelected] = useState<Set<number> | null>(null);
   const [pricing, setPricing] = useState(false);
+  const [lot, setLot] = useState(false);
 
   useFocusEffect(
     useCallback(() => {
@@ -111,6 +113,9 @@ export default function CollectionScreen() {
     navigation.setOptions({
       headerRight: () => (
         <View style={{ flexDirection: 'row', gap: 16, marginRight: 12 }}>
+          <Pressable onPress={() => setLot(true)} disabled={!rows.length}>
+            <Text style={styles.link}>Lote</Text>
+          </Pressable>
           <Pressable onPress={share} disabled={!rows.length}>
             <Text style={styles.link}>Compartir</Text>
           </Pressable>
@@ -356,6 +361,12 @@ export default function CollectionScreen() {
             <Text style={styles.link}>Listo</Text>
           </Pressable>
         </View>
+      ) : null}
+      {lot ? (
+        <LotBuilder
+          rows={rows.map((r) => ({ printing: r.printing, price: r.price, available: availableOf(r) }))}
+          onClose={() => setLot(false)}
+        />
       ) : null}
       {pricing && selected ? (
         <PriceDialog
