@@ -58,7 +58,7 @@ def page_images(titles):
         alias = {r["to"]: r["from"] for r in d["query"].get("redirects", []) + d["query"].get("normalized", [])}
         for page in d["query"]["pages"].values():
             if "original" in page:
-                url = page["original"]["source"].split("/revision/")[0]
+                url = page["original"]["source"]
                 found[page["title"]] = found[alias.get(page["title"], page["title"])] = url
         time.sleep(1)
     return found
@@ -80,7 +80,7 @@ def images(prefix):
         for i in d["query"]["allimages"]:
             m = re.fullmatch(rf"{prefix}-0*(\d+)-(\d+)\.(png|jpe?g|webp)", i["name"], re.I)
             if m:
-                found[(int(m.group(1)), int(m.group(2)))] = i["url"].split("/revision/")[0]
+                found[(int(m.group(1)), int(m.group(2)))] = i["url"]
         cont = d.get("continue", {}).get("aicontinue")
         if not cont:
             return found
@@ -93,7 +93,8 @@ def main():
     # Respaldo de imagen: la impresión más nueva de Primera Era con el mismo nombre.
     fallback = {}
     for p in sorted(catalog["printings"], key=lambda p: p["edition_id"]):
-        if blocks.get(p["edition_id"]) == "PE" and p.get("image"):
+        # Sin las ediciones que se regeneran: si no, una corrida anterior se copiaría a sí misma.
+        if blocks.get(p["edition_id"]) == "PE" and p.get("image") and p["edition_id"] not in {x[0] for x in EDITIONS}:
             fallback[key(p["name"])] = p["image"]
     editions = [e for e in json.loads(BLOG_EDITIONS.read_text("utf-8")) if e["id"] not in {x[0] for x in EDITIONS}]
     cache = {}
@@ -109,8 +110,10 @@ def main():
                 continue
             number, printed = int(m.group(1) or m.group(3)), int(m.group(2) or m.group(4))
             # Las promocionales no tienen columna de raza: la quinta celda ya es la nota.
-            note = rest[0] if rest and ":Categoría:" in race else race
-            links = [target(name), target(note)]
+            note = rest[0] if rest else race
+            # La nota enlaza a la impresión de origen o al ilustrador; solo sirve la primera.
+            origin = target(note)
+            links = [target(name), origin if origin and key(origin).startswith(key(label(name))) else None]
             name, kind, rarity = label(name), label(kind), label(rarity)
             race = label(race) if ":Categoría:" in race else None
             image = cache[prefix].get((number, printed))
