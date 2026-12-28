@@ -58,6 +58,11 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
+          notes=$(jq -r --arg v "${GITHUB_REF_NAME#v}" '.[] | select(.version == $v) | .changes | map("- " + .) | join("\n")' changelog.json)
           gh release view "$GITHUB_REF_NAME" >/dev/null 2>&1 \
-            || gh release create "$GITHUB_REF_NAME" --title "$GITHUB_REF_NAME" --generate-notes
+            || if [ -n "$notes" ]; then
+              gh release create "$GITHUB_REF_NAME" --title "$GITHUB_REF_NAME" --notes "$notes"
+            else
+              gh release create "$GITHUB_REF_NAME" --title "$GITHUB_REF_NAME" --generate-notes
+            fi
           gh release upload "$GITHUB_REF_NAME" "$RUNNER_TEMP/myl-coleccion.apk" --clobber

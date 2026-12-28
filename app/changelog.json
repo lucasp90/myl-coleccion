@@ -1,0 +1,76 @@
+[
+  {
+    "version": "0.26.0",
+    "date": "2026-12-28",
+    "changes": [
+      "Pantalla de inicio con el logo mientras abre la app.",
+      "Novedades: al abrir una versión nueva se muestra qué trae. El historial completo está al final de Inicio."
+    ]
+  },
+  {
+    "version": "0.25.0",
+    "date": "2026-12-28",
+    "changes": [
+      "Catálogo: Leyendas PE 4.0 con su Set Clásico, Tinieblas y Abismo.",
+      "Leyendas PB 4.5 queda solo con sus 18 Legendarias y Secretas nuevas; el resto ya está en PB 4.0."
+    ]
+  },
+  {
+    "version": "0.24.0",
+    "date": "2026-12-28",
+    "changes": [
+      "Mi colección: botón Lote para armar una base por raza con sus armas, tótems y talismanes, y compartirla como texto o imagen."
+    ]
+  },
+  {
+    "version": "0.23.0",
+    "date": "2026-12-28",
+    "changes": [
+      "Mi colección: mantené apretada una carta para seleccionar varias y ponerles el mismo precio."
+    ]
+  },
+  {
+    "version": "0.22.0",
+    "date": "2026-12-28",
+    "changes": [
+      "Mi colección: Ofrecer todas, u Ofrecer filtradas si buscaste algo.",
+      "Reservas: Entregar todo lo de una persona."
+    ]
+  },
+  {
+    "version": "0.21.0",
+    "date": "2026-12-26",
+    "changes": [
+      "Tratos: el cambio se abre como una hoja desde abajo y ocupa solo lo que necesita."
+    ]
+  },
+  {
+    "version": "0.20.0",
+    "date": "2026-12-24",
+    "changes": [
+      "Tratos: agregar cartas a un cambio es más rápido y muestra cuándo se está guardando cada una."
+    ]
+  },
+  {
+    "version": "0.19.0",
+    "date": "2026-12-24",
+    "changes": [
+      "Reservas pasa a Tratos, con Reservas y Cambios: cartas que das, que recibís y dinero."
+    ]
+  },
+  {
+    "version": "0.18.0",
+    "date": "2026-12-23",
+    "changes": [
+      "Pestaña Reservas, con las reservas agrupadas por persona.",
+      "El detalle de la carta ya no tiene el contador de reservadas."
+    ]
+  },
+  {
+    "version": "0.17.0",
+    "date": "2026-12-22",
+    "changes": [
+      "Inicio muestra también las sagas de Primera Era."
+    ]
+  }
+]
