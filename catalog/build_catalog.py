@@ -581,6 +581,7 @@ PE_RACE_SAGA = {
     "Campeón / Shaolín": "Espíritu de Dragón", "Campeón / Ninja": "Espíritu de Dragón",
 }
 LPB45 = 1020
+PE_SAGA_RUNS = [1025, 1026]
 PE_SAGAS = ["El Reto", "Mundo Gótico", "La Ira del Nahual", "Ragnarok", "La Cofradía", "Espíritu de Dragón"]
 
 
@@ -596,6 +597,11 @@ def assign_pe_sagas(editions, printings, races):
             or first.get(normalize_key(p["name"]))
             or PE_RACE_SAGA.get(races.get(p["race_id"]))
         )
+    # Tinieblas y Abismo van por saga: cada bloque de aliados va seguido de sus talismanes, armas, tótems y oros.
+    for ed in PE_SAGA_RUNS:
+        saga, total = None, editions[ed]["printed_total"]
+        for p in sorted((p for p in pe if p["edition_id"] == ed), key=lambda p: int(p["number"])):
+            saga = p["saga"] = p["saga"] or (saga if int(p["number"]) <= total else None)
 
 
 def assign_sagas(editions, printings, races):
