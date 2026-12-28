@@ -237,13 +237,13 @@ export default function CollectionScreen() {
     const ids = selected ?? new Set<number>();
     setPricing(false);
     setSelected(null);
-    const previous = rows;
     setRows((rs) => rs.map((r) => (ids.has(r.printing_id) ? { ...r, price } : r)));
     try {
       await setPrices([...ids], price);
     } catch (e) {
-      setRows(previous);
       Alert.alert('No se pudo actualizar', (e as Error).message);
+      // Las tandas anteriores pueden haberse guardado: mostrar lo que quedó en Supabase.
+      load();
     }
   }
 
