@@ -111,7 +111,7 @@ def to_int(v):
 
 
 def add_blog_editions(editions, printings, missing, lookups):
-    """Ediciones que la API no tiene, transcritas de las imágenes de blog.myl.cl."""
+    """Ediciones que la API no tiene, transcritas de blog.myl.cl o de myl.fandom.com (fetch_fandom.py)."""
     # Raza y tipo se copian de una impresión con el mismo nombre; las de Primer Bloque tienen prioridad.
     pb_ids = {e["id"] for e in editions.values() if e["block"] == "PB"}
     known = {}
@@ -131,7 +131,7 @@ def add_blog_editions(editions, printings, missing, lookups):
             "image": None,
             "card_count": len(ed["printings"]),
             "printed_total": ed.get("printed_total"),
-            "block": "PB",
+            "block": ed.get("block", "PB"),
             "source": ed["source"],
         }
         # [id, número, nombre, imagen, extra?] — extra es la rareza cuando el pie la imprime ("350/320 S"),
