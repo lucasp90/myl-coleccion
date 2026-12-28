@@ -580,6 +580,7 @@ PE_RACE_SAGA = {
     "Campeón": "Espíritu de Dragón", "Campeón / Samurái": "Espíritu de Dragón",
     "Campeón / Shaolín": "Espíritu de Dragón", "Campeón / Ninja": "Espíritu de Dragón",
 }
+LPB45 = 1020
 PE_SAGAS = ["El Reto", "Mundo Gótico", "La Ira del Nahual", "Ragnarok", "La Cofradía", "Espíritu de Dragón"]
 
 
@@ -678,6 +679,8 @@ def build(refresh=False):
         if p["edition_id"] in editions
         and not (p.get("code") or "").startswith((SECOND_ERA_PROMO, "Promo-PE-") if normalize_key(p["name"]) in second_era else SECOND_ERA_PROMO)
     ]
+    # Leyendas PB 4.5 es el sobre de 4.0 con Legendarias y Secretas nuevas (350–367): el resto ya está en 4.0.
+    printings = [p for p in printings if p["edition_id"] != LPB45 or 350 <= (to_int(re.sub(r"\D", "", p["number"])) or 0) <= 367]
     counts = {}
     for p in printings:
         counts[p["edition_id"]] = counts.get(p["edition_id"], 0) + 1
