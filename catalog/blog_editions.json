@@ -6237,5 +6237,5350 @@
     }
    ]
   ]
+ },
+ {
+  "id": 1023,
+  "slug": "leyendas_pe_4.0",
+  "title": "Leyendas PE 4.0",
+  "release_date": "2025-09-05",
+  "printed_total": 320,
+  "block": "PE",
+  "source": "https://myl.fandom.com/es/wiki/Lista_de_cartas_de_Leyendas_-_Primera_Era_4.0",
+  "printings": [
+   [
+    1023001,
+    "01",
+    "Dragón Blanco",
+    "https://static.wikia.nocookie.net/myl-tcg/images/e/ef/LPE4-001-320.png/revision/latest?cb=20251121014653&path-prefix=es",
+    {
+     "type": "Aliado",
+     "rarity": "Secreta",
+     "race": "Dragón"
+    }
+   ],
+   [
+    1023002,
+    "02",
+    "Drácula",
+    "https://static.wikia.nocookie.net/myl-tcg/images/3/3a/LPE4-002-320.png/revision/latest?cb=20251121014655&path-prefix=es",
+    {
+     "type": "Aliado",
+     "rarity": "Secreta",
+     "race": "Vampiro"
+    }
+   ],
+   [
+    1023003,
+    "03",
+    "Pájaro Inti",
+    "https://static.wikia.nocookie.net/myl-tcg/images/a/a8/LPE4-003-320.png/revision/latest?cb=20251121014655&path-prefix=es",
+    {
+     "type": "Aliado",
+     "rarity": "Secreta",
+     "race": "Bestia"
+    }
+   ],
+   [
+    1023004,
+    "04",
+    "Darmer",
+    "https://static.wikia.nocookie.net/myl-tcg/images/2/2a/LPE4-004-320.png/revision/latest?cb=20251121014655&path-prefix=es",
+    {
+     "type": "Aliado",
+     "rarity": "Secreta",
+     "race": "Bárbaro"
+    }
+   ],
+   [
+    1023005,
+    "05",
+    "Nezha",
+    "https://static.wikia.nocookie.net/myl-tcg/images/9/97/LPE4-005-320.png/revision/latest?cb=20251121014655&path-prefix=es",
+    {
+     "type": "Aliado",
+     "rarity": "Secreta",
+     "race": "Xian"
+    }
+   ],
+   [
+    1023006,
+    "06",
+    "Lancelot",
+    "https://static.wikia.nocookie.net/myl-tcg/images/4/41/LPE4-006-320.png/revision/latest?cb=20251121023014&path-prefix=es",
+    {
+     "type": "Aliado",
+     "rarity": "Legendaria",
+     "race": "Caballero"
+    }
+   ],
+   [
+    1023007,
+    "07",
+    "Rueda del Año",
+    "https://static.wikia.nocookie.net/myl-tcg/images/6/6b/LPE4-007-320.png/revision/latest?cb=20251121023016&path-prefix=es",
+    {
+     "type": "Oro",
+     "rarity": "Legendaria",
+     "race": "Sin Raza"
+    }
+   ],
+   [
+    1023008,
+    "08",
+    "Dhampir",
+    "https://static.wikia.nocookie.net/myl-tcg/images/2/20/LPE4-008-320.png/revision/latest?cb=20251121023016&path-prefix=es",
+    {
+     "type": "Aliado",
+     "rarity": "Legendaria",
+     "race": "Cazador"
+    }
+   ],
+   [
+    1023009,
+    "09",
+    "Claviceps Purpurea",
+    "https://static.wikia.nocookie.net/myl-tcg/images/3/3c/LPE4-009-320.png/revision/latest?cb=20250929005415&path-prefix=es",
+    {
+     "type": "Oro",
+     "rarity": "Legendaria",
+     "race": "Sin Raza"
+    }
+   ],
+   [
+    1023010,
+    "10",
+    "Antú",
+    "https://static.wikia.nocookie.net/myl-tcg/images/2/25/LPE4-010-320.png/revision/latest?cb=20251121023016&path-prefix=es",
+    {
+     "type": "Aliado",
+     "rarity": "Legendaria",
+     "race": "Chamán"
+    }
+   ],
+   [
+    1023011,
+    "11",
+    "Ocelote del Templo",
+    "https://static.wikia.nocookie.net/myl-tcg/images/7/72/LPE4-011-320.png/revision/latest?cb=20251001034009&path-prefix=es",
+    {
+     "type": "Oro",
+     "rarity": "Legendaria",
+     "race": "Sin Raza"
+    }
+   ],
+   [
+    1023012,
+    "12",
+    "Quimera del Rayo",
+    "https://static.wikia.nocookie.net/myl-tcg/images/0/0a/LPE4-012-320.png/revision/latest?cb=20251121023016&path-prefix=es",
+    {
+     "type": "Aliado",
+     "rarity": "Legendaria",
+     "race": "Abominación"
+    }
+   ],
+   [
+    1023013,
+    "13",
+    "Torc Ardiente",
+    "https://static.wikia.nocookie.net/myl-tcg/images/e/e3/LPE4-013-320.png/revision/latest?cb=20251121023016&path-prefix=es",
+    {
+     "type": "Oro",
+     "rarity": "Legendaria",
+     "race": "Sin Raza"
+    }
+   ],
+   [
+    1023014,
+    "14",
+    "Du Han",
+    "https://static.wikia.nocookie.net/myl-tcg/images/a/a3/LPE4-014-320.png/revision/latest?cb=20251121023016&path-prefix=es",
+    {
+     "type": "Aliado",
+     "rarity": "Legendaria",
+     "race": "Campeón"
+    }
+   ],
+   [
+    1023015,
+    "15",
+    "Horóscopo Chino",
+    "https://static.wikia.nocookie.net/myl-tcg/images/8/86/LPE4-015-320.png/revision/latest?cb=20251121023018&path-prefix=es",
+    {
+     "type": "Oro",
+     "rarity": "Legendaria",
+     "race": "Sin Raza"
+    }
+   ],
+   [
+    1023016,
+    "16",
+    "Gareth",
+    "https://static.wikia.nocookie.net/myl-tcg/images/4/4a/LPE4-016-320.png/revision/latest?cb=20251121023018&path-prefix=es",
+    {
+     "type": "Aliado",
+     "rarity": "Ultra Real",
+     "race": "Caballero"
+    }
+   ],
+   [
+    1023017,
+    "17",
+    "Conquistador",
+    "https://static.wikia.nocookie.net/myl-tcg/images/8/80/LBPE24-02-21.png/revision/latest?cb=20251105034215&path-prefix=es",
+    {
+     "type": "Aliado",
+     "rarity": "Ultra Real",
+     "race": "Dragón"
+    }
+   ],
+   [
+    1023018,
+    "18",
+    "Maledisant",
+    "https://static.wikia.nocookie.net/myl-tcg/images/4/4d/LPE4-018-320.png/revision/latest?cb=20251121023017&path-prefix=es",
+    {
+     "type": "Aliado",
+     "rarity": "Ultra Real",
+     "race": "Faerie"
+    }
+   ],
+   [
+    1023019,
+    "19",
+    "Flores de Sangre",
+    "https://static.wikia.nocookie.net/myl-tcg/images/b/bb/HPE-04-21.png/revision/latest?cb=20250715200630&path-prefix=es",
+    {
+     "type": "Talismán",
+     "rarity": "Ultra Real",
+     "race": "Sin Raza"
+    }
+   ],
+   [
+    1023020,
+    "20",
+    "Espada del Caos",
+    "https://static.wikia.nocookie.net/myl-tcg/images/1/19/LPE4-020-320.png/revision/latest?cb=20251121023018&path-prefix=es",
+    {
+     "type": "Arma",
+     "rarity": "Ultra Real",
+     "race": "Sin Raza"
+    }
+   ],
+   [
+    1023021,
+    "21",
+    "Silencio",
+    "https://static.wikia.nocookie.net/myl-tcg/images/7/7a/MPS_03-18.png/revision/latest?cb=20250323184703&path-prefix=es",
+    {
+     "type": "Aliado",
+     "rarity": "Ultra Real",
+     "race": "Cazador"
+    }
+   ],
+   [
+    1023022,
+    "22",
+    "Pricolici",
+    "https://static.wikia.nocookie.net/myl-tcg/images/c/c3/LPE23-125-300.png/revision/latest?cb=20250215002246&path-prefix=es",
+    {
+     "type": "Aliado",
+     "rarity": "Ultra Real",
+     "race": "Licántropo"
+    }
+   ],
+   [
+    1023023,
+    "23",
+    "Drácula",
+    "https://static.wikia.nocookie.net/myl-tcg/images/5/52/LPE4-023-320.png/revision/latest?cb=20251121023017&path-prefix=es",
+    {
+     "type": "Aliado",
+     "rarity": "Ultra Real",
+     "race": "Vampiro"
+    }
+   ],
+   [
+    1023024,
+    "24",
+    "Colina del Ahorcado",
+    "https://static.wikia.nocookie.net/myl-tcg/images/d/df/LPE4-024-320.png/revision/latest?cb=20250928233712&path-prefix=es",
+    {
+     "type": "Tótem",
+     "rarity": "Ultra Real",
+     "race": "Sin Raza"
+    }
+   ],
+   [
+    1023025,
+    "25",
+    "Cábala",
+    "https://static.wikia.nocookie.net/myl-tcg/images/1/16/TKPE25-26-28.png/revision/latest?cb=20250925202413&path-prefix=es",
+    {
+     "type": "Talismán",
+     "rarity": "Ultra Real",
+     "race": "Sin Raza"
+    }
+   ],
+   [
+    1023026,
+    "26",
+    "Pájaro Trueno",
+    "https://static.wikia.nocookie.net/myl-tcg/images/e/e5/LPE4-026-320.png/revision/latest?cb=20251121023018&path-prefix=es",
+    {
+     "type": "Aliado",
+     "rarity": "Ultra Real",
+     "race": "Bestia"
+    }
+   ],
+   [
+    1023027,
+    "27",
+    "Wangulén",
+    "https://static.wikia.nocookie.net/myl-tcg/images/d/d6/EXPE-043-120.png/revision/latest?cb=20260119235640&path-prefix=es",
+    {
+     "type": "Aliado",
+     "rarity": "Ultra Real",
+     "race": "Chamán"
+    }
+   ],
+   [
+    1023028,
+    "28",
+    "Huáscar",
+    "https://static.wikia.nocookie.net/myl-tcg/images/2/2c/Hu%C3%A1scar_y_Atahualpa_2.png/revision/latest?cb=20211020031034&path-prefix=es",
+    {
+     "type": "Aliado",
+     "rarity": "Ultra Real",
+     "race": "Guerrero"
+    }
+   ],
+   [
+    1023029,
+    "29",
+    "Destierro Astral",
+    "https://static.wikia.nocookie.net/myl-tcg/images/5/58/MPC-12-18.png/revision/latest?cb=20250706045705&path-prefix=es",
+    {
+     "type": "Talismán",
+     "rarity": "Ultra Real",
+     "race": "Sin Raza"
+    }
+   ],
+   [
+    1023030,
+    "30",
+    "Ciudad de los Césares",
+    "https://static.wikia.nocookie.net/myl-tcg/images/8/8d/IN-126.png/revision/latest?cb=20251002035622&path-prefix=es",
+    {
+     "type": "Tótem",
+     "rarity": "Ultra Real",
+     "race": "Sin Raza"
+    }
+   ],
+   [
+    1023031,
+    "31",
+    "Sjötrollet",
+    "https://static.wikia.nocookie.net/myl-tcg/images/4/4a/LPE4-031-320.png/revision/latest?cb=20251121023023&path-prefix=es",
+    {
+     "type": "Aliado",
+     "rarity": "Ultra Real",
+     "race": "Abominación"
+    }
+   ],
+   [
+    1023032,
+    "32",
+    "Ogier el Danés",
+    "https://static.wikia.nocookie.net/myl-tcg/images/6/66/HPE-14-21.png/revision/latest?cb=20250715200633&path-prefix=es",
+    {
+     "type": "Aliado",
+     "rarity": "Ultra Real",
+     "race": "Bárbaro"
+    }
+   ],
+   [
+    1023033,
+    "33",
+    "Rheda",
+    "https://static.wikia.nocookie.net/myl-tcg/images/4/49/MPV-09-18.png/revision/latest?cb=20250708165658&path-prefix=es",
+    {
+     "type": "Aliado",
+     "rarity": "Ultra Real",
+     "race": "Dios"
+    }
+   ],
+   [
+    1023034,
+    "34",
+    "Vientos del Ragnarok",
+    "https://static.wikia.nocookie.net/myl-tcg/images/4/4f/LPE4-034-320.png/revision/latest?cb=20251121023023&path-prefix=es",
+    {
+     "type": "Talismán",
+     "rarity": "Ultra Real",
+     "race": "Sin Raza"
+    }
+   ],
+   [
+    1023035,
+    "35",
+    "Modranicht",
+    "https://static.wikia.nocookie.net/myl-tcg/images/c/cf/LPE4-035-320.png/revision/latest?cb=20251121023023&path-prefix=es",
+    {
+     "type": "Talismán",
+     "rarity": "Ultra Real",
+     "race": "Sin Raza"
+    }
+   ],
+   [
+    1023036,
+    "36",
+    "Fan Lihua",
+    "https://static.wikia.nocookie.net/myl-tcg/images/3/39/XINNIAN-01-32.png/revision/latest?cb=20250908025548&path-prefix=es",
+    {
+     "type": "Aliado",
+     "rarity": "Ultra Real",
+     "race": "Campeón"
+    }
+   ],
+   [
+    1023037,
+    "37",
+    "Bashe",
+    "https://static.wikia.nocookie.net/myl-tcg/images/1/12/XINNIAN-2-05-30.png/revision/latest?cb=20250912005008&path-prefix=es",
+    {
+     "type": "Aliado",
+     "rarity": "Ultra Real",
+     "race": "Criaturas"
+    }
+   ],
+   [
+    1023038,
+    "38",
+    "Raijin",
+    "https://static.wikia.nocookie.net/myl-tcg/images/0/0d/LPE4-038-320.png/revision/latest?cb=20251121023023&path-prefix=es",
+    {
+     "type": "Aliado",
+     "rarity": "Ultra Real",
+     "race": "Kami"
+    }
+   ],
+   [
+    1023039,
+    "39",
+    "Fu Hsi",
+    "https://static.wikia.nocookie.net/myl-tcg/images/6/68/Fu_Hi_by_Mauricio_Herrera.jpg/revision/latest?cb=20240201172345&path-prefix=es",
+    {
+     "type": "Aliado",
+     "rarity": "Ultra Real",
+     "race": "Xian"
+    }
+   ],
+   [
+    1023040,
+    "40",
+    "Tambor Daiko",
+    "https://static.wikia.nocookie.net/myl-tcg/images/0/0b/KA-140-140.jpg/revision/latest?cb=20211028035322&path-prefix=es",
+    {
+     "type": "Oro",
+     "rarity": "Ultra Real",
+     "race": "Sin Raza"
+    }
+   ],
+   [
+    1023041,
+    "41",
+    "Lamorak",
+    "",
+    {
+     "type": "Aliado",
+     "rarity": "Mega Real",
+     "race": "Caballero"
+    }
+   ],
+   [
+    1023042,
+    "42",
+    "Dragón Demonio",
+    "https://static.wikia.nocookie.net/myl-tcg/images/0/00/LPE4-042-320.png/revision/latest?cb=20251121023023&path-prefix=es",
+    {
+     "type": "Aliado",
+     "rarity": "Mega Real",
+     "race": "Dragón"
+    }
+   ],
+   [
+    1023043,
+    "43",
+    "Las Musas",
+    "",
+    {
+     "type": "Aliado",
+     "rarity": "Mega Real",
+     "race": "Faerie"
+    }
+   ],
+   [
+    1023044,
+    "44",
+    "Dragón Blanco",
+    "https://static.wikia.nocookie.net/myl-tcg/images/b/b0/MPA-06-18.png/revision/latest?cb=20250824025610&path-prefix=es",
+    {
+     "type": "Aliado",
+     "rarity": "Mega Real",
+     "race": "Dragón"
+    }
+   ],
+   [
+    1023045,
+    "45",
+    "Boores",
+    "https://static.wikia.nocookie.net/myl-tcg/images/b/b3/LPE4-045-320.png/revision/latest?cb=20251121023025&path-prefix=es",
+    {
+     "type": "Aliado",
+     "rarity": "Mega Real",
+     "race": "Caballero"
+    }
+   ],
+   [
+    1023046,
+    "46",
+    "Rueda del Año",
+    "https://static.wikia.nocookie.net/myl-tcg/images/3/3d/LPE4-046-320.png/revision/latest?cb=20251121023020&path-prefix=es",
+    {
+     "type": "Oro",
+     "rarity": "Mega Real",
+     "race": "Sin Raza"
+    }
+   ],
+   [
+    1023047,
+    "47",
+    "Inquisidor Asesino",
+    "https://static.wikia.nocookie.net/myl-tcg/images/2/25/LPE4-047-320.png/revision/latest?cb=20251121023019&path-prefix=es",
+    {
+     "type": "Aliado",
+     "rarity": "Mega Real",
+     "race": "Cazador"
+    }
+   ],
+   [
+    1023048,
+    "48",
+    "Loup-Garou",
+    "https://static.wikia.nocookie.net/myl-tcg/images/e/ec/LPE4-048-320.png/revision/latest?cb=20251121023019&path-prefix=es",
+    {
+     "type": "Aliado",
+     "rarity": "Mega Real",
+     "race": "Licántropo"
+    }
+   ],
+   [
+    1023049,
+    "49",
+    "Brucolaco",
+    "",
+    {
+     "type": "Aliado",
+     "rarity": "Mega Real",
+     "race": "Vampiro"
+    }
+   ],
+   [
+    1023050,
+    "50",
+    "Errante",
+    "https://static.wikia.nocookie.net/myl-tcg/images/4/46/HPE-05-21.png/revision/latest?cb=20250715200631&path-prefix=es",
+    {
+     "type": "Aliado",
+     "rarity": "Mega Real",
+     "race": "Cazador"
+    }
+   ],
+   [
+    1023051,
+    "51",
+    "Hombre de Negro",
+    "https://static.wikia.nocookie.net/myl-tcg/images/8/89/Hombre_de_Negro_by_Nitrox.jpg/revision/latest?cb=20251111005353&path-prefix=es",
+    {
+     "type": "Aliado",
+     "rarity": "Mega Real",
+     "race": "Vampiro"
+    }
+   ],
+   [
+    1023052,
+    "52",
+    "Claviceps Purpurea",
+    "https://static.wikia.nocookie.net/myl-tcg/images/5/51/LPE4-052-320.png/revision/latest?cb=20251121023019&path-prefix=es",
+    {
+     "type": "Oro",
+     "rarity": "Mega Real",
+     "race": "Sin Raza"
+    }
+   ],
+   [
+    1023053,
+    "53",
+    "Rey de los Osos",
+    "https://static.wikia.nocookie.net/myl-tcg/images/9/9f/LPE4-053-320.png/revision/latest?cb=20251121023019&path-prefix=es",
+    {
+     "type": "Aliado",
+     "rarity": "Mega Real",
+     "race": "Bestia"
+    }
+   ],
+   [
+    1023054,
+    "54",
+    "Wakan Tanka",
+    "",
+    {
+     "type": "Aliado",
+     "rarity": "Mega Real",
+     "race": "Chamán"
+    }
+   ],
+   [
+    1023055,
+    "55",
+    "Guardia Ceremonial",
+    "",
+    {
+     "type": "Aliado",
+     "rarity": "Mega Real",
+     "race": "Guerrero"
+    }
+   ],
+   [
+    1023056,
+    "56",
+    "Antú",
+    "https://static.wikia.nocookie.net/myl-tcg/images/e/ee/LPE4-056-320.png/revision/latest?cb=20251121023020&path-prefix=es",
+    {
+     "type": "Aliado",
+     "rarity": "Mega Real",
+     "race": "Chamán"
+    }
+   ],
+   [
+    1023057,
+    "57",
+    "Pájaro Inti",
+    "https://static.wikia.nocookie.net/myl-tcg/images/d/d9/LPE4-057-320.png/revision/latest?cb=20251121023021&path-prefix=es",
+    {
+     "type": "Aliado",
+     "rarity": "Mega Real",
+     "race": "Bestia"
+    }
+   ],
+   [
+    1023058,
+    "58",
+    "Templo de Tenochtitlán",
+    "https://static.wikia.nocookie.net/myl-tcg/images/5/5a/LPE4-058-320.png/revision/latest?cb=20251121023021&path-prefix=es",
+    {
+     "type": "Tótem",
+     "rarity": "Mega Real",
+     "race": "Sin Raza"
+    }
+   ],
+   [
+    1023059,
+    "59",
+    "Fenrisulfr",
+    "https://static.wikia.nocookie.net/myl-tcg/images/0/0a/LPE4-059-320.png/revision/latest?cb=20260425061319&path-prefix=es",
+    {
+     "type": "Aliado",
+     "rarity": "Mega Real",
+     "race": "Abominación"
+    }
+   ],
+   [
+    1023060,
+    "60",
+    "Harald Halfdansson",
+    "https://static.wikia.nocookie.net/myl-tcg/images/e/ed/LPE4-060-320.png/revision/latest?cb=20251121023021&path-prefix=es",
+    {
+     "type": "Aliado",
+     "rarity": "Mega Real",
+     "race": "Bárbaro"
+    }
+   ],
+   [
+    1023061,
+    "61",
+    "Eostre",
+    "https://static.wikia.nocookie.net/myl-tcg/images/d/dd/LPE4-061-320.png/revision/latest?cb=20251121023021&path-prefix=es",
+    {
+     "type": "Aliado",
+     "rarity": "Mega Real",
+     "race": "Dios"
+    }
+   ],
+   [
+    1023062,
+    "62",
+    "Bjorn Ragnarsson",
+    "https://static.wikia.nocookie.net/myl-tcg/images/9/99/CRPE-22-72.png/revision/latest?cb=20220925045619&path-prefix=es",
+    {
+     "type": "Aliado",
+     "rarity": "Mega Real",
+     "race": "Bárbaro"
+    }
+   ],
+   [
+    1023063,
+    "63",
+    "Haugtrold",
+    "https://static.wikia.nocookie.net/myl-tcg/images/9/96/LPE4-063-320.png/revision/latest?cb=20251121023021&path-prefix=es",
+    {
+     "type": "Aliado",
+     "rarity": "Mega Real",
+     "race": "Abominación"
+    }
+   ],
+   [
+    1023064,
+    "64",
+    "Piedra de Rok",
+    "https://static.wikia.nocookie.net/myl-tcg/images/f/f5/EXPE-079-120.png/revision/latest?cb=20260123132824&path-prefix=es",
+    {
+     "type": "Oro",
+     "rarity": "Mega Real",
+     "race": "Sin Raza"
+    }
+   ],
+   [
+    1023065,
+    "65",
+    "Qin Shi Huang",
+    "",
+    {
+     "type": "Aliado",
+     "rarity": "Mega Real",
+     "race": "Campeón"
+    }
+   ],
+   [
+    1023066,
+    "66",
+    "Jiaolong",
+    "",
+    {
+     "type": "Aliado",
+     "rarity": "Mega Real",
+     "race": "Criaturas"
+    }
+   ],
+   [
+    1023067,
+    "67",
+    "Takemikazuchi",
+    "https://static.wikia.nocookie.net/myl-tcg/images/a/aa/LPE4-067-320.png/revision/latest?cb=20251121023021&path-prefix=es",
+    {
+     "type": "Aliado",
+     "rarity": "Mega Real",
+     "race": "Kami"
+    }
+   ],
+   [
+    1023068,
+    "68",
+    "Yu Shi",
+    "",
+    {
+     "type": "Aliado",
+     "rarity": "Mega Real",
+     "race": "Xian"
+    }
+   ],
+   [
+    1023069,
+    "69",
+    "Yãnhuã",
+    "https://static.wikia.nocookie.net/myl-tcg/images/c/c0/XINNIAN-18-32.png/revision/latest?cb=20250908025553&path-prefix=es",
+    {
+     "type": "Arma",
+     "rarity": "Mega Real",
+     "race": "Sin Raza"
+    }
+   ],
+   [
+    1023070,
+    "70",
+    "Monte Wudang",
+    "https://static.wikia.nocookie.net/myl-tcg/images/1/1a/XINNIAN-17-32.png/revision/latest?cb=20250908025553&path-prefix=es",
+    {
+     "type": "Tótem",
+     "rarity": "Mega Real",
+     "race": "Sin Raza"
+    }
+   ],
+   [
+    1023071,
+    "71",
+    "Horóscopo Chino",
+    "https://static.wikia.nocookie.net/myl-tcg/images/6/64/Hor%C3%B3scopo_Chino_by_Mariola_Quirland.jpg/revision/latest?cb=20250909161534&path-prefix=es",
+    {
+     "type": "Oro",
+     "rarity": "Mega Real",
+     "race": "Sin Raza"
+    }
+   ],
+   [
+    1023072,
+    "72",
+    "Xing Yi Quan",
+    "https://static.wikia.nocookie.net/myl-tcg/images/e/e7/LPE23-056-300.png/revision/latest?cb=20250214153737&path-prefix=es",
+    {
+     "type": "Talismán",
+     "rarity": "Mega Real",
+     "race": "Sin Raza"
+    }
+   ],
+   [
+    1023073,
+    "73",
+    "Madre de Dragones",
+    "https://static.wikia.nocookie.net/myl-tcg/images/9/95/EXPE-007-120.png/revision/latest?cb=20260107031047&path-prefix=es",
+    {
+     "type": "Talismán",
+     "rarity": "Mega Real",
+     "race": "Sin Raza"
+    }
+   ],
+   [
+    1023074,
+    "74",
+    "Justa",
+    "https://static.wikia.nocookie.net/myl-tcg/images/f/fe/LPE4-074-320.png/revision/latest?cb=20251121023023&path-prefix=es",
+    {
+     "type": "Talismán",
+     "rarity": "Mega Real",
+     "race": "Sin Raza"
+    }
+   ],
+   [
+    1023075,
+    "75",
+    "Torre del Olvido",
+    "https://static.wikia.nocookie.net/myl-tcg/images/e/e8/Torre_del_Olvido_TKPE25.png/revision/latest?cb=20250925202415&path-prefix=es",
+    {
+     "type": "Tótem",
+     "rarity": "Mega Real",
+     "race": "Sin Raza"
+    }
+   ],
+   [
+    1023076,
+    "76",
+    "Monedas de Oro",
+    "https://static.wikia.nocookie.net/myl-tcg/images/f/f4/Monedas_de_Oro_JO.png/revision/latest?cb=20260421020441&path-prefix=es",
+    {
+     "type": "Oro",
+     "rarity": "Mega Real",
+     "race": "Sin Raza"
+    }
+   ],
+   [
+    1023077,
+    "77",
+    "Diamante Turquesa",
+    "https://static.wikia.nocookie.net/myl-tcg/images/8/88/Diamante_Turquesa_by_Waldo_Retamales.png/revision/latest?cb=20250823045630&path-prefix=es",
+    {
+     "type": "Oro",
+     "rarity": "Mega Real",
+     "race": "Sin Raza"
+    }
+   ],
+   [
+    1023078,
+    "78",
+    "Controlar Enredadera",
+    "https://static.wikia.nocookie.net/myl-tcg/images/6/6f/LPE23-037-300.png/revision/latest?cb=20250212233830&path-prefix=es",
+    {
+     "type": "Talismán",
+     "rarity": "Mega Real",
+     "race": "Sin Raza"
+    }
+   ],
+   [
+    1023079,
+    "79",
+    "Posesión Mayor",
+    "https://static.wikia.nocookie.net/myl-tcg/images/3/3f/TKPE24-03-28.png/revision/latest?cb=20250919170650&path-prefix=es",
+    {
+     "type": "Talismán",
+     "rarity": "Mega Real",
+     "race": "Sin Raza"
+    }
+   ],
+   [
+    1023080,
+    "80",
+    "Jubokku",
+    "https://static.wikia.nocookie.net/myl-tcg/images/c/c5/Jubokko_by_Snoop.png/revision/latest?cb=20240831132151&path-prefix=es",
+    {
+     "type": "Tótem",
+     "rarity": "Mega Real",
+     "race": "Sin Raza"
+    }
+   ],
+   [
+    1023081,
+    "81",
+    "Sarcófago Profano",
+    "https://static.wikia.nocookie.net/myl-tcg/images/e/ed/EXPE-030-120.png/revision/latest?cb=20260117173447&path-prefix=es",
+    {
+     "type": "Oro",
+     "rarity": "Mega Real",
+     "race": "Sin Raza"
+    }
+   ],
+   [
+    1023082,
+    "82",
+    "Bafometh",
+    "https://static.wikia.nocookie.net/myl-tcg/images/3/3b/LPE23-038-300.png/revision/latest?cb=20250212233830&path-prefix=es",
+    {
+     "type": "Oro",
+     "rarity": "Mega Real",
+     "race": "Sin Raza"
+    }
+   ],
+   [
+    1023083,
+    "83",
+    "Forma Voladora",
+    "https://static.wikia.nocookie.net/myl-tcg/images/d/d1/TKPE24-26-28.png/revision/latest?cb=20250919170654&path-prefix=es",
+    {
+     "type": "Talismán",
+     "rarity": "Mega Real",
+     "race": "Sin Raza"
+    }
+   ],
+   [
+    1023084,
+    "84",
+    "H'ain",
+    "https://static.wikia.nocookie.net/myl-tcg/images/d/d4/ON_036_-_140.jpg/revision/latest?cb=20240425134806&path-prefix=es",
+    {
+     "type": "Talismán",
+     "rarity": "Mega Real",
+     "race": "Sin Raza"
+    }
+   ],
+   [
+    1023085,
+    "85",
+    "Sotz' Na",
+    "https://static.wikia.nocookie.net/myl-tcg/images/9/96/Sotz%27_Na_2.png/revision/latest?cb=20211020022713&path-prefix=es",
+    {
+     "type": "Talismán",
+     "rarity": "Mega Real",
+     "race": "Sin Raza"
+    }
+   ],
+   [
+    1023086,
+    "86",
+    "Ocelote del Templo",
+    "https://static.wikia.nocookie.net/myl-tcg/images/b/b3/GJ-227-236.png/revision/latest?cb=20251001031130&path-prefix=es",
+    {
+     "type": "Oro",
+     "rarity": "Mega Real",
+     "race": "Sin Raza"
+    }
+   ],
+   [
+    1023087,
+    "87",
+    "El Dorado",
+    "https://static.wikia.nocookie.net/myl-tcg/images/8/84/EXPE-060-120.png/revision/latest?cb=20260121225332&path-prefix=es",
+    {
+     "type": "Oro",
+     "rarity": "Mega Real",
+     "race": "Sin Raza"
+    }
+   ],
+   [
+    1023088,
+    "88",
+    "Rapto de Idunn",
+    "https://static.wikia.nocookie.net/myl-tcg/images/2/29/TKPE24-13-28.png/revision/latest?cb=20250919170646&path-prefix=es",
+    {
+     "type": "Talismán",
+     "rarity": "Mega Real",
+     "race": "Sin Raza"
+    }
+   ],
+   [
+    1023089,
+    "89",
+    "Asaltar Santuario",
+    "https://static.wikia.nocookie.net/myl-tcg/images/9/94/EXPE-073-120.png/revision/latest?cb=20260123011455&path-prefix=es",
+    {
+     "type": "Talismán",
+     "rarity": "Mega Real",
+     "race": "Sin Raza"
+    }
+   ],
+   [
+    1023090,
+    "90",
+    "Maelstrom",
+    "https://static.wikia.nocookie.net/myl-tcg/images/4/46/LPE23-048-300.png/revision/latest?cb=20250212233836&path-prefix=es",
+    {
+     "type": "Talismán",
+     "rarity": "Mega Real",
+     "race": "Sin Raza"
+    }
+   ],
+   [
+    1023091,
+    "91",
+    "Knarr",
+    "https://static.wikia.nocookie.net/myl-tcg/images/1/19/LPE23-094-300.png/revision/latest?cb=20250214153747&path-prefix=es",
+    {
+     "type": "Oro",
+     "rarity": "Mega Real",
+     "race": "Sin Raza"
+    }
+   ],
+   [
+    1023092,
+    "92",
+    "Armadura de Valkyria",
+    "https://static.wikia.nocookie.net/myl-tcg/images/a/aa/EXPE-080-120.png/revision/latest?cb=20260123133508&path-prefix=es",
+    {
+     "type": "Oro",
+     "rarity": "Mega Real",
+     "race": "Sin Raza"
+    }
+   ],
+   [
+    1023093,
+    "93",
+    "Nukewaza",
+    "https://static.wikia.nocookie.net/myl-tcg/images/7/7d/Nukewaza.jpg/revision/latest?cb=20210218201121&path-prefix=es",
+    {
+     "type": "Talismán",
+     "rarity": "Mega Real",
+     "race": "Sin Raza"
+    }
+   ],
+   [
+    1023094,
+    "94",
+    "Duelo en el Tejado",
+    "https://static.wikia.nocookie.net/myl-tcg/images/6/64/TKPE2-09-13.png/revision/latest?cb=20250917160514&path-prefix=es",
+    {
+     "type": "Talismán",
+     "rarity": "Mega Real",
+     "race": "Sin Raza"
+    }
+   ],
+   [
+    1023095,
+    "95",
+    "Shuai Jiao",
+    "https://static.wikia.nocookie.net/myl-tcg/images/0/04/DIN-129-192.png/revision/latest?cb=20241217110940&path-prefix=es",
+    {
+     "type": "Talismán",
+     "rarity": "Mega Real",
+     "race": "Sin Raza"
+    }
+   ],
+   [
+    1023096,
+    "96",
+    "Los Cinco Anillos",
+    "https://static.wikia.nocookie.net/myl-tcg/images/1/1a/Los_Cinco_Anillos_by_Chaman.jpg/revision/latest?cb=20230530090257&path-prefix=es",
+    {
+     "type": "Oro",
+     "rarity": "Mega Real",
+     "race": "Sin Raza"
+    }
+   ],
+   [
+    1023097,
+    "97",
+    "Sakura",
+    "https://static.wikia.nocookie.net/myl-tcg/images/0/00/Sakura_by_Cristian_Gonz%C3%A1lez.jpg/revision/latest?cb=20221204113525&path-prefix=es",
+    {
+     "type": "Oro",
+     "rarity": "Mega Real",
+     "race": "Sin Raza"
+    }
+   ],
+   [
+    1023098,
+    "98",
+    "Agravain",
+    "",
+    {
+     "type": "Aliado",
+     "rarity": "Real",
+     "race": "Caballero"
+    }
+   ],
+   [
+    1023099,
+    "99",
+    "Monstruo del Lago",
+    "",
+    {
+     "type": "Aliado",
+     "rarity": "Real",
+     "race": "Dragón"
+    }
+   ],
+   [
+    1023100,
+    "100",
+    "Caballo Pesadilla",
+    "",
+    {
+     "type": "Aliado",
+     "rarity": "Real",
+     "race": "Faerie"
+    }
+   ],
+   [
+    1023101,
+    "101",
+    "Amazonas",
+    "https://static.wikia.nocookie.net/myl-tcg/images/a/a5/LPE4-101-320.png/revision/latest?cb=20251126034120&path-prefix=es",
+    {
+     "type": "Aliado",
+     "rarity": "Real",
+     "race": "Caballero"
+    }
+   ],
+   [
+    1023102,
+    "102",
+    "Llamada Féerica",
+    "https://static.wikia.nocookie.net/myl-tcg/images/d/d1/LPE4-102-320.png/revision/latest?cb=20251126034122&path-prefix=es",
+    {
+     "type": "Talismán",
+     "rarity": "Real",
+     "race": "Sin Raza"
+    }
+   ],
+   [
+    1023103,
+    "103",
+    "Lámpara Mágica",
+    "https://static.wikia.nocookie.net/myl-tcg/images/4/4c/LPE4-103-320.png/revision/latest?cb=20251126034122&path-prefix=es",
+    {
+     "type": "Oro",
+     "rarity": "Real",
+     "race": "Sin Raza"
+    }
+   ],
+   [
+    1023104,
+    "104",
+    "Falso Grial",
+    "",
+    {
+     "type": "Oro",
+     "rarity": "Real",
+     "race": "Sin Raza"
+    }
+   ],
+   [
+    1023105,
+    "105",
+    "Brunor",
+    "https://static.wikia.nocookie.net/myl-tcg/images/9/9d/MPA-19-18.png/revision/latest?cb=20250824025614&path-prefix=es",
+    {
+     "type": "Aliado",
+     "rarity": "Real",
+     "race": "Caballero"
+    }
+   ],
+   [
+    1023106,
+    "106",
+    "Avalon",
+    "https://static.wikia.nocookie.net/myl-tcg/images/6/62/MPA-00-18.png/revision/latest?cb=20250824025608&path-prefix=es",
+    {
+     "type": "Tótem",
+     "rarity": "Real",
+     "race": "Sin Raza"
+    }
+   ],
+   [
+    1023107,
+    "107",
+    "Wyvern Negro",
+    "https://static.wikia.nocookie.net/myl-tcg/images/4/43/MPA-04-18.png/revision/latest?cb=20250824025610&path-prefix=es",
+    {
+     "type": "Aliado",
+     "rarity": "Real",
+     "race": "Dragón"
+    }
+   ],
+   [
+    1023108,
+    "108",
+    "Morgause",
+    "https://static.wikia.nocookie.net/myl-tcg/images/e/e8/MPA-08-18.png/revision/latest?cb=20250824025611&path-prefix=es",
+    {
+     "type": "Aliado",
+     "rarity": "Real",
+     "race": "Faerie"
+    }
+   ],
+   [
+    1023109,
+    "109",
+    "Dragón Rojo",
+    "https://static.wikia.nocookie.net/myl-tcg/images/f/ff/AP-80-180_C.png/revision/latest?cb=20240623140919&path-prefix=es",
+    {
+     "type": "Aliado",
+     "rarity": "Real",
+     "race": "Dragón"
+    }
+   ],
+   [
+    1023110,
+    "110",
+    "Fionn",
+    "",
+    {
+     "type": "Aliado",
+     "rarity": "Real",
+     "race": "Cazador"
+    }
+   ],
+   [
+    1023111,
+    "111",
+    "Colmillo Sangriento",
+    "https://static.wikia.nocookie.net/myl-tcg/images/a/aa/LPE4-111-320.png/revision/latest?cb=20260216024402&path-prefix=es",
+    {
+     "type": "Aliado",
+     "rarity": "Real",
+     "race": "Licántropo"
+    }
+   ],
+   [
+    1023112,
+    "112",
+    "Nachzehrer",
+    "https://static.wikia.nocookie.net/myl-tcg/images/f/ff/LPE4-112-320.png/revision/latest?cb=20251126034122&path-prefix=es",
+    {
+     "type": "Aliado",
+     "rarity": "Real",
+     "race": "Vampiro"
+    }
+   ],
+   [
+    1023113,
+    "113",
+    "Cazar Vampiro",
+    "",
+    {
+     "type": "Talismán",
+     "rarity": "Real",
+     "race": "Sin Raza"
+    }
+   ],
+   [
+    1023114,
+    "114",
+    "Colgante Impío",
+    "https://static.wikia.nocookie.net/myl-tcg/images/4/4f/LPE4-114-320.png/revision/latest?cb=20260218003952&path-prefix=es",
+    {
+     "type": "Oro",
+     "rarity": "Real",
+     "race": "Sin Raza"
+    }
+   ],
+   [
+    1023115,
+    "115",
+    "Máscara de Jade",
+    "https://static.wikia.nocookie.net/myl-tcg/images/8/8f/Mascara_de_jade.png/revision/latest?cb=20201019070007&path-prefix=es",
+    {
+     "type": "Talismán",
+     "rarity": "Real",
+     "race": "Sin Raza"
+    }
+   ],
+   [
+    1023116,
+    "116",
+    "Báculo",
+    "https://static.wikia.nocookie.net/myl-tcg/images/6/6c/LPE4-116-320.png/revision/latest?cb=20251126034122&path-prefix=es",
+    {
+     "type": "Oro",
+     "rarity": "Real",
+     "race": "Sin Raza"
+    }
+   ],
+   [
+    1023117,
+    "117",
+    "Las Lilim",
+    "https://static.wikia.nocookie.net/myl-tcg/images/4/42/HPE-07-21.png/revision/latest?cb=20250715200631&path-prefix=es",
+    {
+     "type": "Aliado",
+     "rarity": "Real",
+     "race": "Vampiro"
+    }
+   ],
+   [
+    1023118,
+    "118",
+    "Mary Bradbury",
+    "https://static.wikia.nocookie.net/myl-tcg/images/0/09/MPS_19-18.png/revision/latest?cb=20250323211604&path-prefix=es",
+    {
+     "type": "Aliado",
+     "rarity": "Real",
+     "race": "Cazador"
+    }
+   ],
+   [
+    1023119,
+    "119",
+    "Gran Coyote",
+    "https://static.wikia.nocookie.net/myl-tcg/images/f/f9/Gran_Coyote_by_Luis_Inzunza.jpg/revision/latest?cb=20250927030356&path-prefix=es",
+    {
+     "type": "Aliado",
+     "rarity": "Real",
+     "race": "Licántropo"
+    }
+   ],
+   [
+    1023120,
+    "120",
+    "Salem",
+    "https://static.wikia.nocookie.net/myl-tcg/images/e/ef/DGO-016-200.png/revision/latest?cb=20250324124106&path-prefix=es",
+    {
+     "type": "Tótem",
+     "rarity": "Real",
+     "race": "Sin Raza"
+    }
+   ],
+   [
+    1023121,
+    "121",
+    "Tormenta de Sangre",
+    "https://static.wikia.nocookie.net/myl-tcg/images/d/d5/TKPE24-25-28.png/revision/latest?cb=20250919170653&path-prefix=es",
+    {
+     "type": "Talismán",
+     "rarity": "Real",
+     "race": "Sin Raza"
+    }
+   ],
+   [
+    1023122,
+    "122",
+    "Sasquatch",
+    "",
+    {
+     "type": "Aliado",
+     "rarity": "Real",
+     "race": "Bestia"
+    }
+   ],
+   [
+    1023123,
+    "123",
+    "Iktomi",
+    "",
+    {
+     "type": "Aliado",
+     "rarity": "Real",
+     "race": "Chamán"
+    }
+   ],
+   [
+    1023124,
+    "124",
+    "Defensor Iroqués",
+    "",
+    {
+     "type": "Aliado",
+     "rarity": "Real",
+     "race": "Guerrero"
+    }
+   ],
+   [
+    1023125,
+    "125",
+    "Forma de Oso",
+    "",
+    {
+     "type": "Talismán",
+     "rarity": "Real",
+     "race": "Sin Raza"
+    }
+   ],
+   [
+    1023126,
+    "126",
+    "Tomahawk",
+    "",
+    {
+     "type": "Arma",
+     "rarity": "Real",
+     "race": "Sin Raza"
+    }
+   ],
+   [
+    1023127,
+    "127",
+    "Acihuatl",
+    "https://static.wikia.nocookie.net/myl-tcg/images/b/b3/Acihuatl.jpg/revision/latest?cb=20210103223325&path-prefix=es",
+    {
+     "type": "Aliado",
+     "rarity": "Real",
+     "race": "Bestia"
+    }
+   ],
+   [
+    1023128,
+    "128",
+    "Cihuate Teotl",
+    "https://static.wikia.nocookie.net/myl-tcg/images/5/59/Cihuate_Teotl_2.png/revision/latest?cb=20211021005035&path-prefix=es",
+    {
+     "type": "Aliado",
+     "rarity": "Real",
+     "race": "Guerrero"
+    }
+   ],
+   [
+    1023129,
+    "129",
+    "K' Ak' Na",
+    "https://static.wikia.nocookie.net/myl-tcg/images/d/d5/K%27_Ak%27_Na_2.png/revision/latest?cb=20211020021707&path-prefix=es",
+    {
+     "type": "Talismán",
+     "rarity": "Real",
+     "race": "Sin Raza"
+    }
+   ],
+   [
+    1023130,
+    "130",
+    "Tzolkin",
+    "https://static.wikia.nocookie.net/myl-tcg/images/b/ba/Tzolkin_2.png/revision/latest?cb=20211021025416&path-prefix=es",
+    {
+     "type": "Oro",
+     "rarity": "Real",
+     "race": "Sin Raza"
+    }
+   ],
+   [
+    1023131,
+    "131",
+    "Forma de Jaguar",
+    "https://static.wikia.nocookie.net/myl-tcg/images/2/24/T%C3%B3tem_de_Jaguar.png/revision/latest?cb=20211020034633&path-prefix=es",
+    {
+     "type": "Talismán",
+     "rarity": "Real",
+     "race": "Sin Raza"
+    }
+   ],
+   [
+    1023132,
+    "132",
+    "Oro de los Césares",
+    "https://static.wikia.nocookie.net/myl-tcg/images/1/11/MPC-15-18.png/revision/latest?cb=20250706045707&path-prefix=es",
+    {
+     "type": "Oro",
+     "rarity": "Real",
+     "race": "Sin Raza"
+    }
+   ],
+   [
+    1023133,
+    "133",
+    "Tótem del Pájaro de Trueno",
+    "https://static.wikia.nocookie.net/myl-tcg/images/7/78/TKPE1-10-13.png/revision/latest?cb=20250914231726&path-prefix=es",
+    {
+     "type": "Tótem",
+     "rarity": "Real",
+     "race": "Sin Raza"
+    }
+   ],
+   [
+    1023134,
+    "134",
+    "Skeljungur",
+    "",
+    {
+     "type": "Aliado",
+     "rarity": "Real",
+     "race": "Abominación"
+    }
+   ],
+   [
+    1023135,
+    "135",
+    "Rognvald Ragnarsson",
+    "",
+    {
+     "type": "Aliado",
+     "rarity": "Real",
+     "race": "Bárbaro"
+    }
+   ],
+   [
+    1023136,
+    "136",
+    "Alcis",
+    "https://static.wikia.nocookie.net/myl-tcg/images/7/7f/LPE4-136-320.png/revision/latest?cb=20251126034122&path-prefix=es",
+    {
+     "type": "Aliado",
+     "rarity": "Real",
+     "race": "Dios"
+    }
+   ],
+   [
+    1023137,
+    "137",
+    "Tributo a los Alcis",
+    "",
+    {
+     "type": "Talismán",
+     "rarity": "Real",
+     "race": "Sin Raza"
+    }
+   ],
+   [
+    1023138,
+    "138",
+    "Langskib",
+    "",
+    {
+     "type": "Oro",
+     "rarity": "Real",
+     "race": "Sin Raza"
+    }
+   ],
+   [
+    1023139,
+    "139",
+    "Vikingo",
+    "https://static.wikia.nocookie.net/myl-tcg/images/e/ea/LPE4-139-320.png/revision/latest?cb=20251126034122&path-prefix=es",
+    {
+     "type": "Aliado",
+     "rarity": "Real",
+     "race": "Bárbaro"
+    }
+   ],
+   [
+    1023140,
+    "140",
+    "Rollo",
+    "https://static.wikia.nocookie.net/myl-tcg/images/1/16/LPE23-155-300.png/revision/latest?cb=20250215003521&path-prefix=es",
+    {
+     "type": "Aliado",
+     "rarity": "Real",
+     "race": "Bárbaro"
+    }
+   ],
+   [
+    1023141,
+    "141",
+    "Magni",
+    "https://static.wikia.nocookie.net/myl-tcg/images/a/a5/LPE4-141-320.png/revision/latest?cb=20251126034123&path-prefix=es",
+    {
+     "type": "Aliado",
+     "rarity": "Real",
+     "race": "Dios"
+    }
+   ],
+   [
+    1023142,
+    "142",
+    "Codex Runicus",
+    "https://static.wikia.nocookie.net/myl-tcg/images/3/35/Codex_Runicus.jpg/revision/latest?cb=20210125064949&path-prefix=es",
+    {
+     "type": "Oro",
+     "rarity": "Real",
+     "race": "Sin Raza"
+    }
+   ],
+   [
+    1023143,
+    "143",
+    "Caverna de Loki",
+    "",
+    {
+     "type": "Tótem",
+     "rarity": "Real",
+     "race": "Sin Raza"
+    }
+   ],
+   [
+    1023144,
+    "144",
+    "La Saga de Volsung",
+    "https://static.wikia.nocookie.net/myl-tcg/images/8/8f/MPV-00-18.png/revision/latest?cb=20250708165657&path-prefix=es",
+    {
+     "type": "Oro",
+     "rarity": "Real",
+     "race": "Sin Raza"
+    }
+   ],
+   [
+    1023145,
+    "145",
+    "Sangre de Dragón",
+    "https://static.wikia.nocookie.net/myl-tcg/images/e/ed/MPV-11-18.png/revision/latest?cb=20250708165658&path-prefix=es",
+    {
+     "type": "Talismán",
+     "rarity": "Real",
+     "race": "Sin Raza"
+    }
+   ],
+   [
+    1023146,
+    "146",
+    "Emisario Budista",
+    "",
+    {
+     "type": "Aliado",
+     "rarity": "Real",
+     "race": "Campeón"
+    }
+   ],
+   [
+    1023147,
+    "147",
+    "Amanozako",
+    "",
+    {
+     "type": "Aliado",
+     "rarity": "Real",
+     "race": "Kami"
+    }
+   ],
+   [
+    1023148,
+    "148",
+    "Mazu",
+    "",
+    {
+     "type": "Aliado",
+     "rarity": "Real",
+     "race": "Xian"
+    }
+   ],
+   [
+    1023149,
+    "149",
+    "Buda Tathagata",
+    "https://static.wikia.nocookie.net/myl-tcg/images/3/32/MPO-06-18.png/revision/latest?cb=20250904013430&path-prefix=es",
+    {
+     "type": "Aliado",
+     "rarity": "Real",
+     "race": "Kami"
+    }
+   ],
+   [
+    1023150,
+    "150",
+    "Zazen",
+    "",
+    {
+     "type": "Talismán",
+     "rarity": "Real",
+     "race": "Sin Raza"
+    }
+   ],
+   [
+    1023151,
+    "151",
+    "Hamsa",
+    "",
+    {
+     "type": "Oro",
+     "rarity": "Real",
+     "race": "Sin Raza"
+    }
+   ],
+   [
+    1023152,
+    "152",
+    "Miyamoto Musashi",
+    "https://static.wikia.nocookie.net/myl-tcg/images/2/28/Miyamoto_Musashi_by_Genzo.jpg/revision/latest?cb=20230530080143&path-prefix=es",
+    {
+     "type": "Aliado",
+     "rarity": "Real",
+     "race": "Campeón"
+    }
+   ],
+   [
+    1023153,
+    "153",
+    "Fu",
+    "https://static.wikia.nocookie.net/myl-tcg/images/8/8d/Byakko_by_Sol_Devia.png/revision/latest?cb=20240619175116&path-prefix=es",
+    {
+     "type": "Aliado",
+     "rarity": "Real",
+     "race": "Criaturas"
+    }
+   ],
+   [
+    1023154,
+    "154",
+    "Susano Wa",
+    "https://static.wikia.nocookie.net/myl-tcg/images/0/0b/LPE4-154-320.png/revision/latest?cb=20251126034123&path-prefix=es",
+    {
+     "type": "Aliado",
+     "rarity": "Real",
+     "race": "Kami"
+    }
+   ],
+   [
+    1023155,
+    "155",
+    "He Xian Gu",
+    "https://static.wikia.nocookie.net/myl-tcg/images/0/0e/He_Xian_Gu.jpg/revision/latest?cb=20210208010247&path-prefix=es",
+    {
+     "type": "Aliado",
+     "rarity": "Real",
+     "race": "Xian"
+    }
+   ],
+   [
+    1023156,
+    "156",
+    "Calabaza del Inmortal",
+    "https://static.wikia.nocookie.net/myl-tcg/images/4/42/Calabaza_del_Inmortal.jpg/revision/latest?cb=20210222073348&path-prefix=es",
+    {
+     "type": "Oro",
+     "rarity": "Real",
+     "race": "Sin Raza"
+    }
+   ],
+   [
+    1023157,
+    "157",
+    "Demonios Araña",
+    "https://static.wikia.nocookie.net/myl-tcg/images/5/5f/MPO-10-18.png/revision/latest?cb=20250904013431&path-prefix=es",
+    {
+     "type": "Talismán",
+     "rarity": "Real",
+     "race": "Sin Raza"
+    }
+   ],
+   [
+    1023158,
+    "158",
+    "Cernunno",
+    "https://static.wikia.nocookie.net/myl-tcg/images/6/6e/Cernunno_by_Waldo_Retamales.png/revision/latest?cb=20210113235352&path-prefix=es",
+    {
+     "type": "Aliado",
+     "rarity": "Real",
+     "race": "Faerie"
+    }
+   ],
+   [
+    1023159,
+    "159",
+    "Oberon",
+    "https://static.wikia.nocookie.net/myl-tcg/images/2/22/CRPE3-34-36.png/revision/latest?cb=20251008201909&path-prefix=es",
+    {
+     "type": "Aliado",
+     "rarity": "Real",
+     "race": "Faerie"
+    }
+   ],
+   [
+    1023160,
+    "160",
+    "Titania",
+    "https://static.wikia.nocookie.net/myl-tcg/images/a/a3/Titania_CRPB.png/revision/latest?cb=20221111202436&path-prefix=es",
+    {
+     "type": "Aliado",
+     "rarity": "Real",
+     "race": "Faerie"
+    }
+   ],
+   [
+    1023161,
+    "161",
+    "Artegall",
+    "https://static.wikia.nocookie.net/myl-tcg/images/2/27/LBPE24-01-21.png/revision/latest?cb=20251105034215&path-prefix=es",
+    {
+     "type": "Aliado",
+     "rarity": "Real",
+     "race": "Caballero"
+    }
+   ],
+   [
+    1023162,
+    "162",
+    "Sigurd",
+    "https://static.wikia.nocookie.net/myl-tcg/images/1/1e/CRPE3-04-36.png/revision/latest?cb=20251008201912&path-prefix=es",
+    {
+     "type": "Aliado",
+     "rarity": "Real",
+     "race": "Caballero"
+    }
+   ],
+   [
+    1023163,
+    "163",
+    "Beowulf",
+    "https://static.wikia.nocookie.net/myl-tcg/images/1/17/CRPE3-08-36.png/revision/latest?cb=20251008201911&path-prefix=es",
+    {
+     "type": "Aliado",
+     "rarity": "Real",
+     "race": "Caballero"
+    }
+   ],
+   [
+    1023164,
+    "164",
+    "Y Ddraig Goch",
+    "https://static.wikia.nocookie.net/myl-tcg/images/9/97/MPA-05-18.png/revision/latest?cb=20250824025610&path-prefix=es",
+    {
+     "type": "Aliado",
+     "rarity": "Real",
+     "race": "Dragón"
+    }
+   ],
+   [
+    1023165,
+    "165",
+    "Quetzalcoatl",
+    "https://static.wikia.nocookie.net/myl-tcg/images/4/4c/CRPE3-21-36.png/revision/latest?cb=20251008201910&path-prefix=es",
+    {
+     "type": "Aliado",
+     "rarity": "Real",
+     "race": "Dragón"
+    }
+   ],
+   [
+    1023166,
+    "166",
+    "Aliento Ardiente",
+    "https://static.wikia.nocookie.net/myl-tcg/images/c/c1/LPE23-029-300.png/revision/latest?cb=20250212233829&path-prefix=es",
+    {
+     "type": "Talismán",
+     "rarity": "Real",
+     "race": "Sin Raza"
+    }
+   ],
+   [
+    1023167,
+    "167",
+    "Fresno Yggdrasil",
+    "https://static.wikia.nocookie.net/myl-tcg/images/1/14/LPE23-030-300.png/revision/latest?cb=20250212233829&path-prefix=es",
+    {
+     "type": "Tótem",
+     "rarity": "Real",
+     "race": "Sin Raza"
+    }
+   ],
+   [
+    1023168,
+    "168",
+    "Botín Templario",
+    "https://static.wikia.nocookie.net/myl-tcg/images/d/d6/LPE23-033-300.png/revision/latest?cb=20250212233831&path-prefix=es",
+    {
+     "type": "Oro",
+     "rarity": "Real",
+     "race": "Sin Raza"
+    }
+   ],
+   [
+    1023169,
+    "169",
+    "Fruto Sagrado",
+    "https://static.wikia.nocookie.net/myl-tcg/images/6/62/Fruto_Sagrado_by_Waldo_Retamales.png/revision/latest?cb=20250823043634&path-prefix=es",
+    {
+     "type": "Oro",
+     "rarity": "Real",
+     "race": "Sin Raza"
+    }
+   ],
+   [
+    1023170,
+    "170",
+    "Abramelin el Mago",
+    "https://static.wikia.nocookie.net/myl-tcg/images/3/31/LBPE24-05-21.png/revision/latest?cb=20251105034215&path-prefix=es",
+    {
+     "type": "Aliado",
+     "rarity": "Real",
+     "race": "Cazador"
+    }
+   ],
+   [
+    1023171,
+    "171",
+    "Dhampir",
+    "https://static.wikia.nocookie.net/myl-tcg/images/8/81/Dhampir_IM.jpg/revision/latest?cb=20210612185230&path-prefix=es",
+    {
+     "type": "Aliado",
+     "rarity": "Real",
+     "race": "Cazador"
+    }
+   ],
+   [
+    1023172,
+    "172",
+    "Samuel Parris",
+    "https://static.wikia.nocookie.net/myl-tcg/images/6/62/DGO-055-200.png/revision/latest?cb=20250324125207&path-prefix=es",
+    {
+     "type": "Aliado",
+     "rarity": "Real",
+     "race": "Cazador"
+    }
+   ],
+   [
+    1023173,
+    "173",
+    "Cerdo Calavera",
+    "https://static.wikia.nocookie.net/myl-tcg/images/d/d4/HPE-06-21.png/revision/latest?cb=20250715200631&path-prefix=es",
+    {
+     "type": "Aliado",
+     "rarity": "Real",
+     "race": "Licántropo"
+    }
+   ],
+   [
+    1023174,
+    "174",
+    "Neuri",
+    "https://static.wikia.nocookie.net/myl-tcg/images/d/d6/LPE23-036-300.png/revision/latest?cb=20250212233831&path-prefix=es",
+    {
+     "type": "Aliado",
+     "rarity": "Real",
+     "race": "Licántropo"
+    }
+   ],
+   [
+    1023175,
+    "175",
+    "Bultungin",
+    "https://static.wikia.nocookie.net/myl-tcg/images/d/db/EXPE-024-120.png/revision/latest?cb=20260117152937&path-prefix=es",
+    {
+     "type": "Aliado",
+     "rarity": "Real",
+     "race": "Licántropo"
+    }
+   ],
+   [
+    1023176,
+    "176",
+    "Lycaón",
+    "https://static.wikia.nocookie.net/myl-tcg/images/0/04/Lycaon.png/revision/latest?cb=20200712051354&path-prefix=es",
+    {
+     "type": "Aliado",
+     "rarity": "Real",
+     "race": "Licántropo"
+    }
+   ],
+   [
+    1023177,
+    "177",
+    "Carmilla",
+    "https://static.wikia.nocookie.net/myl-tcg/images/0/06/LPE23-068-300.png/revision/latest?cb=20240102012725&path-prefix=es",
+    {
+     "type": "Aliado",
+     "rarity": "Real",
+     "race": "Vampiro"
+    }
+   ],
+   [
+    1023178,
+    "178",
+    "Moroi",
+    "https://static.wikia.nocookie.net/myl-tcg/images/5/59/LPE23-035-300.png/revision/latest?cb=20250212233831&path-prefix=es",
+    {
+     "type": "Aliado",
+     "rarity": "Real",
+     "race": "Vampiro"
+    }
+   ],
+   [
+    1023179,
+    "179",
+    "Juicios de Salem",
+    "https://static.wikia.nocookie.net/myl-tcg/images/b/b9/MPS_10-18.png/revision/latest?cb=20250323184704&path-prefix=es",
+    {
+     "type": "Talismán",
+     "rarity": "Real",
+     "race": "Sin Raza"
+    }
+   ],
+   [
+    1023180,
+    "180",
+    "Mosquete Puritano",
+    "https://static.wikia.nocookie.net/myl-tcg/images/2/2b/PI-221-240.jpg/revision/latest?cb=20211029141930&path-prefix=es",
+    {
+     "type": "Arma",
+     "rarity": "Real",
+     "race": "Sin Raza"
+    }
+   ],
+   [
+    1023181,
+    "181",
+    "Grimorio Sacro",
+    "https://static.wikia.nocookie.net/myl-tcg/images/9/9b/LBPE24-08-21.png/revision/latest?cb=20251105034217&path-prefix=es",
+    {
+     "type": "Oro",
+     "rarity": "Real",
+     "race": "Sin Raza"
+    }
+   ],
+   [
+    1023182,
+    "182",
+    "Cortadora",
+    "https://static.wikia.nocookie.net/myl-tcg/images/7/71/LPE23-138-300.png/revision/latest?cb=20250215002250&path-prefix=es",
+    {
+     "type": "Aliado",
+     "rarity": "Real",
+     "race": "Bestia"
+    }
+   ],
+   [
+    1023183,
+    "183",
+    "Ixpuxtequi",
+    "https://static.wikia.nocookie.net/myl-tcg/images/8/87/HPE-09-21.png/revision/latest?cb=20250715200631&path-prefix=es",
+    {
+     "type": "Aliado",
+     "rarity": "Real",
+     "race": "Bestia"
+    }
+   ],
+   [
+    1023184,
+    "184",
+    "Atotolin",
+    "https://static.wikia.nocookie.net/myl-tcg/images/0/0b/LBPE24-09-21.png/revision/latest?cb=20251105034216&path-prefix=es",
+    {
+     "type": "Aliado",
+     "rarity": "Real",
+     "race": "Bestia"
+    }
+   ],
+   [
+    1023185,
+    "185",
+    "Xólotl Huetzi",
+    "https://static.wikia.nocookie.net/myl-tcg/images/9/99/HPE-10-21.png/revision/latest?cb=20250715200631&path-prefix=es",
+    {
+     "type": "Aliado",
+     "rarity": "Real",
+     "race": "Chamán"
+    }
+   ],
+   [
+    1023186,
+    "186",
+    "Kuyén",
+    "https://static.wikia.nocookie.net/myl-tcg/images/d/db/MPC-05-18.png/revision/latest?cb=20250706045704&path-prefix=es",
+    {
+     "type": "Aliado",
+     "rarity": "Real",
+     "race": "Chamán"
+    }
+   ],
+   [
+    1023187,
+    "187",
+    "Metztli",
+    "https://static.wikia.nocookie.net/myl-tcg/images/3/30/LBPE24-10-21.png/revision/latest?cb=20251105034217&path-prefix=es",
+    {
+     "type": "Aliado",
+     "rarity": "Real",
+     "race": "Chamán"
+    }
+   ],
+   [
+    1023188,
+    "188",
+    "Brujo de Salamanca",
+    "https://static.wikia.nocookie.net/myl-tcg/images/e/e6/EXPE-044-120.png/revision/latest?cb=20260120001022&path-prefix=es",
+    {
+     "type": "Aliado",
+     "rarity": "Real",
+     "race": "Chamán"
+    }
+   ],
+   [
+    1023189,
+    "189",
+    "Guardián del Sol",
+    "https://static.wikia.nocookie.net/myl-tcg/images/8/87/MPC-06-18.png/revision/latest?cb=20250706045704&path-prefix=es",
+    {
+     "type": "Aliado",
+     "rarity": "Real",
+     "race": "Chamán"
+    }
+   ],
+   [
+    1023190,
+    "190",
+    "Alto César",
+    "https://static.wikia.nocookie.net/myl-tcg/images/d/d0/MPC-07-18.png/revision/latest?cb=20250706045704&path-prefix=es",
+    {
+     "type": "Aliado",
+     "rarity": "Real",
+     "race": "Guerrero"
+    }
+   ],
+   [
+    1023191,
+    "191",
+    "Toki Butahue",
+    "https://static.wikia.nocookie.net/myl-tcg/images/6/64/MPC-09-18.png/revision/latest?cb=20250706045705&path-prefix=es",
+    {
+     "type": "Aliado",
+     "rarity": "Real",
+     "race": "Guerrero"
+    }
+   ],
+   [
+    1023192,
+    "192",
+    "Taranis",
+    "https://static.wikia.nocookie.net/myl-tcg/images/6/62/CRPE4-066-117.png/revision/latest?cb=20250628160037&path-prefix=es",
+    {
+     "type": "Aliado",
+     "rarity": "Real",
+     "race": "Guerrero"
+    }
+   ],
+   [
+    1023193,
+    "193",
+    "Huaraka",
+    "https://static.wikia.nocookie.net/myl-tcg/images/6/66/EXPE-048-120.png/revision/latest?cb=20260120005318&path-prefix=es",
+    {
+     "type": "Arma",
+     "rarity": "Real",
+     "race": "Sin Raza"
+    }
+   ],
+   [
+    1023194,
+    "194",
+    "Araña Troll",
+    "https://static.wikia.nocookie.net/myl-tcg/images/6/68/LPE23-047-300.png/revision/latest?cb=20250212233836&path-prefix=es",
+    {
+     "type": "Aliado",
+     "rarity": "Real",
+     "race": "Abominación"
+    }
+   ],
+   [
+    1023195,
+    "195",
+    "Fafnir",
+    "https://static.wikia.nocookie.net/myl-tcg/images/9/9f/IM-22-30_B.png/revision/latest?cb=20250223132447&path-prefix=es",
+    {
+     "type": "Aliado",
+     "rarity": "Real",
+     "race": "Abominación"
+    }
+   ],
+   [
+    1023196,
+    "196",
+    "Bruja Lobo",
+    "https://static.wikia.nocookie.net/myl-tcg/images/e/eb/MPV-02-18.png/revision/latest?cb=20250708165657&path-prefix=es",
+    {
+     "type": "Aliado",
+     "rarity": "Real",
+     "race": "Abominación"
+    }
+   ],
+   [
+    1023197,
+    "197",
+    "Brunnmigi",
+    "https://static.wikia.nocookie.net/myl-tcg/images/4/42/EXPE-062-120.png/revision/latest?cb=20260121231330&path-prefix=es",
+    {
+     "type": "Aliado",
+     "rarity": "Real",
+     "race": "Abominación"
+    }
+   ],
+   [
+    1023198,
+    "198",
+    "Sigurd Ring",
+    "https://static.wikia.nocookie.net/myl-tcg/images/6/68/MPV-04-18.png/revision/latest?cb=20250708165657&path-prefix=es",
+    {
+     "type": "Aliado",
+     "rarity": "Real",
+     "race": "Bárbaro"
+    }
+   ],
+   [
+    1023199,
+    "199",
+    "Signy",
+    "https://static.wikia.nocookie.net/myl-tcg/images/e/ec/Signy.png/revision/latest?cb=20210608185216&path-prefix=es",
+    {
+     "type": "Aliado",
+     "rarity": "Real",
+     "race": "Bárbaro"
+    }
+   ],
+   [
+    1023200,
+    "200",
+    "Volsung",
+    "https://static.wikia.nocookie.net/myl-tcg/images/5/55/MPV-19-18.png/revision/latest?cb=20250708165655&path-prefix=es",
+    {
+     "type": "Aliado",
+     "rarity": "Real",
+     "race": "Bárbaro"
+    }
+   ],
+   [
+    1023201,
+    "201",
+    "Ivar Ragnarsson",
+    "https://static.wikia.nocookie.net/myl-tcg/images/7/78/EXPE-066-120.png/revision/latest?cb=20260122022434&path-prefix=es",
+    {
+     "type": "Aliado",
+     "rarity": "Real",
+     "race": "Bárbaro"
+    }
+   ],
+   [
+    1023202,
+    "202",
+    "Wotán",
+    "https://static.wikia.nocookie.net/myl-tcg/images/9/97/LPE23-045-300.png/revision/latest?cb=20250212233836&path-prefix=es",
+    {
+     "type": "Aliado",
+     "rarity": "Real",
+     "race": "Dios"
+    }
+   ],
+   [
+    1023203,
+    "203",
+    "Loke",
+    "https://static.wikia.nocookie.net/myl-tcg/images/5/5d/LPE23-046-300.png/revision/latest?cb=20250212233836&path-prefix=es",
+    {
+     "type": "Aliado",
+     "rarity": "Real",
+     "race": "Dios"
+    }
+   ],
+   [
+    1023204,
+    "204",
+    "Modra",
+    "https://static.wikia.nocookie.net/myl-tcg/images/4/43/HPE-15-21.png/revision/latest?cb=20250715200633&path-prefix=es",
+    {
+     "type": "Aliado",
+     "rarity": "Real",
+     "race": "Dios"
+    }
+   ],
+   [
+    1023205,
+    "205",
+    "Gram",
+    "https://static.wikia.nocookie.net/myl-tcg/images/a/a3/MPV-13-18.png/revision/latest?cb=20250708165700&path-prefix=es",
+    {
+     "type": "Arma",
+     "rarity": "Real",
+     "race": "Sin Raza"
+    }
+   ],
+   [
+    1023206,
+    "206",
+    "Hwarang",
+    "https://static.wikia.nocookie.net/myl-tcg/images/2/2f/Carlos_Semper_Hwarang.jpg/revision/latest?cb=20210713024745&path-prefix=es",
+    {
+     "type": "Aliado",
+     "rarity": "Real",
+     "race": "Campeón"
+    }
+   ],
+   [
+    1023207,
+    "207",
+    "Yoritomo",
+    "https://api.myl.cl/static/cards/112/051.png",
+    {
+     "type": "Aliado",
+     "rarity": "Real",
+     "race": "Campeón"
+    }
+   ],
+   [
+    1023208,
+    "208",
+    "Huanglong",
+    "https://static.wikia.nocookie.net/myl-tcg/images/e/ef/Huanglong_by_Luis_Salas.jpg/revision/latest?cb=20250830194132&path-prefix=es",
+    {
+     "type": "Aliado",
+     "rarity": "Real",
+     "race": "Criaturas"
+    }
+   ],
+   [
+    1023209,
+    "209",
+    "Futakuchi-onna",
+    "https://static.wikia.nocookie.net/myl-tcg/images/2/20/Futakuchi_onna_by_Franxo.png/revision/latest?cb=20240827151659&path-prefix=es",
+    {
+     "type": "Aliado",
+     "rarity": "Real",
+     "race": "Criaturas"
+    }
+   ],
+   [
+    1023210,
+    "210",
+    "Shenshu y Yulü",
+    "https://static.wikia.nocookie.net/myl-tcg/images/a/a4/EXPE-101-120.png/revision/latest?cb=20260126155228&path-prefix=es",
+    {
+     "type": "Aliado",
+     "rarity": "Real",
+     "race": "Xian"
+    }
+   ],
+   [
+    1023211,
+    "211",
+    "Dalai Lama",
+    "https://static.wikia.nocookie.net/myl-tcg/images/1/11/LPE23-108-300.png/revision/latest?cb=20250215002253&path-prefix=es",
+    {
+     "type": "Aliado",
+     "rarity": "Real",
+     "race": "Xian"
+    }
+   ],
+   [
+    1023212,
+    "212",
+    "Niú Kànzhe Cǎodì",
+    "https://static.wikia.nocookie.net/myl-tcg/images/6/64/Ni%C3%BA_K%C3%A0nzhe_C%C7%8Eod%C3%AC_by_Mat%C3%ADas_Novoa.png/revision/latest?cb=20250908173934&path-prefix=es",
+    {
+     "type": "Talismán",
+     "rarity": "Real",
+     "race": "Sin Raza"
+    }
+   ],
+   [
+    1023213,
+    "213",
+    "Lǎohǔ Qiánfúzhe",
+    "https://static.wikia.nocookie.net/myl-tcg/images/0/07/L%C7%8Eoh%C7%94_Qi%C3%A1nf%C3%BAzhe_by_Mat%C3%ADas_Novoa.png/revision/latest?cb=20250908173938&path-prefix=es",
+    {
+     "type": "Talismán",
+     "rarity": "Real",
+     "race": "Sin Raza"
+    }
+   ],
+   [
+    1023214,
+    "214",
+    "Qĩnglóng Chũshuǐ",
+    "https://static.wikia.nocookie.net/myl-tcg/images/d/d3/Drag%C3%B3n_CR.png/revision/latest?cb=20210622191814&path-prefix=es",
+    {
+     "type": "Talismán",
+     "rarity": "Real",
+     "race": "Sin Raza"
+    }
+   ],
+   [
+    1023215,
+    "215",
+    "Báishé Tǔ Xìn",
+    "https://static.wikia.nocookie.net/myl-tcg/images/7/7e/B%C3%A1ish%C3%A9_T%C7%94_X%C3%ACn_by_Mat%C3%ADas_Novoa.png/revision/latest?cb=20250908173938&path-prefix=es",
+    {
+     "type": "Talismán",
+     "rarity": "Real",
+     "race": "Sin Raza"
+    }
+   ],
+   [
+    1023216,
+    "216",
+    "Yěmǎ Tiào Jiàn",
+    "https://static.wikia.nocookie.net/myl-tcg/images/7/77/Y%C4%9Bm%C7%8E_Ti%C3%A0o_Ji%C3%A0n_by_Mat%C3%ADas_Novoa.png/revision/latest?cb=20250908173937&path-prefix=es",
+    {
+     "type": "Talismán",
+     "rarity": "Real",
+     "race": "Sin Raza"
+    }
+   ],
+   [
+    1023217,
+    "217",
+    "Hwandudaedo",
+    "https://static.wikia.nocookie.net/myl-tcg/images/6/68/LBPE24-21-21.png/revision/latest?cb=20251105034214&path-prefix=es",
+    {
+     "type": "Arma",
+     "rarity": "Real",
+     "race": "Sin Raza"
+    }
+   ],
+   [
+    1023218,
+    "218",
+    "Isthar",
+    "https://static.wikia.nocookie.net/myl-tcg/images/c/cb/Isthar_by_Waldo_Retamales.png/revision/latest?cb=20210114003347&path-prefix=es",
+    {
+     "type": "Aliado",
+     "rarity": "Cortesano",
+     "race": "Caballero"
+    }
+   ],
+   [
+    1023219,
+    "219",
+    "Marduk",
+    "https://static.wikia.nocookie.net/myl-tcg/images/f/f4/Marduk_by_Waldo_Retamales.png/revision/latest?cb=20210114003701&path-prefix=es",
+    {
+     "type": "Aliado",
+     "rarity": "Cortesano",
+     "race": "Caballero"
+    }
+   ],
+   [
+    1023220,
+    "220",
+    "Humbaba",
+    "https://static.wikia.nocookie.net/myl-tcg/images/6/69/Humbaba_by_Waldo_Retamales.png/revision/latest?cb=20210114003133&path-prefix=es",
+    {
+     "type": "Aliado",
+     "rarity": "Cortesano",
+     "race": "Dragón"
+    }
+   ],
+   [
+    1023221,
+    "221",
+    "Dagon",
+    "https://static.wikia.nocookie.net/myl-tcg/images/4/42/Dagon.jpg/revision/latest?cb=20201014210557&path-prefix=es",
+    {
+     "type": "Aliado",
+     "rarity": "Cortesano",
+     "race": "Dragón"
+    }
+   ],
+   [
+    1023222,
+    "222",
+    "Gnomos Burlones",
+    "https://static.wikia.nocookie.net/myl-tcg/images/6/62/CRPE3-28-36.png/revision/latest?cb=20251008201910&path-prefix=es",
+    {
+     "type": "Aliado",
+     "rarity": "Cortesano",
+     "race": "Faerie"
+    }
+   ],
+   [
+    1023223,
+    "223",
+    "Traicionar",
+    "",
+    {
+     "type": "Talismán",
+     "rarity": "Cortesano",
+     "race": "Sin Raza"
+    }
+   ],
+   [
+    1023224,
+    "224",
+    "Matador de Dragones",
+    "https://static.wikia.nocookie.net/myl-tcg/images/7/78/Matador_de_Dragones_by_Waldo_Retamales.png/revision/latest?cb=20210114003818&path-prefix=es",
+    {
+     "type": "Talismán",
+     "rarity": "Cortesano",
+     "race": "Sin Raza"
+    }
+   ],
+   [
+    1023225,
+    "225",
+    "Búfalo Blanco",
+    "https://static.wikia.nocookie.net/myl-tcg/images/e/e6/Lanza_del_B%C3%BAfalo.jpg/revision/latest?cb=20201002051207&path-prefix=es",
+    {
+     "type": "Talismán",
+     "rarity": "Cortesano",
+     "race": "Sin Raza"
+    }
+   ],
+   [
+    1023226,
+    "226",
+    "Carnwennan",
+    "",
+    {
+     "type": "Arma",
+     "rarity": "Cortesano",
+     "race": "Sin Raza"
+    }
+   ],
+   [
+    1023227,
+    "227",
+    "Corazón de León",
+    "https://static.wikia.nocookie.net/myl-tcg/images/9/9f/LPE4-227-320.png/revision/latest?cb=20251126034123&path-prefix=es",
+    {
+     "type": "Aliado",
+     "rarity": "Cortesano",
+     "race": "Cazador"
+    }
+   ],
+   [
+    1023228,
+    "228",
+    "Fenrir",
+    "https://static.wikia.nocookie.net/myl-tcg/images/f/f3/LPE23-070-300.png/revision/latest?cb=20250214153741&path-prefix=es",
+    {
+     "type": "Aliado",
+     "rarity": "Cortesano",
+     "race": "Licántropo"
+    }
+   ],
+   [
+    1023229,
+    "229",
+    "Vampiro",
+    "https://static.wikia.nocookie.net/myl-tcg/images/c/c4/Vampiro_by_Jos%C3%A9_Mu%C3%B1oz.jpg/revision/latest?cb=20240106205629&path-prefix=es",
+    {
+     "type": "Aliado",
+     "rarity": "Cortesano",
+     "race": "Vampiro"
+    }
+   ],
+   [
+    1023230,
+    "230",
+    "Llamado de la Jauría",
+    "",
+    {
+     "type": "Talismán",
+     "rarity": "Cortesano",
+     "race": "Sin Raza"
+    }
+   ],
+   [
+    1023231,
+    "231",
+    "Licantropía",
+    "https://static.wikia.nocookie.net/myl-tcg/images/6/60/Licantropia.png/revision/latest?cb=20201016053028&path-prefix=es",
+    {
+     "type": "Talismán",
+     "rarity": "Cortesano",
+     "race": "Sin Raza"
+    }
+   ],
+   [
+    1023232,
+    "232",
+    "Luna Llena",
+    "https://static.wikia.nocookie.net/myl-tcg/images/c/cc/Luna_llena.png/revision/latest?cb=20201019062057&path-prefix=es",
+    {
+     "type": "Talismán",
+     "rarity": "Cortesano",
+     "race": "Sin Raza"
+    }
+   ],
+   [
+    1023233,
+    "233",
+    "Escudo Hiperbóreo",
+    "https://static.wikia.nocookie.net/myl-tcg/images/f/f9/Escudo_Hiperb%C3%B3reo_Mauricio_Herrera.jpg/revision/latest?cb=20210123002955&path-prefix=es",
+    {
+     "type": "Arma",
+     "rarity": "Cortesano",
+     "race": "Sin Raza"
+    }
+   ],
+   [
+    1023234,
+    "234",
+    "Dvaraka",
+    "https://static.wikia.nocookie.net/myl-tcg/images/c/cd/LPE23-200-300.png/revision/latest?cb=20250215003519&path-prefix=es",
+    {
+     "type": "Tótem",
+     "rarity": "Cortesano",
+     "race": "Sin Raza"
+    }
+   ],
+   [
+    1023235,
+    "235",
+    "Altar de la Bestia",
+    "https://static.wikia.nocookie.net/myl-tcg/images/9/97/LPE4-235-320.png/revision/latest?cb=20260216024404&path-prefix=es",
+    {
+     "type": "Tótem",
+     "rarity": "Cortesano",
+     "race": "Sin Raza"
+    }
+   ],
+   [
+    1023236,
+    "236",
+    "Serpiente Emplumada",
+    "https://static.wikia.nocookie.net/myl-tcg/images/a/a6/Serpiente_emplumada.jpg/revision/latest?cb=20201009025001&path-prefix=es",
+    {
+     "type": "Aliado",
+     "rarity": "Real",
+     "race": "Bestia"
+    }
+   ],
+   [
+    1023237,
+    "237",
+    "Wiraqocha",
+    "https://static.wikia.nocookie.net/myl-tcg/images/0/09/Wiraqocha_2.png/revision/latest?cb=20211020175656&path-prefix=es",
+    {
+     "type": "Aliado",
+     "rarity": "Cortesano",
+     "race": "Chamán"
+    }
+   ],
+   [
+    1023238,
+    "238",
+    "Apu Illa",
+    "https://static.wikia.nocookie.net/myl-tcg/images/7/75/El_Dios_Apuilla_web.jpg/revision/latest?cb=20211027144928&path-prefix=es",
+    {
+     "type": "Aliado",
+     "rarity": "Cortesano",
+     "race": "Chamán"
+    }
+   ],
+   [
+    1023239,
+    "239",
+    "Tzitzimime",
+    "https://static.wikia.nocookie.net/myl-tcg/images/9/9f/Tzitzimime_2.png/revision/latest?cb=20211020183359&path-prefix=es",
+    {
+     "type": "Aliado",
+     "rarity": "Cortesano",
+     "race": "Guerrero"
+    }
+   ],
+   [
+    1023240,
+    "240",
+    "Cuauhtémoc",
+    "https://static.wikia.nocookie.net/myl-tcg/images/1/1d/LPE23-203-300.png/revision/latest?cb=20250215010606&path-prefix=es",
+    {
+     "type": "Aliado",
+     "rarity": "Cortesano",
+     "race": "Guerrero"
+    }
+   ],
+   [
+    1023241,
+    "241",
+    "Janaqueo",
+    "https://static.wikia.nocookie.net/myl-tcg/images/4/41/LPE23-204-300.png/revision/latest?cb=20250215010606&path-prefix=es",
+    {
+     "type": "Aliado",
+     "rarity": "Cortesano",
+     "race": "Guerrero"
+    }
+   ],
+   [
+    1023242,
+    "242",
+    "Peri Pillán",
+    "https://static.wikia.nocookie.net/myl-tcg/images/6/6b/EXPE-059-120.png/revision/latest?cb=20260121224759&path-prefix=es",
+    {
+     "type": "Aliado",
+     "rarity": "Real",
+     "race": "Guerrero"
+    }
+   ],
+   [
+    1023243,
+    "243",
+    "Robar el Fuego",
+    "",
+    {
+     "type": "Talismán",
+     "rarity": "Cortesano",
+     "race": "Sin Raza"
+    }
+   ],
+   [
+    1023244,
+    "244",
+    "Yanomami",
+    "https://static.wikia.nocookie.net/myl-tcg/images/3/3d/LPE23-206-300.png/revision/latest?cb=20250215010606&path-prefix=es",
+    {
+     "type": "Talismán",
+     "rarity": "Cortesano",
+     "race": "Sin Raza"
+    }
+   ],
+   [
+    1023245,
+    "245",
+    "Tecpatl",
+    "https://static.wikia.nocookie.net/myl-tcg/images/f/f2/TKPE1-12-13.png/revision/latest?cb=20250914231719&path-prefix=es",
+    {
+     "type": "Arma",
+     "rarity": "Cortesano",
+     "race": "Sin Raza"
+    }
+   ],
+   [
+    1023246,
+    "246",
+    "Tótem de Serpiente",
+    "https://static.wikia.nocookie.net/myl-tcg/images/1/1a/TKPE24-08-28.png/revision/latest?cb=20250919170650&path-prefix=es",
+    {
+     "type": "Tótem",
+     "rarity": "Cortesano",
+     "race": "Sin Raza"
+    }
+   ],
+   [
+    1023247,
+    "247",
+    "Tótem de Perro",
+    "https://static.wikia.nocookie.net/myl-tcg/images/5/5e/T%C3%B3tem_de_Perro_2.png/revision/latest?cb=20211020032447&path-prefix=es",
+    {
+     "type": "Tótem",
+     "rarity": "Cortesano",
+     "race": "Sin Raza"
+    }
+   ],
+   [
+    1023248,
+    "248",
+    "Teepee",
+    "",
+    {
+     "type": "Oro",
+     "rarity": "Real",
+     "race": "Sin Raza"
+    }
+   ],
+   [
+    1023249,
+    "249",
+    "Vavtrudnir",
+    "https://static.wikia.nocookie.net/myl-tcg/images/1/1c/Vavtrudnir.jpg/revision/latest?cb=20210121072232&path-prefix=es",
+    {
+     "type": "Aliado",
+     "rarity": "Cortesano",
+     "race": "Abominación"
+    }
+   ],
+   [
+    1023250,
+    "250",
+    "Yormungand",
+    "https://static.wikia.nocookie.net/myl-tcg/images/8/86/Yormungand_by_Gabriel_Rodr%C3%ADguez.jpg/revision/latest?cb=20251130201544&path-prefix=es",
+    {
+     "type": "Aliado",
+     "rarity": "Cortesano",
+     "race": "Abominación"
+    }
+   ],
+   [
+    1023251,
+    "251",
+    "Ubbe Ragnarsson",
+    "https://static.wikia.nocookie.net/myl-tcg/images/f/f6/LPE23-214-300.png/revision/latest?cb=20250215010609&path-prefix=es",
+    {
+     "type": "Aliado",
+     "rarity": "Cortesano",
+     "race": "Bárbaro"
+    }
+   ],
+   [
+    1023252,
+    "252",
+    "Astucia de Loki",
+    "https://static.wikia.nocookie.net/myl-tcg/images/c/c2/Astucia_de_Loki.jpg/revision/latest?cb=20210114091221&path-prefix=es",
+    {
+     "type": "Talismán",
+     "rarity": "Cortesano",
+     "race": "Sin Raza"
+    }
+   ],
+   [
+    1023253,
+    "253",
+    "Nidos de Pesadilla",
+    "https://static.wikia.nocookie.net/myl-tcg/images/9/92/Nidos_de_Pesadilla_by_Juan_V%C3%A1squez.jpg/revision/latest?cb=20240701143431&path-prefix=es",
+    {
+     "type": "Talismán",
+     "rarity": "Cortesano",
+     "race": "Sin Raza"
+    }
+   ],
+   [
+    1023254,
+    "254",
+    "Hofud",
+    "",
+    {
+     "type": "Arma",
+     "rarity": "Cortesano",
+     "race": "Sin Raza"
+    }
+   ],
+   [
+    1023255,
+    "255",
+    "Gambantein",
+    "https://static.wikia.nocookie.net/myl-tcg/images/5/5a/LPE23-049-300.png/revision/latest?cb=20250212233836&path-prefix=es",
+    {
+     "type": "Arma",
+     "rarity": "Cortesano",
+     "race": "Sin Raza"
+    }
+   ],
+   [
+    1023256,
+    "256",
+    "Vanaheim",
+    "https://static.wikia.nocookie.net/myl-tcg/images/1/1f/TKPE25-08-28.png/revision/latest?cb=20250925202416&path-prefix=es",
+    {
+     "type": "Tótem",
+     "rarity": "Cortesano",
+     "race": "Sin Raza"
+    }
+   ],
+   [
+    1023257,
+    "257",
+    "Yotunheim",
+    "https://static.wikia.nocookie.net/myl-tcg/images/2/26/EXPE-078-120.png/revision/latest?cb=20260123131721&path-prefix=es",
+    {
+     "type": "Tótem",
+     "rarity": "Cortesano",
+     "race": "Sin Raza"
+    }
+   ],
+   [
+    1023258,
+    "258",
+    "Niú Mówang",
+    "",
+    {
+     "type": "Aliado",
+     "rarity": "Cortesano",
+     "race": "Criaturas"
+    }
+   ],
+   [
+    1023259,
+    "259",
+    "Kappa",
+    "https://static.wikia.nocookie.net/myl-tcg/images/e/ea/LPE23-239-300.png/revision/latest?cb=20250215010614&path-prefix=es",
+    {
+     "type": "Aliado",
+     "rarity": "Cortesano",
+     "race": "Criaturas"
+    }
+   ],
+   [
+    1023260,
+    "260",
+    "Kunoichi",
+    "https://static.wikia.nocookie.net/myl-tcg/images/1/11/LPE4-260-320.png/revision/latest?cb=20251126034123&path-prefix=es",
+    {
+     "type": "Aliado",
+     "rarity": "Cortesano",
+     "race": "Campeón"
+    }
+   ],
+   [
+    1023261,
+    "261",
+    "Yama Bushi",
+    "https://static.wikia.nocookie.net/myl-tcg/images/b/b3/EXPE-109-120.png/revision/latest?cb=20260127121508&path-prefix=es",
+    {
+     "type": "Aliado",
+     "rarity": "Cortesano",
+     "race": "Campeón"
+    }
+   ],
+   [
+    1023262,
+    "262",
+    "Oho Yama",
+    "https://static.wikia.nocookie.net/myl-tcg/images/6/6e/ED-010.jpg/revision/latest?cb=20181104014640&path-prefix=es",
+    {
+     "type": "Aliado",
+     "rarity": "Cortesano",
+     "race": "Kami"
+    }
+   ],
+   [
+    1023263,
+    "263",
+    "Yu Huang",
+    "https://static.wikia.nocookie.net/myl-tcg/images/8/87/Emperador_de_Jade_by_Feig.jpg/revision/latest?cb=20241206111308&path-prefix=es",
+    {
+     "type": "Aliado",
+     "rarity": "Cortesano",
+     "race": "Xian"
+    }
+   ],
+   [
+    1023264,
+    "264",
+    "Kendo",
+    "https://static.wikia.nocookie.net/myl-tcg/images/a/ac/Kendo.jpg/revision/latest?cb=20210218040824&path-prefix=es",
+    {
+     "type": "Talismán",
+     "rarity": "Cortesano",
+     "race": "Sin Raza"
+    }
+   ],
+   [
+    1023265,
+    "265",
+    "Kyudo",
+    "https://static.wikia.nocookie.net/myl-tcg/images/3/34/LPE23-242-300.png/revision/latest?cb=20250215010614&path-prefix=es",
+    {
+     "type": "Talismán",
+     "rarity": "Cortesano",
+     "race": "Sin Raza"
+    }
+   ],
+   [
+    1023266,
+    "266",
+    "Marca del Tigre",
+    "https://static.wikia.nocookie.net/myl-tcg/images/d/da/EXPE-113-120.png/revision/latest?cb=20260127191640&path-prefix=es",
+    {
+     "type": "Talismán",
+     "rarity": "Cortesano",
+     "race": "Sin Raza"
+    }
+   ],
+   [
+    1023267,
+    "267",
+    "Santuario de Kashima",
+    "",
+    {
+     "type": "Tótem",
+     "rarity": "Cortesano",
+     "race": "Sin Raza"
+    }
+   ],
+   [
+    1023268,
+    "268",
+    "Gilgamesh",
+    "https://static.wikia.nocookie.net/myl-tcg/images/d/d2/CRPE3-07-36.png/revision/latest?cb=20251008201911&path-prefix=es",
+    {
+     "type": "Aliado",
+     "rarity": "Vasallo",
+     "race": "Caballero"
+    }
+   ],
+   [
+    1023269,
+    "269",
+    "Sir Gwain",
+    "https://static.wikia.nocookie.net/myl-tcg/images/2/2d/Sir_gawain.jpg/revision/latest?cb=20201014203500&path-prefix=es",
+    {
+     "type": "Aliado",
+     "rarity": "Vasallo",
+     "race": "Caballero"
+    }
+   ],
+   [
+    1023270,
+    "270",
+    "Caballero Blanco",
+    "https://static.wikia.nocookie.net/myl-tcg/images/4/4d/Caballero_Blanco_Mauricio_Herrera.jpg/revision/latest?cb=20210202000624&path-prefix=es",
+    {
+     "type": "Aliado",
+     "rarity": "Vasallo",
+     "race": "Caballero"
+    }
+   ],
+   [
+    1023271,
+    "271",
+    "Tentenvilu-Coicoivilu",
+    "https://static.wikia.nocookie.net/myl-tcg/images/6/62/Tentenvilu-Coicoivilu.jpg/revision/latest?cb=20201008080629&path-prefix=es",
+    {
+     "type": "Aliado",
+     "rarity": "Vasallo",
+     "race": "Dragón"
+    }
+   ],
+   [
+    1023272,
+    "272",
+    "Hydra",
+    "https://static.wikia.nocookie.net/myl-tcg/images/4/4a/Hidra_Gabriel.jpg/revision/latest?cb=20200922220345&path-prefix=es",
+    {
+     "type": "Aliado",
+     "rarity": "Vasallo",
+     "race": "Dragón"
+    }
+   ],
+   [
+    1023273,
+    "273",
+    "Hada Viviana",
+    "https://static.wikia.nocookie.net/myl-tcg/images/f/f4/Hada_Viviana_by_Waldo_Retamales.png/revision/latest?cb=20210113210301&path-prefix=es",
+    {
+     "type": "Aliado",
+     "rarity": "Vasallo",
+     "race": "Faerie"
+    }
+   ],
+   [
+    1023274,
+    "274",
+    "Oannes",
+    "https://static.wikia.nocookie.net/myl-tcg/images/d/d4/LPE4-274-320.png/revision/latest?cb=20251126034123&path-prefix=es",
+    {
+     "type": "Aliado",
+     "rarity": "Vasallo",
+     "race": "Faerie"
+    }
+   ],
+   [
+    1023275,
+    "275",
+    "Gnomo",
+    "https://static.wikia.nocookie.net/myl-tcg/images/1/16/EXPE-019-120.png/revision/latest?cb=20260110170811&path-prefix=es",
+    {
+     "type": "Aliado",
+     "rarity": "Vasallo",
+     "race": "Faerie"
+    }
+   ],
+   [
+    1023276,
+    "276",
+    "Seth",
+    "https://static.wikia.nocookie.net/myl-tcg/images/a/a1/Seth_by_Cristian_Aguirre.jpg/revision/latest?cb=20201004051106&path-prefix=es",
+    {
+     "type": "Talismán",
+     "rarity": "Vasallo",
+     "race": "Sin Raza"
+    }
+   ],
+   [
+    1023277,
+    "277",
+    "Poseidón",
+    "https://static.wikia.nocookie.net/myl-tcg/images/e/e4/Mauricio_Herrera_Poseid%C3%B3n.png/revision/latest?cb=20210114032536&path-prefix=es",
+    {
+     "type": "Talismán",
+     "rarity": "Vasallo",
+     "race": "Sin Raza"
+    }
+   ],
+   [
+    1023278,
+    "278",
+    "Baal",
+    "https://static.wikia.nocookie.net/myl-tcg/images/d/d3/Baal_by_Cristian_Aguirre.png/revision/latest?cb=20210112201559&path-prefix=es",
+    {
+     "type": "Talismán",
+     "rarity": "Vasallo",
+     "race": "Sin Raza"
+    }
+   ],
+   [
+    1023279,
+    "279",
+    "Altar de Hadas",
+    "",
+    {
+     "type": "Tótem",
+     "rarity": "Vasallo",
+     "race": "Sin Raza"
+    }
+   ],
+   [
+    1023280,
+    "280",
+    "Daphne y Gregor",
+    "https://static.wikia.nocookie.net/myl-tcg/images/a/ad/Daphne_y_gregor.png/revision/latest?cb=20201121015411&path-prefix=es",
+    {
+     "type": "Aliado",
+     "rarity": "Vasallo",
+     "race": "Cazador"
+    }
+   ],
+   [
+    1023281,
+    "281",
+    "Armstrong",
+    "https://static.wikia.nocookie.net/myl-tcg/images/0/05/Armstrong_by_Christian_Aguirre.jpg/revision/latest?cb=20250617024302&path-prefix=es",
+    {
+     "type": "Aliado",
+     "rarity": "Vasallo",
+     "race": "Cazador"
+    }
+   ],
+   [
+    1023282,
+    "282",
+    "Brazo Fuerte",
+    "https://static.wikia.nocookie.net/myl-tcg/images/0/05/Armstrong_by_Christian_Aguirre.jpg/revision/latest?cb=20250617024302&path-prefix=es",
+    {
+     "type": "Aliado",
+     "rarity": "Vasallo",
+     "race": "Licántropo"
+    }
+   ],
+   [
+    1023283,
+    "283",
+    "Fribert",
+    "https://static.wikia.nocookie.net/myl-tcg/images/5/54/Fribert.png/revision/latest?cb=20201202194123&path-prefix=es",
+    {
+     "type": "Aliado",
+     "rarity": "Vasallo",
+     "race": "Licántropo"
+    }
+   ],
+   [
+    1023284,
+    "284",
+    "Lupo",
+    "https://static.wikia.nocookie.net/myl-tcg/images/a/af/Lupo_by_Mauricio_Herrera.jpg/revision/latest?cb=20250617162504&path-prefix=es",
+    {
+     "type": "Aliado",
+     "rarity": "Vasallo",
+     "race": "Licántropo"
+    }
+   ],
+   [
+    1023285,
+    "285",
+    "Corot",
+    "https://static.wikia.nocookie.net/myl-tcg/images/a/a0/Promo_PE24_16.png/revision/latest?cb=20251105033346&path-prefix=es",
+    {
+     "type": "Aliado",
+     "rarity": "Vasallo",
+     "race": "Licántropo"
+    }
+   ],
+   [
+    1023286,
+    "286",
+    "Guardia del Escudo",
+    "https://static.wikia.nocookie.net/myl-tcg/images/d/dd/EXPE-089-120.png/revision/latest?cb=20260125025403&path-prefix=es",
+    {
+     "type": "Aliado",
+     "rarity": "Vasallo",
+     "race": "Licántropo"
+    }
+   ],
+   [
+    1023287,
+    "287",
+    "Von Krieg",
+    "https://static.wikia.nocookie.net/myl-tcg/images/7/74/Von_Krieg.png/revision/latest?cb=20201202021838&path-prefix=es",
+    {
+     "type": "Aliado",
+     "rarity": "Vasallo",
+     "race": "Vampiro"
+    }
+   ],
+   [
+    1023288,
+    "288",
+    "Strix",
+    "https://static.wikia.nocookie.net/myl-tcg/images/b/b1/LPE4-288-320.png/revision/latest?cb=20251126034123&path-prefix=es",
+    {
+     "type": "Aliado",
+     "rarity": "Vasallo",
+     "race": "Vampiro"
+    }
+   ],
+   [
+    1023289,
+    "289",
+    "Virna",
+    "https://static.wikia.nocookie.net/myl-tcg/images/9/96/Promo_PE24_18.png/revision/latest?cb=20251105033346&path-prefix=es",
+    {
+     "type": "Aliado",
+     "rarity": "Vasallo",
+     "race": "Vampiro"
+    }
+   ],
+   [
+    1023290,
+    "290",
+    "Judy",
+    "https://static.wikia.nocookie.net/myl-tcg/images/2/22/EXPE-038-120.png/revision/latest?cb=20260118225239&path-prefix=es",
+    {
+     "type": "Aliado",
+     "rarity": "Vasallo",
+     "race": "Vampiro"
+    }
+   ],
+   [
+    1023291,
+    "291",
+    "Custodio",
+    "https://static.wikia.nocookie.net/myl-tcg/images/f/f4/Custodio.png/revision/latest?cb=20201019062824&path-prefix=es",
+    {
+     "type": "Talismán",
+     "rarity": "Vasallo",
+     "race": "Sin Raza"
+    }
+   ],
+   [
+    1023292,
+    "292",
+    "Mordida",
+    "https://static.wikia.nocookie.net/myl-tcg/images/4/49/LPE23-134-300.png/revision/latest?cb=20250215002249&path-prefix=es",
+    {
+     "type": "Talismán",
+     "rarity": "Vasallo",
+     "race": "Sin Raza"
+    }
+   ],
+   [
+    1023293,
+    "293",
+    "Arcabuz",
+    "https://static.wikia.nocookie.net/myl-tcg/images/a/a5/LPE4-293-320.png/revision/latest?cb=20260218011151&path-prefix=es",
+    {
+     "type": "Arma",
+     "rarity": "Vasallo",
+     "race": "Sin Raza"
+    }
+   ],
+   [
+    1023294,
+    "294",
+    "Raza Nocturna",
+    "https://static.wikia.nocookie.net/myl-tcg/images/9/9c/TKPE24-04-28.png/revision/latest?cb=20250919170649&path-prefix=es",
+    {
+     "type": "Oro",
+     "rarity": "Vasallo",
+     "race": "Sin Raza"
+    }
+   ],
+   [
+    1023295,
+    "295",
+    "Millalobo",
+    "https://static.wikia.nocookie.net/myl-tcg/images/9/9c/Millalobo.jpg/revision/latest?cb=20201014205115&path-prefix=es",
+    {
+     "type": "Aliado",
+     "rarity": "Vasallo",
+     "race": "Bestia"
+    }
+   ],
+   [
+    1023296,
+    "296",
+    "Tlaloc",
+    "https://static.wikia.nocookie.net/myl-tcg/images/f/f7/Mauricio_Herrera_Tlaloc.png/revision/latest?cb=20210114034119&path-prefix=es",
+    {
+     "type": "Aliado",
+     "rarity": "Vasallo",
+     "race": "Chamán"
+    }
+   ],
+   [
+    1023297,
+    "297",
+    "Kukulcán",
+    "https://static.wikia.nocookie.net/myl-tcg/images/c/cd/EXPE-055-120.png/revision/latest?cb=20260121015657&path-prefix=es",
+    {
+     "type": "Aliado",
+     "rarity": "Vasallo",
+     "race": "Chamán"
+    }
+   ],
+   [
+    1023298,
+    "298",
+    "Yaskomo",
+    "https://static.wikia.nocookie.net/myl-tcg/images/7/7b/LPE23-264-300.png/revision/latest?cb=20250215020623&path-prefix=es",
+    {
+     "type": "Aliado",
+     "rarity": "Vasallo",
+     "race": "Chamán"
+    }
+   ],
+   [
+    1023299,
+    "299",
+    "Karib",
+    "https://static.wikia.nocookie.net/myl-tcg/images/7/76/Karib_2.png/revision/latest?cb=20211021005030&path-prefix=es",
+    {
+     "type": "Aliado",
+     "rarity": "Vasallo",
+     "race": "Guerrero"
+    }
+   ],
+   [
+    1023300,
+    "300",
+    "Tepoztopilli",
+    "https://static.wikia.nocookie.net/myl-tcg/images/0/0c/Tepoztopilli_2.png/revision/latest?cb=20211020162430&path-prefix=es",
+    {
+     "type": "Arma",
+     "rarity": "Vasallo",
+     "race": "Sin Raza"
+    }
+   ],
+   [
+    1023301,
+    "301",
+    "Insignia de Toqui",
+    "https://static.wikia.nocookie.net/myl-tcg/images/7/72/LPE23-269-300.png/revision/latest?cb=20250215020624&path-prefix=es",
+    {
+     "type": "Arma",
+     "rarity": "Vasallo",
+     "race": "Sin Raza"
+    }
+   ],
+   [
+    1023302,
+    "302",
+    "Tótem de Uktena",
+    "",
+    {
+     "type": "Tótem",
+     "rarity": "Vasallo",
+     "race": "Sin Raza"
+    }
+   ],
+   [
+    1023303,
+    "303",
+    "Cueva de Quicaví",
+    "https://static.wikia.nocookie.net/myl-tcg/images/e/ee/Cueva_de_Quicav%C3%AD.png/revision/latest?cb=20211020164940&path-prefix=es",
+    {
+     "type": "Tótem",
+     "rarity": "Vasallo",
+     "race": "Sin Raza"
+    }
+   ],
+   [
+    1023304,
+    "304",
+    "Hraesvelg",
+    "https://static.wikia.nocookie.net/myl-tcg/images/4/40/Hraesvelg.jpg/revision/latest?cb=20210125054151&path-prefix=es",
+    {
+     "type": "Aliado",
+     "rarity": "Vasallo",
+     "race": "Abominación"
+    }
+   ],
+   [
+    1023305,
+    "305",
+    "Fenoeiself",
+    "https://static.wikia.nocookie.net/myl-tcg/images/c/c9/EXPE-063-120.png/revision/latest?cb=20260121231851&path-prefix=es",
+    {
+     "type": "Aliado",
+     "rarity": "Vasallo",
+     "race": "Abominación"
+    }
+   ],
+   [
+    1023306,
+    "306",
+    "Freya",
+    "https://static.wikia.nocookie.net/myl-tcg/images/9/93/Freya.jpg/revision/latest?cb=20210125041702&path-prefix=es",
+    {
+     "type": "Aliado",
+     "rarity": "Vasallo",
+     "race": "Dios"
+    }
+   ],
+   [
+    1023307,
+    "307",
+    "Forseti",
+    "https://static.wikia.nocookie.net/myl-tcg/images/4/4f/LPE23-275-300.png/revision/latest?cb=20250215020624&path-prefix=es",
+    {
+     "type": "Aliado",
+     "rarity": "Vasallo",
+     "race": "Dios"
+    }
+   ],
+   [
+    1023308,
+    "308",
+    "Skadi",
+    "https://static.wikia.nocookie.net/myl-tcg/images/2/22/EXPE-071-120.png/revision/latest?cb=20260123004815&path-prefix=es",
+    {
+     "type": "Aliado",
+     "rarity": "Vasallo",
+     "race": "Dios"
+    }
+   ],
+   [
+    1023309,
+    "309",
+    "Tyr",
+    "https://static.wikia.nocookie.net/myl-tcg/images/7/74/EXPE-072-120.png/revision/latest?cb=20260123011002&path-prefix=es",
+    {
+     "type": "Aliado",
+     "rarity": "Vasallo",
+     "race": "Dios"
+    }
+   ],
+   [
+    1023310,
+    "310",
+    "Morir en Batalla",
+    "",
+    {
+     "type": "Talismán",
+     "rarity": "Vasallo",
+     "race": "Sin Raza"
+    }
+   ],
+   [
+    1023311,
+    "311",
+    "Suplicio de Loki",
+    "https://static.wikia.nocookie.net/myl-tcg/images/d/d8/Suplicio_de_Loki.jpg/revision/latest?cb=20210121081140&path-prefix=es",
+    {
+     "type": "Talismán",
+     "rarity": "Vasallo",
+     "race": "Sin Raza"
+    }
+   ],
+   [
+    1023312,
+    "312",
+    "Vaksala",
+    "https://static.wikia.nocookie.net/myl-tcg/images/1/12/LPE23-283-300.png/revision/latest?cb=20250215020625&path-prefix=es",
+    {
+     "type": "Tótem",
+     "rarity": "Vasallo",
+     "race": "Sin Raza"
+    }
+   ],
+   [
+    1023313,
+    "313",
+    "Lùjiaodāo",
+    "",
+    {
+     "type": "Arma",
+     "rarity": "Vasallo",
+     "race": "Sin Raza"
+    }
+   ],
+   [
+    1023314,
+    "314",
+    "Yurei",
+    "https://static.wikia.nocookie.net/myl-tcg/images/6/63/YureibyFelipeGaona.png/revision/latest?cb=20240517212038&path-prefix=es",
+    {
+     "type": "Aliado",
+     "rarity": "Vasallo",
+     "race": "Criaturas"
+    }
+   ],
+   [
+    1023315,
+    "315",
+    "Cai Shen",
+    "https://static.wikia.nocookie.net/myl-tcg/images/4/43/Cai_Shen.jpg/revision/latest?cb=20210207232204&path-prefix=es",
+    {
+     "type": "Aliado",
+     "rarity": "Vasallo",
+     "race": "Xian"
+    }
+   ],
+   [
+    1023316,
+    "316",
+    "Changquan",
+    "",
+    {
+     "type": "Talismán",
+     "rarity": "Vasallo",
+     "race": "Sin Raza"
+    }
+   ],
+   [
+    1023317,
+    "317",
+    "Técnica de la Media Luna",
+    "https://static.wikia.nocookie.net/myl-tcg/images/3/3b/LPE23-296-300.png/revision/latest?cb=20250215020628&path-prefix=es",
+    {
+     "type": "Talismán",
+     "rarity": "Vasallo",
+     "race": "Sin Raza"
+    }
+   ],
+   [
+    1023318,
+    "318",
+    "Nanigata",
+    "https://static.wikia.nocookie.net/myl-tcg/images/4/4e/LPE23-300-300.png/revision/latest?cb=20250215020618&path-prefix=es",
+    {
+     "type": "Arma",
+     "rarity": "Vasallo",
+     "race": "Sin Raza"
+    }
+   ],
+   [
+    1023319,
+    "319",
+    "Chien",
+    "https://static.wikia.nocookie.net/myl-tcg/images/3/35/TKPE2-13-13.png/revision/latest?cb=20250917160514&path-prefix=es",
+    {
+     "type": "Tótem",
+     "rarity": "Vasallo",
+     "race": "Sin Raza"
+    }
+   ],
+   [
+    1023320,
+    "320",
+    "Oro Conmemorativo",
+    "",
+    {
+     "type": "Oro",
+     "race": "Sin Raza"
+    }
+   ],
+   [
+    1023321,
+    "321",
+    "Horóscopo Chino",
+    "https://static.wikia.nocookie.net/myl-tcg/images/0/03/LPE4-321-320.png/revision/latest?cb=20251126034124&path-prefix=es",
+    {
+     "type": "Oro",
+     "rarity": "Promocional",
+     "race": "Sin Raza"
+    }
+   ],
+   [
+    1023322,
+    "322",
+    "Fruto Sagrado",
+    "https://static.wikia.nocookie.net/myl-tcg/images/9/90/LPE4-322-320.png/revision/latest?cb=20251126034124&path-prefix=es",
+    {
+     "type": "Oro",
+     "rarity": "Promocional",
+     "race": "Sin Raza"
+    }
+   ],
+   [
+    1023323,
+    "323",
+    "Grimorio Sacro",
+    "https://static.wikia.nocookie.net/myl-tcg/images/8/8e/LPE4-323-320.png/revision/latest?cb=20251126034124&path-prefix=es",
+    {
+     "type": "Oro",
+     "rarity": "Promocional",
+     "race": "Sin Raza"
+    }
+   ],
+   [
+    1023324,
+    "324",
+    "El Dorado",
+    "https://static.wikia.nocookie.net/myl-tcg/images/1/1b/LPE4-324-320.png/revision/latest?cb=20251126034125&path-prefix=es",
+    {
+     "type": "Oro",
+     "rarity": "Promocional",
+     "race": "Sin Raza"
+    }
+   ],
+   [
+    1023325,
+    "325",
+    "Knarr",
+    "https://static.wikia.nocookie.net/myl-tcg/images/f/f6/LPE4-325-320.png/revision/latest?cb=20251126034125&path-prefix=es",
+    {
+     "type": "Oro",
+     "rarity": "Promocional",
+     "race": "Sin Raza"
+    }
+   ],
+   [
+    1023326,
+    "326",
+    "Los Cinco Anillos",
+    "https://static.wikia.nocookie.net/myl-tcg/images/2/25/LPE4-326-320.png/revision/latest?cb=20251126034125&path-prefix=es",
+    {
+     "type": "Oro",
+     "rarity": "Promocional",
+     "race": "Sin Raza"
+    }
+   ],
+   [
+    1023327,
+    "327",
+    "Mandoble Purificador",
+    "",
+    {
+     "type": "Arma",
+     "rarity": "Promocional",
+     "race": "Sin Raza"
+    }
+   ],
+   [
+    1023328,
+    "328",
+    "Altar Sacro",
+    "https://static.wikia.nocookie.net/myl-tcg/images/6/6a/LPE4-328-320.png/revision/latest?cb=20251126034125&path-prefix=es",
+    {
+     "type": "Tótem",
+     "rarity": "Promocional",
+     "race": "Sin Raza"
+    }
+   ],
+   [
+    1023329,
+    "329",
+    "Bruja Carabusse",
+    "https://static.wikia.nocookie.net/myl-tcg/images/a/a9/Bruja_Carabusse_by_Mauricio_Herrera.png/revision/latest?cb=20240201172232&path-prefix=es",
+    {
+     "type": "Talismán",
+     "rarity": "Promocional",
+     "race": "Sin Raza"
+    }
+   ],
+   [
+    1023330,
+    "330",
+    "Rosa de los Vientos",
+    "https://static.wikia.nocookie.net/myl-tcg/images/5/5d/Rosa_de_los_vientos.jpg/revision/latest?cb=20201008072246&path-prefix=es",
+    {
+     "type": "Oro",
+     "rarity": "Promocional",
+     "race": "Sin Raza"
+    }
+   ],
+   [
+    1023331,
+    "331",
+    "Alabarda de la Sangre",
+    "",
+    {
+     "type": "Arma",
+     "rarity": "Promocional",
+     "race": "Sin Raza"
+    }
+   ],
+   [
+    1023332,
+    "332",
+    "Amuleto Pagano",
+    "",
+    {
+     "type": "Oro",
+     "rarity": "Promocional",
+     "race": "Sin Raza"
+    }
+   ],
+   [
+    1023333,
+    "333",
+    "Justos por Pecadores",
+    "https://static.wikia.nocookie.net/myl-tcg/images/d/d3/Justos_por_Pecadores_by_Waldo_Retamales.png/revision/latest?cb=20210131171719&path-prefix=es",
+    {
+     "type": "Talismán",
+     "rarity": "Promocional",
+     "race": "Sin Raza"
+    }
+   ],
+   [
+    1023334,
+    "334",
+    "Tótem Último",
+    "https://static.wikia.nocookie.net/myl-tcg/images/2/2f/Totem_ultimo.png/revision/latest?cb=20201027024538&path-prefix=es",
+    {
+     "type": "Tótem",
+     "rarity": "Promocional",
+     "race": "Sin Raza"
+    }
+   ],
+   [
+    1023335,
+    "335",
+    "Arco Naskapi",
+    "",
+    {
+     "type": "Arma",
+     "rarity": "Promocional",
+     "race": "Sin Raza"
+    }
+   ],
+   [
+    1023336,
+    "336",
+    "Pintura Naskapi",
+    "",
+    {
+     "type": "Oro",
+     "rarity": "Promocional",
+     "race": "Sin Raza"
+    }
+   ],
+   [
+    1023337,
+    "337",
+    "Ah Puch",
+    "https://static.wikia.nocookie.net/myl-tcg/images/6/68/Ah_Puch_2.png/revision/latest?cb=20211020032442&path-prefix=es",
+    {
+     "type": "Talismán",
+     "rarity": "Promocional",
+     "race": "Sin Raza"
+    }
+   ],
+   [
+    1023338,
+    "338",
+    "Uxmal",
+    "https://static.wikia.nocookie.net/myl-tcg/images/2/27/Uxmal_2.png/revision/latest?cb=20211021023150&path-prefix=es",
+    {
+     "type": "Oro",
+     "rarity": "Promocional",
+     "race": "Sin Raza"
+    }
+   ],
+   [
+    1023339,
+    "339",
+    "Vinland",
+    "https://static.wikia.nocookie.net/myl-tcg/images/4/41/LPE4-339-320.png/revision/latest?cb=20251126034125&path-prefix=es",
+    {
+     "type": "Tótem",
+     "rarity": "Promocional",
+     "race": "Sin Raza"
+    }
+   ],
+   [
+    1023340,
+    "340",
+    "Karve",
+    "",
+    {
+     "type": "Oro",
+     "rarity": "Promocional",
+     "race": "Sin Raza"
+    }
+   ],
+   [
+    1023341,
+    "341",
+    "Amor de Valkyria",
+    "https://static.wikia.nocookie.net/myl-tcg/images/b/b3/Amor_de_Valkyria.jpg/revision/latest?cb=20210114093436&path-prefix=es",
+    {
+     "type": "Talismán",
+     "rarity": "Promocional",
+     "race": "Sin Raza"
+    }
+   ],
+   [
+    1023342,
+    "342",
+    "Zapatos de Hierro",
+    "https://static.wikia.nocookie.net/myl-tcg/images/d/d6/Zapatos_de_Hierro.jpg/revision/latest?cb=20210119102955&path-prefix=es",
+    {
+     "type": "Arma",
+     "rarity": "Promocional",
+     "race": "Sin Raza"
+    }
+   ],
+   [
+    1023343,
+    "343",
+    "Lámpara Mágica",
+    "https://static.wikia.nocookie.net/myl-tcg/images/d/db/Magic_Lamp.jpg/revision/latest?cb=20230315174120&path-prefix=es",
+    {
+     "type": "Oro",
+     "rarity": "Promocional",
+     "race": "Sin Raza"
+    }
+   ],
+   [
+    1023344,
+    "344",
+    "Oannes",
+    "https://static.wikia.nocookie.net/myl-tcg/images/b/bb/Oannes_Mauricio.png/revision/latest?cb=20210114030237&path-prefix=es",
+    {
+     "type": "Aliado",
+     "rarity": "Promocional",
+     "race": "Faerie"
+    }
+   ],
+   [
+    1023345,
+    "345",
+    "Strix",
+    "https://static.wikia.nocookie.net/myl-tcg/images/0/08/Strix_Juan.jpg/revision/latest?cb=20200926055011&path-prefix=es",
+    {
+     "type": "Aliado",
+     "rarity": "Promocional",
+     "race": "Vampiro"
+    }
+   ],
+   [
+    1023346,
+    "346",
+    "Corazón de León",
+    "https://static.wikia.nocookie.net/myl-tcg/images/e/e5/Coraz%C3%B3n_de_Le%C3%B3n_by_Mauricio_Herrera.jpg/revision/latest?cb=20251127022613&path-prefix=es",
+    {
+     "type": "Aliado",
+     "rarity": "Promocional",
+     "race": "Cazador"
+    }
+   ],
+   [
+    1023347,
+    "347",
+    "Wiraqocha",
+    "https://static.wikia.nocookie.net/myl-tcg/images/0/09/Wiraqocha_2.png/revision/latest?cb=20211020175656&path-prefix=es",
+    {
+     "type": "Aliado",
+     "rarity": "Promocional",
+     "race": "Chamán"
+    }
+   ],
+   [
+    1023348,
+    "348",
+    "K' Ak' Na",
+    "https://static.wikia.nocookie.net/myl-tcg/images/d/d5/K%27_Ak%27_Na_2.png/revision/latest?cb=20211020021707&path-prefix=es",
+    {
+     "type": "Talismán",
+     "rarity": "Promocional",
+     "race": "Sin Raza"
+    }
+   ],
+   [
+    1023349,
+    "349",
+    "Astucia de Loki",
+    "https://static.wikia.nocookie.net/myl-tcg/images/c/c2/Astucia_de_Loki.jpg/revision/latest?cb=20210114091221&path-prefix=es",
+    {
+     "type": "Talismán",
+     "rarity": "Promocional",
+     "race": "Sin Raza"
+    }
+   ],
+   [
+    1023350,
+    "350",
+    "Codex Runicus",
+    "https://static.wikia.nocookie.net/myl-tcg/images/3/35/Codex_Runicus.jpg/revision/latest?cb=20210125064949&path-prefix=es",
+    {
+     "type": "Oro",
+     "rarity": "Promocional",
+     "race": "Sin Raza"
+    }
+   ],
+   [
+    1023351,
+    "351",
+    "Kunoichi",
+    "https://static.wikia.nocookie.net/myl-tcg/images/e/eb/ShimmaKunoichibyGenzo.jpg/revision/latest?cb=20240123172433&path-prefix=es",
+    {
+     "type": "Aliado",
+     "rarity": "Promocional",
+     "race": "Campeón"
+    }
+   ],
+   [
+    1023352,
+    "352",
+    "Calabaza del Inmortal",
+    "https://static.wikia.nocookie.net/myl-tcg/images/4/42/Calabaza_del_Inmortal.jpg/revision/latest?cb=20210222073348&path-prefix=es",
+    {
+     "type": "Oro",
+     "rarity": "Promocional",
+     "race": "Sin Raza"
+    }
+   ]
+  ]
+ },
+ {
+  "id": 1024,
+  "slug": "leyendas_pe_4.0_set_clasico",
+  "title": "Leyendas PE 4.0: Set Clásico",
+  "release_date": "2025-09-05",
+  "printed_total": 80,
+  "block": "PE",
+  "source": "https://myl.fandom.com/es/wiki/Lista_de_cartas_de_Leyendas_-_Primera_Era_4.0",
+  "printings": [
+   [
+    1024001,
+    "01",
+    "Caballero Negro",
+    "https://static.wikia.nocookie.net/myl-tcg/images/d/d5/SCLPE4-01-80.png/revision/latest?cb=20260914035527&path-prefix=es",
+    {
+     "type": "Aliado",
+     "rarity": "Real",
+     "race": "Caballero"
+    }
+   ],
+   [
+    1024002,
+    "02",
+    "Kordrag",
+    "https://static.wikia.nocookie.net/myl-tcg/images/2/2d/SCLPE4-02-80.png/revision/latest?cb=20260914035531&path-prefix=es",
+    {
+     "type": "Aliado",
+     "rarity": "Real",
+     "race": "Caballero"
+    }
+   ],
+   [
+    1024003,
+    "03",
+    "Reina Guinivere",
+    "https://static.wikia.nocookie.net/myl-tcg/images/0/02/SCLPE4-03-80.png/revision/latest?cb=20260914040628&path-prefix=es",
+    {
+     "type": "Aliado",
+     "rarity": "Real",
+     "race": "Caballero"
+    }
+   ],
+   [
+    1024004,
+    "04",
+    "Dragón de Magma",
+    "https://static.wikia.nocookie.net/myl-tcg/images/a/a0/SCLPE4-04-80.png/revision/latest?cb=20260914035531&path-prefix=es",
+    {
+     "type": "Aliado",
+     "rarity": "Real",
+     "race": "Dragón"
+    }
+   ],
+   [
+    1024005,
+    "05",
+    "Knochen",
+    "https://static.wikia.nocookie.net/myl-tcg/images/c/c9/SCLPE4-05-80.png/revision/latest?cb=20260914035531&path-prefix=es",
+    {
+     "type": "Aliado",
+     "rarity": "Real",
+     "race": "Dragón"
+    }
+   ],
+   [
+    1024006,
+    "06",
+    "Dragón Medieval",
+    "https://static.wikia.nocookie.net/myl-tcg/images/0/09/SCLPE4-06-80.png/revision/latest?cb=20260914035531&path-prefix=es",
+    {
+     "type": "Aliado",
+     "rarity": "Real",
+     "race": "Dragón"
+    }
+   ],
+   [
+    1024007,
+    "07",
+    "Morgana",
+    "https://static.wikia.nocookie.net/myl-tcg/images/2/2c/SCLPE4-07-80.png/revision/latest?cb=20260914035531&path-prefix=es",
+    {
+     "type": "Aliado",
+     "rarity": "Real",
+     "race": "Faerie"
+    }
+   ],
+   [
+    1024008,
+    "08",
+    "Melusina",
+    "https://static.wikia.nocookie.net/myl-tcg/images/2/2a/SCLPE4-08-80.png/revision/latest?cb=20260914035531&path-prefix=es",
+    {
+     "type": "Aliado",
+     "rarity": "Real",
+     "race": "Faerie"
+    }
+   ],
+   [
+    1024009,
+    "09",
+    "Hadas",
+    "https://static.wikia.nocookie.net/myl-tcg/images/5/5f/SCLPE4-09-80.png/revision/latest?cb=20260914035531&path-prefix=es",
+    {
+     "type": "Aliado",
+     "rarity": "Vasallo",
+     "race": "Faerie"
+    }
+   ],
+   [
+    1024010,
+    "10",
+    "Cancerbero",
+    "https://static.wikia.nocookie.net/myl-tcg/images/d/d8/SCLPE4-10-80.png/revision/latest?cb=20260914035531&path-prefix=es",
+    {
+     "type": "Talismán",
+     "rarity": "Real",
+     "race": "Sin Raza"
+    }
+   ],
+   [
+    1024011,
+    "11",
+    "Horus",
+    "https://static.wikia.nocookie.net/myl-tcg/images/d/d9/SCLPE4-11-80.png/revision/latest?cb=20260915031304&path-prefix=es",
+    {
+     "type": "Talismán",
+     "rarity": "Vasallo",
+     "race": "Sin Raza"
+    }
+   ],
+   [
+    1024012,
+    "12",
+    "Hutzilopochtli",
+    "https://static.wikia.nocookie.net/myl-tcg/images/a/a8/SCLPE4-12-80.png/revision/latest?cb=20260915031307&path-prefix=es",
+    {
+     "type": "Talismán",
+     "rarity": "Cortesano",
+     "race": "Sin Raza"
+    }
+   ],
+   [
+    1024013,
+    "13",
+    "Haiwatha",
+    "https://static.wikia.nocookie.net/myl-tcg/images/f/fa/SCLPE4-13-80.png/revision/latest?cb=20260915031307&path-prefix=es",
+    {
+     "type": "Talismán",
+     "rarity": "Vasallo",
+     "race": "Sin Raza"
+    }
+   ],
+   [
+    1024014,
+    "14",
+    "Vampiro Oriental",
+    "https://static.wikia.nocookie.net/myl-tcg/images/e/e4/SCLPE4-14-80.png/revision/latest?cb=20260915031307&path-prefix=es",
+    {
+     "type": "Talismán",
+     "rarity": "Vasallo",
+     "race": "Sin Raza"
+    }
+   ],
+   [
+    1024015,
+    "15",
+    "Hades",
+    "https://static.wikia.nocookie.net/myl-tcg/images/8/81/SCLPE4-15-80.png/revision/latest?cb=20260915031307&path-prefix=es",
+    {
+     "type": "Talismán",
+     "rarity": "Cortesano",
+     "race": "Sin Raza"
+    }
+   ],
+   [
+    1024016,
+    "16",
+    "Merlín",
+    "https://static.wikia.nocookie.net/myl-tcg/images/a/a3/SCLPE4-16-80.png/revision/latest?cb=20260915031307&path-prefix=es",
+    {
+     "type": "Talismán",
+     "rarity": "Real",
+     "race": "Sin Raza"
+    }
+   ],
+   [
+    1024017,
+    "17",
+    "Van Helsing",
+    "https://static.wikia.nocookie.net/myl-tcg/images/8/89/SCLPE4-17-80.png/revision/latest?cb=20260915031307&path-prefix=es",
+    {
+     "type": "Aliado",
+     "rarity": "Real",
+     "race": "Cazador"
+    }
+   ],
+   [
+    1024018,
+    "18",
+    "Zara",
+    "https://static.wikia.nocookie.net/myl-tcg/images/5/55/SCLPE4-18-80.png/revision/latest?cb=20260915031307&path-prefix=es",
+    {
+     "type": "Aliado",
+     "rarity": "Vasallo",
+     "race": "Cazador"
+    }
+   ],
+   [
+    1024019,
+    "19",
+    "Niamh",
+    "https://static.wikia.nocookie.net/myl-tcg/images/d/d3/SCLPE4-19-80.png/revision/latest?cb=20260915031307&path-prefix=es",
+    {
+     "type": "Aliado",
+     "rarity": "Vasallo",
+     "race": "Cazador"
+    }
+   ],
+   [
+    1024020,
+    "20",
+    "Titán Licántropo",
+    "https://static.wikia.nocookie.net/myl-tcg/images/7/79/SCLPE4-20-80.png/revision/latest?cb=20260915031307&path-prefix=es",
+    {
+     "type": "Aliado",
+     "rarity": "Cortesano",
+     "race": "Licántropo"
+    }
+   ],
+   [
+    1024021,
+    "21",
+    "Hombre Lobo",
+    "https://static.wikia.nocookie.net/myl-tcg/images/f/fd/SCLPE4-21-80.png/revision/latest?cb=20260916214520&path-prefix=es",
+    {
+     "type": "Aliado",
+     "rarity": "Real",
+     "race": "Licántropo"
+    }
+   ],
+   [
+    1024022,
+    "22",
+    "Guevadan",
+    "https://static.wikia.nocookie.net/myl-tcg/images/7/73/SCLPE4-22-80.png/revision/latest?cb=20260916214519&path-prefix=es",
+    {
+     "type": "Aliado",
+     "rarity": "Cortesano",
+     "race": "Licántropo"
+    }
+   ],
+   [
+    1024023,
+    "23",
+    "Enjambre",
+    "https://static.wikia.nocookie.net/myl-tcg/images/c/c8/SCLPE4-23-80.png/revision/latest?cb=20260921034158&path-prefix=es",
+    {
+     "type": "Aliado",
+     "rarity": "Real",
+     "race": "Vampiro"
+    }
+   ],
+   [
+    1024024,
+    "24",
+    "Kaín",
+    "https://static.wikia.nocookie.net/myl-tcg/images/a/aa/SCLPE4-24-80.png/revision/latest?cb=20260916214521&path-prefix=es",
+    {
+     "type": "Aliado",
+     "rarity": "Real",
+     "race": "Vampiro"
+    }
+   ],
+   [
+    1024025,
+    "25",
+    "Vampiro del Desierto",
+    "https://static.wikia.nocookie.net/myl-tcg/images/0/0f/SCLPE4-25-80.png/revision/latest?cb=20260916214521&path-prefix=es",
+    {
+     "type": "Aliado",
+     "rarity": "Vasallo",
+     "race": "Vampiro"
+    }
+   ],
+   [
+    1024026,
+    "26",
+    "Stribog",
+    "https://static.wikia.nocookie.net/myl-tcg/images/e/e8/SCLPE4-26-80.png/revision/latest?cb=20260916214521&path-prefix=es",
+    {
+     "type": "Talismán",
+     "rarity": "Real",
+     "race": "Sin Raza"
+    }
+   ],
+   [
+    1024027,
+    "27",
+    "Dycom el Recaudador",
+    "https://static.wikia.nocookie.net/myl-tcg/images/e/eb/SCLPE4-27-80.png/revision/latest?cb=20260916214521&path-prefix=es",
+    {
+     "type": "Talismán",
+     "rarity": "Vasallo",
+     "race": "Sin Raza"
+    }
+   ],
+   [
+    1024028,
+    "28",
+    "Evocación",
+    "https://static.wikia.nocookie.net/myl-tcg/images/0/0b/SCLPE4-28-80.png/revision/latest?cb=20260916214521&path-prefix=es",
+    {
+     "type": "Talismán",
+     "rarity": "Vasallo",
+     "race": "Sin Raza"
+    }
+   ],
+   [
+    1024029,
+    "29",
+    "Ballesta",
+    "https://static.wikia.nocookie.net/myl-tcg/images/1/1d/SCLPE4-29-80.png/revision/latest?cb=20260916214521&path-prefix=es",
+    {
+     "type": "Arma",
+     "rarity": "Vasallo",
+     "race": "Sin Raza"
+    }
+   ],
+   [
+    1024030,
+    "30",
+    "Tótem de Magma",
+    "https://static.wikia.nocookie.net/myl-tcg/images/2/21/SCLPE4-30-80.png/revision/latest?cb=20260916214520&path-prefix=es",
+    {
+     "type": "Tótem",
+     "rarity": "Real",
+     "race": "Sin Raza"
+    }
+   ],
+   [
+    1024031,
+    "31",
+    "Tótem del Bosque",
+    "https://static.wikia.nocookie.net/myl-tcg/images/7/7a/SCLPE4-31-80.png/revision/latest?cb=20260917034452&path-prefix=es",
+    {
+     "type": "Tótem",
+     "rarity": "Cortesano",
+     "race": "Sin Raza"
+    }
+   ],
+   [
+    1024032,
+    "32",
+    "Tótem Lunar",
+    "https://static.wikia.nocookie.net/myl-tcg/images/a/a8/SCLPE4-32-80.png/revision/latest?cb=20260921034156&path-prefix=es",
+    {
+     "type": "Tótem",
+     "rarity": "Real",
+     "race": "Sin Raza"
+    }
+   ],
+   [
+    1024033,
+    "33",
+    "Trauko",
+    "https://static.wikia.nocookie.net/myl-tcg/images/a/a8/SCLPE4-33-80.png/revision/latest?cb=20260917034455&path-prefix=es",
+    {
+     "type": "Aliado",
+     "rarity": "Real",
+     "race": "Bestia"
+    }
+   ],
+   [
+    1024034,
+    "34",
+    "Cuchivilu",
+    "https://static.wikia.nocookie.net/myl-tcg/images/6/6b/SCLPE4-34-80.png/revision/latest?cb=20260917034455&path-prefix=es",
+    {
+     "type": "Aliado",
+     "rarity": "Real",
+     "race": "Bestia"
+    }
+   ],
+   [
+    1024035,
+    "35",
+    "Sisiutl",
+    "https://static.wikia.nocookie.net/myl-tcg/images/6/6a/SCLPE4-35-80.png/revision/latest?cb=20260917034455&path-prefix=es",
+    {
+     "type": "Aliado",
+     "rarity": "Vasallo",
+     "race": "Bestia"
+    }
+   ],
+   [
+    1024036,
+    "36",
+    "Runa Urutrungu",
+    "https://static.wikia.nocookie.net/myl-tcg/images/2/22/SCLPE4-36-80.png/revision/latest?cb=20260917034455&path-prefix=es",
+    {
+     "type": "Aliado",
+     "rarity": "Real",
+     "race": "Chamán"
+    }
+   ],
+   [
+    1024037,
+    "37",
+    "Tezcaltlipoca",
+    "https://static.wikia.nocookie.net/myl-tcg/images/8/8a/SCLPE4-37-80.png/revision/latest?cb=20260917034455&path-prefix=es",
+    {
+     "type": "Aliado",
+     "rarity": "Cortesano",
+     "race": "Chamán"
+    }
+   ],
+   [
+    1024038,
+    "38",
+    "Nanahuatzin",
+    "https://static.wikia.nocookie.net/myl-tcg/images/8/85/SCLPE4-38-80.png/revision/latest?cb=20260917034455&path-prefix=es",
+    {
+     "type": "Aliado",
+     "rarity": "Real",
+     "race": "Chamán"
+    }
+   ],
+   [
+    1024039,
+    "39",
+    "Huracán",
+    "https://static.wikia.nocookie.net/myl-tcg/images/6/63/SCLPE4-39-80.png/revision/latest?cb=20260917034455&path-prefix=es",
+    {
+     "type": "Aliado",
+     "rarity": "Real",
+     "race": "Guerrero"
+    }
+   ],
+   [
+    1024040,
+    "40",
+    "Shuar",
+    "https://static.wikia.nocookie.net/myl-tcg/images/3/35/SCLPE4-40-80.png/revision/latest?cb=20260917034455&path-prefix=es",
+    {
+     "type": "Aliado",
+     "rarity": "Cortesano",
+     "race": "Guerrero"
+    }
+   ],
+   [
+    1024041,
+    "41",
+    "Lautaro",
+    "https://static.wikia.nocookie.net/myl-tcg/images/a/ae/SCLPE4-41-80.png/revision/latest?cb=20260918042439&path-prefix=es",
+    {
+     "type": "Aliado",
+     "rarity": "Real",
+     "race": "Guerrero"
+    }
+   ],
+   [
+    1024042,
+    "42",
+    "Ira del Nahual",
+    "https://static.wikia.nocookie.net/myl-tcg/images/d/dc/SCLPE4-42-80.png/revision/latest?cb=20260918042441&path-prefix=es",
+    {
+     "type": "Talismán",
+     "rarity": "Real",
+     "race": "Sin Raza"
+    }
+   ],
+   [
+    1024043,
+    "43",
+    "Pachamama",
+    "https://static.wikia.nocookie.net/myl-tcg/images/7/72/SCLPE4-43-80.png/revision/latest?cb=20260918042442&path-prefix=es",
+    {
+     "type": "Talismán",
+     "rarity": "Real",
+     "race": "Sin Raza"
+    }
+   ],
+   [
+    1024044,
+    "44",
+    "Machitún",
+    "https://static.wikia.nocookie.net/myl-tcg/images/0/00/SCLPE4-44-80.png/revision/latest?cb=20260918042442&path-prefix=es",
+    {
+     "type": "Talismán",
+     "rarity": "Real",
+     "race": "Sin Raza"
+    }
+   ],
+   [
+    1024045,
+    "45",
+    "Flechero",
+    "https://static.wikia.nocookie.net/myl-tcg/images/1/10/SCLPE4-45-80.png/revision/latest?cb=20260918042442&path-prefix=es",
+    {
+     "type": "Talismán",
+     "rarity": "Cortesano",
+     "race": "Sin Raza"
+    }
+   ],
+   [
+    1024046,
+    "46",
+    "Tótem del Águila",
+    "https://static.wikia.nocookie.net/myl-tcg/images/c/cc/SCLPE4-46-80.png/revision/latest?cb=20260918042442&path-prefix=es",
+    {
+     "type": "Tótem",
+     "rarity": "Real",
+     "race": "Sin Raza"
+    }
+   ],
+   [
+    1024047,
+    "47",
+    "Tótem de Jaguar",
+    "https://static.wikia.nocookie.net/myl-tcg/images/6/6a/SCLPE4-47-80.png/revision/latest?cb=20260918042442&path-prefix=es",
+    {
+     "type": "Tótem",
+     "rarity": "Cortesano",
+     "race": "Sin Raza"
+    }
+   ],
+   [
+    1024048,
+    "48",
+    "Puchao",
+    "https://static.wikia.nocookie.net/myl-tcg/images/7/74/SCLPE4-48-80.png/revision/latest?cb=20260918042442&path-prefix=es",
+    {
+     "type": "Oro",
+     "rarity": "Real",
+     "race": "Sin Raza"
+    }
+   ],
+   [
+    1024049,
+    "49",
+    "Draugar",
+    "https://static.wikia.nocookie.net/myl-tcg/images/3/3d/SCLPE4-49-80.png/revision/latest?cb=20260918042442&path-prefix=es",
+    {
+     "type": "Aliado",
+     "rarity": "Real",
+     "race": "Abominación"
+    }
+   ],
+   [
+    1024050,
+    "50",
+    "Aegir",
+    "https://static.wikia.nocookie.net/myl-tcg/images/c/c2/SCLPE4-50-80.png/revision/latest?cb=20260918042442&path-prefix=es",
+    {
+     "type": "Aliado",
+     "rarity": "Cortesano",
+     "race": "Abominación"
+    }
+   ],
+   [
+    1024051,
+    "51",
+    "Rugnir",
+    "https://static.wikia.nocookie.net/myl-tcg/images/1/1c/Rugnir_by_Mauricio_Herrera.jpg/revision/latest?cb=20250323011539&path-prefix=es",
+    {
+     "type": "Aliado",
+     "rarity": "Cortesano",
+     "race": "Abominación"
+    }
+   ],
+   [
+    1024052,
+    "52",
+    "Ragnar Lodbrog",
+    "https://static.wikia.nocookie.net/myl-tcg/images/a/a8/CRPE-15-72.png/revision/latest?cb=20220925045431&path-prefix=es",
+    {
+     "type": "Aliado",
+     "rarity": "Real",
+     "race": "Bárbaro"
+    }
+   ],
+   [
+    1024053,
+    "53",
+    "Einheryar",
+    "https://static.wikia.nocookie.net/myl-tcg/images/2/22/LPE23-090-300.png/revision/latest?cb=20250214153745&path-prefix=es",
+    {
+     "type": "Aliado",
+     "rarity": "Real",
+     "race": "Bárbaro"
+    }
+   ],
+   [
+    1024054,
+    "54",
+    "Trivaldi",
+    "https://static.wikia.nocookie.net/myl-tcg/images/3/35/LPE23-272-300.png/revision/latest?cb=20250215020624&path-prefix=es",
+    {
+     "type": "Aliado",
+     "rarity": "Vasallo",
+     "race": "Bárbaro"
+    }
+   ],
+   [
+    1024055,
+    "55",
+    "Hodur",
+    "https://static.wikia.nocookie.net/myl-tcg/images/7/76/H%C3%B6dr_by_German_Nobile.jpg/revision/latest?cb=20221202050054&path-prefix=es",
+    {
+     "type": "Aliado",
+     "rarity": "Real",
+     "race": "Dios"
+    }
+   ],
+   [
+    1024056,
+    "56",
+    "Nanna",
+    "https://static.wikia.nocookie.net/myl-tcg/images/8/83/LPE23-093-300.png/revision/latest?cb=20250214153747&path-prefix=es",
+    {
+     "type": "Aliado",
+     "rarity": "Real",
+     "race": "Dios"
+    }
+   ],
+   [
+    1024057,
+    "57",
+    "Thor",
+    "https://static.wikia.nocookie.net/myl-tcg/images/5/59/LPE23-028-300.png/revision/latest?cb=20250212233829&path-prefix=es",
+    {
+     "type": "Aliado",
+     "rarity": "Real",
+     "race": "Dios"
+    }
+   ],
+   [
+    1024058,
+    "58",
+    "Galdar",
+    "https://static.wikia.nocookie.net/myl-tcg/images/e/ea/LPE23-095-300.png/revision/latest?cb=20250214153747&path-prefix=es",
+    {
+     "type": "Talismán",
+     "rarity": "Real",
+     "race": "Sin Raza"
+    }
+   ],
+   [
+    1024059,
+    "59",
+    "Cuernos de Adumla",
+    "https://static.wikia.nocookie.net/myl-tcg/images/9/9c/CuernosdeAdumlabyGabrielRodrguez.jpg/revision/latest?cb=20240119002305&path-prefix=es",
+    {
+     "type": "Talismán",
+     "rarity": "Vasallo",
+     "race": "Sin Raza"
+    }
+   ],
+   [
+    1024060,
+    "60",
+    "Sacrificio de Odín",
+    "https://static.wikia.nocookie.net/myl-tcg/images/1/1b/LPE23-218-300.png/revision/latest?cb=20250215010609&path-prefix=es",
+    {
+     "type": "Talismán",
+     "rarity": "Cortesano",
+     "race": "Sin Raza"
+    }
+   ],
+   [
+    1024061,
+    "61",
+    "Fuente de Mimir",
+    "https://static.wikia.nocookie.net/myl-tcg/images/4/4a/LPE23-279-300.png/revision/latest?cb=20250215020625&path-prefix=es",
+    {
+     "type": "Talismán",
+     "rarity": "Vasallo",
+     "race": "Sin Raza"
+    }
+   ],
+   [
+    1024062,
+    "62",
+    "Hidromiel",
+    "https://static.wikia.nocookie.net/myl-tcg/images/0/0d/LPE23-097-300.png/revision/latest?cb=20250214153747&path-prefix=es",
+    {
+     "type": "Talismán",
+     "rarity": "Vasallo",
+     "race": "Sin Raza"
+    }
+   ],
+   [
+    1024063,
+    "63",
+    "Ataúd de Marfil",
+    "https://static.wikia.nocookie.net/myl-tcg/images/9/94/Ata%C3%BAd_de_Marfil.jpg/revision/latest?cb=20221217222003&path-prefix=es",
+    {
+     "type": "Oro",
+     "rarity": "Real",
+     "race": "Sin Raza"
+    }
+   ],
+   [
+    1024064,
+    "64",
+    "Halatafl",
+    "https://static.wikia.nocookie.net/myl-tcg/images/0/0b/Halatafl.jpg/revision/latest?cb=20221217222055&path-prefix=es",
+    {
+     "type": "Oro",
+     "rarity": "Real",
+     "race": "Sin Raza"
+    }
+   ],
+   [
+    1024065,
+    "65",
+    "Guan Yu",
+    "https://static.wikia.nocookie.net/myl-tcg/images/3/3a/LPE23-103-300.png/revision/latest?cb=20250215002252&path-prefix=es",
+    {
+     "type": "Aliado",
+     "rarity": "Real",
+     "race": "Campeón"
+    }
+   ],
+   [
+    1024066,
+    "66",
+    "Hattori Hanzo",
+    "https://static.wikia.nocookie.net/myl-tcg/images/5/57/LPE23-102-300.png/revision/latest?cb=20240101230916&path-prefix=es",
+    {
+     "type": "Aliado",
+     "rarity": "Real",
+     "race": "Campeón"
+    }
+   ],
+   [
+    1024067,
+    "67",
+    "47 Ronin",
+    "https://static.wikia.nocookie.net/myl-tcg/images/2/26/47_Ronin.jpg/revision/latest?cb=20210213014551&path-prefix=es",
+    {
+     "type": "Aliado",
+     "rarity": "Vasallo",
+     "race": "Campeón"
+    }
+   ],
+   [
+    1024068,
+    "68",
+    "Tanuki",
+    "https://static.wikia.nocookie.net/myl-tcg/images/2/25/CRPE2-56-84.png/revision/latest?cb=20240327130446&path-prefix=es",
+    {
+     "type": "Aliado",
+     "rarity": "Real",
+     "race": "Criaturas"
+    }
+   ],
+   [
+    1024069,
+    "69",
+    "Geon Si",
+    "https://static.wikia.nocookie.net/myl-tcg/images/f/ff/LPE23-237-300.png/revision/latest?cb=20250215010613&path-prefix=es",
+    {
+     "type": "Aliado",
+     "rarity": "Cortesano",
+     "race": "Criaturas"
+    }
+   ],
+   [
+    1024070,
+    "70",
+    "Oni",
+    "https://static.wikia.nocookie.net/myl-tcg/images/a/a0/Promo_PE24_22.png/revision/latest?cb=20251105033348&path-prefix=es",
+    {
+     "type": "Aliado",
+     "rarity": "Cortesano",
+     "race": "Criaturas"
+    }
+   ],
+   [
+    1024071,
+    "71",
+    "Amateratsu",
+    "https://static.wikia.nocookie.net/myl-tcg/images/e/ee/LPE23-167-300.png/revision/latest?cb=20250215003524&path-prefix=es",
+    {
+     "type": "Aliado",
+     "rarity": "Real",
+     "race": "Kami"
+    }
+   ],
+   [
+    1024072,
+    "72",
+    "Ebisu",
+    "https://static.wikia.nocookie.net/myl-tcg/images/7/76/LPE23-290-300.png/revision/latest?cb=20250215020627&path-prefix=es",
+    {
+     "type": "Aliado",
+     "rarity": "Vasallo",
+     "race": "Kami"
+    }
+   ],
+   [
+    1024073,
+    "73",
+    "Daikoku",
+    "https://static.wikia.nocookie.net/myl-tcg/images/3/3f/ANIVERSARIO_LPE25_23.png/revision/latest?cb=20260318151252&path-prefix=es",
+    {
+     "type": "Aliado",
+     "rarity": "Vasallo",
+     "race": "Kami"
+    }
+   ],
+   [
+    1024074,
+    "74",
+    "Guan Ti",
+    "https://static.wikia.nocookie.net/myl-tcg/images/f/f7/LPE23-106-300.png/revision/latest?cb=20250215002253&path-prefix=es",
+    {
+     "type": "Aliado",
+     "rarity": "Real",
+     "race": "Xian"
+    }
+   ],
+   [
+    1024075,
+    "75",
+    "Shen Yi",
+    "https://static.wikia.nocookie.net/myl-tcg/images/6/62/Shen_Yi.jpg/revision/latest?cb=20210208021231&path-prefix=es",
+    {
+     "type": "Aliado",
+     "rarity": "Real",
+     "race": "Xian"
+    }
+   ],
+   [
+    1024076,
+    "76",
+    "Kuei Xing",
+    "https://static.wikia.nocookie.net/myl-tcg/images/6/6e/CRPE2-80-84.png/revision/latest?cb=20250826144503&path-prefix=es",
+    {
+     "type": "Aliado",
+     "rarity": "Cortesano",
+     "race": "Xian"
+    }
+   ],
+   [
+    1024077,
+    "77",
+    "Feng Shui",
+    "https://static.wikia.nocookie.net/myl-tcg/images/8/8f/LPE23-241-300.png/revision/latest?cb=20250215010614&path-prefix=es",
+    {
+     "type": "Talismán",
+     "rarity": "Cortesano",
+     "race": "Sin Raza"
+    }
+   ],
+   [
+    1024078,
+    "78",
+    "Kitsune-Tsuki",
+    "https://static.wikia.nocookie.net/myl-tcg/images/9/9c/Wallpaper_Esp%C3%ADritu_de_Drag%C3%B3n2.jpg/revision/latest?cb=20240124160729&path-prefix=es",
+    {
+     "type": "Talismán",
+     "rarity": "Real",
+     "race": "Sin Raza"
+    }
+   ],
+   [
+    1024079,
+    "79",
+    "Yasakani",
+    "https://static.wikia.nocookie.net/myl-tcg/images/8/8d/Yasakani.jpg/revision/latest?cb=20210222184516&path-prefix=es",
+    {
+     "type": "Oro",
+     "rarity": "Real",
+     "race": "Sin Raza"
+    }
+   ],
+   [
+    1024080,
+    "80",
+    "Teatro Kabuki",
+    "https://static.wikia.nocookie.net/myl-tcg/images/1/16/Teatro_Kabuki.jpg/revision/latest?cb=20210222185034&path-prefix=es",
+    {
+     "type": "Oro",
+     "rarity": "Real",
+     "race": "Sin Raza"
+    }
+   ]
+  ]
+ },
+ {
+  "id": 1025,
+  "slug": "tinieblas",
+  "title": "Tinieblas",
+  "release_date": "2026-10-16",
+  "printed_total": 48,
+  "block": "PE",
+  "source": "https://myl.fandom.com/es/wiki/Lista_de_cartas_de_Tinieblas",
+  "printings": [
+   [
+    1025001,
+    "01",
+    "Amadis",
+    "https://static.wikia.nocookie.net/myl-tcg/images/9/99/HLPE26-01-48.png/revision/latest?cb=20261015115141&path-prefix=es",
+    {
+     "type": "Aliado",
+     "rarity": "Real",
+     "race": "Caballero"
+    }
+   ],
+   [
+    1025002,
+    "02",
+    "Beltenebros",
+    "https://static.wikia.nocookie.net/myl-tcg/images/7/76/HLPE26-02-48.png/revision/latest?cb=20261015115146&path-prefix=es",
+    {
+     "type": "Aliado",
+     "rarity": "Real",
+     "race": "Caballero"
+    }
+   ],
+   [
+    1025003,
+    "03",
+    "Endriago",
+    "https://static.wikia.nocookie.net/myl-tcg/images/e/ed/HLPE26-03-48.png/revision/latest?cb=20261015115146&path-prefix=es",
+    {
+     "type": "Aliado",
+     "rarity": "Real",
+     "race": "Dragón"
+    }
+   ],
+   [
+    1025004,
+    "04",
+    "Dragón Hueso",
+    "https://static.wikia.nocookie.net/myl-tcg/images/f/fa/HLPE26-04-48.png/revision/latest?cb=20261016195333&path-prefix=es",
+    {
+     "type": "Aliado",
+     "rarity": "Real",
+     "race": "Dragón"
+    }
+   ],
+   [
+    1025005,
+    "05",
+    "Oriana",
+    "https://static.wikia.nocookie.net/myl-tcg/images/a/af/HLPE26-05-48.png/revision/latest?cb=20261015115146&path-prefix=es",
+    {
+     "type": "Aliado",
+     "rarity": "Real",
+     "race": "Faerie"
+    }
+   ],
+   [
+    1025006,
+    "06",
+    "Arcalaus",
+    "https://static.wikia.nocookie.net/myl-tcg/images/0/0f/HLPE26-06-48.png/revision/latest?cb=20261015115146&path-prefix=es",
+    {
+     "type": "Aliado",
+     "rarity": "Real",
+     "race": "Faerie"
+    }
+   ],
+   [
+    1025007,
+    "07",
+    "Maldecir el Suelo",
+    "https://static.wikia.nocookie.net/myl-tcg/images/a/ae/HLPE26-07-48.png/revision/latest?cb=20261016195333&path-prefix=es",
+    {
+     "type": "Talismán",
+     "rarity": "Real",
+     "race": "Sin Raza"
+    }
+   ],
+   [
+    1025008,
+    "08",
+    "Amar lo Imposible",
+    "https://static.wikia.nocookie.net/myl-tcg/images/4/4b/HLPE26-08-48.png/revision/latest?cb=20261015115146&path-prefix=es",
+    {
+     "type": "Talismán",
+     "rarity": "Real",
+     "race": "Sin Raza"
+    }
+   ],
+   [
+    1025009,
+    "09",
+    "Espada Verde",
+    "https://static.wikia.nocookie.net/myl-tcg/images/1/1c/HLPE26-09-48.png/revision/latest?cb=20261015115146&path-prefix=es",
+    {
+     "type": "Arma",
+     "rarity": "Real",
+     "race": "Sin Raza"
+    }
+   ],
+   [
+    1025010,
+    "10",
+    "Tesoro de Arcalaus",
+    "https://static.wikia.nocookie.net/myl-tcg/images/4/46/HLPE26-10-48.png/revision/latest?cb=20261015115146&path-prefix=es",
+    {
+     "type": "Oro",
+     "rarity": "Real",
+     "race": "Sin Raza"
+    }
+   ],
+   [
+    1025011,
+    "11",
+    "Qalupalik",
+    "https://static.wikia.nocookie.net/myl-tcg/images/5/52/HLPE26-11-48.png/revision/latest?cb=20261015115146&path-prefix=es",
+    {
+     "type": "Aliado",
+     "rarity": "Real",
+     "race": "Bestia"
+    }
+   ],
+   [
+    1025012,
+    "12",
+    "Tah-tah-kle’-ah",
+    "https://static.wikia.nocookie.net/myl-tcg/images/4/4e/HLPE26-12-48.png/revision/latest?cb=20261015115146&path-prefix=es",
+    {
+     "type": "Aliado",
+     "rarity": "Real",
+     "race": "Bestia"
+    }
+   ],
+   [
+    1025013,
+    "13",
+    "Skadegamutc",
+    "https://static.wikia.nocookie.net/myl-tcg/images/a/ac/HLPE26-13-48.png/revision/latest?cb=20261015115146&path-prefix=es",
+    {
+     "type": "Aliado",
+     "rarity": "Real",
+     "race": "Chamán"
+    }
+   ],
+   [
+    1025014,
+    "14",
+    "Hacha Nocturna",
+    "https://static.wikia.nocookie.net/myl-tcg/images/b/b2/HLPE26-14-48.png/revision/latest?cb=20261015115146&path-prefix=es",
+    {
+     "type": "Aliado",
+     "rarity": "Real",
+     "race": "Chamán"
+    }
+   ],
+   [
+    1025015,
+    "15",
+    "Hooh-Strah-Dooh",
+    "https://static.wikia.nocookie.net/myl-tcg/images/d/d9/HLPE26-15-48.png/revision/latest?cb=20261015115146&path-prefix=es",
+    {
+     "type": "Aliado",
+     "rarity": "Real",
+     "race": "Guerrero"
+    }
+   ],
+   [
+    1025016,
+    "16",
+    "Camina Muertes",
+    "https://static.wikia.nocookie.net/myl-tcg/images/b/bb/HLPE26-16-48.png/revision/latest?cb=20261016195333&path-prefix=es",
+    {
+     "type": "Aliado",
+     "rarity": "Real",
+     "race": "Guerrero"
+    }
+   ],
+   [
+    1025017,
+    "17",
+    "Mala Palabra",
+    "https://static.wikia.nocookie.net/myl-tcg/images/0/0a/HLPE26-17-48.png/revision/latest?cb=20261015115146&path-prefix=es",
+    {
+     "type": "Talismán",
+     "rarity": "Real",
+     "race": "Sin Raza"
+    }
+   ],
+   [
+    1025018,
+    "18",
+    "Mala Luz",
+    "https://static.wikia.nocookie.net/myl-tcg/images/9/94/HLPE26-18-48.png/revision/latest?cb=20261015115144&path-prefix=es",
+    {
+     "type": "Talismán",
+     "rarity": "Real",
+     "race": "Sin Raza"
+    }
+   ],
+   [
+    1025019,
+    "19",
+    "Pantano sin Luz",
+    "https://static.wikia.nocookie.net/myl-tcg/images/8/82/HLPE26-19-48.png/revision/latest?cb=20261015115146&path-prefix=es",
+    {
+     "type": "Tótem",
+     "rarity": "Real",
+     "race": "Sin Raza"
+    }
+   ],
+   [
+    1025020,
+    "20",
+    "Medallón Wyandot",
+    "https://static.wikia.nocookie.net/myl-tcg/images/8/83/HLPE26-20-48.png/revision/latest?cb=20261015115146&path-prefix=es",
+    {
+     "type": "Oro",
+     "rarity": "Real",
+     "race": "Sin Raza"
+    }
+   ],
+   [
+    1025021,
+    "21",
+    "Xuan de Zhou",
+    "https://static.wikia.nocookie.net/myl-tcg/images/6/62/HLPE26-21-48.png/revision/latest?cb=20261016195333&path-prefix=es",
+    {
+     "type": "Aliado",
+     "rarity": "Real",
+     "race": "Campeón"
+    }
+   ],
+   [
+    1025022,
+    "22",
+    "Tu Po el Vengador",
+    "https://static.wikia.nocookie.net/myl-tcg/images/e/e9/HLPE26-22-48.png/revision/latest?cb=20261015115146&path-prefix=es",
+    {
+     "type": "Aliado",
+     "rarity": "Real",
+     "race": "Kami"
+    }
+   ],
+   [
+    1025023,
+    "23",
+    "Ejecución Fantasma",
+    "https://static.wikia.nocookie.net/myl-tcg/images/a/a4/HLPE26-23-48.png/revision/latest?cb=20261016195333&path-prefix=es",
+    {
+     "type": "Talismán",
+     "rarity": "Real",
+     "race": "Sin Raza"
+    }
+   ],
+   [
+    1025024,
+    "24",
+    "Dones de Chung Kwei",
+    "https://static.wikia.nocookie.net/myl-tcg/images/1/14/HLPE26-24-48.png/revision/latest?cb=20261016195332&path-prefix=es",
+    {
+     "type": "Oro",
+     "rarity": "Real",
+     "race": "Sin Raza"
+    }
+   ],
+   [
+    1025025,
+    "49",
+    "Bayard",
+    "https://static.wikia.nocookie.net/myl-tcg/images/4/4e/HLPE26-49-48.png/revision/latest?cb=20261015140922&path-prefix=es",
+    {
+     "type": "Talismán",
+     "rarity": "Promocional",
+     "race": "Sin Raza"
+    }
+   ]
+  ]
+ },
+ {
+  "id": 1026,
+  "slug": "abismo",
+  "title": "Abismo",
+  "release_date": "2026-10-16",
+  "printed_total": 48,
+  "block": "PE",
+  "source": "https://myl.fandom.com/es/wiki/Lista_de_cartas_de_Abismo",
+  "printings": [
+   [
+    1026001,
+    "25",
+    "Capitán Reval",
+    "https://static.wikia.nocookie.net/myl-tcg/images/6/67/HLPE26-25-48.png/revision/latest?cb=20261016195327&path-prefix=es",
+    {
+     "type": "Aliado",
+     "rarity": "Real",
+     "race": "Cazador"
+    }
+   ],
+   [
+    1026002,
+    "26",
+    "San Esqueleto",
+    "https://static.wikia.nocookie.net/myl-tcg/images/9/9e/HLPE26-26-48.png/revision/latest?cb=20261016195333&path-prefix=es",
+    {
+     "type": "Aliado",
+     "rarity": "Real",
+     "race": "Cazador"
+    }
+   ],
+   [
+    1026003,
+    "27",
+    "Ilo la Comadreja",
+    "https://static.wikia.nocookie.net/myl-tcg/images/c/c9/HLPE26-27-48.png/revision/latest?cb=20261016195333&path-prefix=es",
+    {
+     "type": "Aliado",
+     "rarity": "Real",
+     "race": "Licántropo"
+    }
+   ],
+   [
+    1026004,
+    "28",
+    "Volkodlak",
+    "https://static.wikia.nocookie.net/myl-tcg/images/6/64/HLPE26-28-48.png/revision/latest?cb=20261016195333&path-prefix=es",
+    {
+     "type": "Aliado",
+     "rarity": "Real",
+     "race": "Licántropo"
+    }
+   ],
+   [
+    1026005,
+    "29",
+    "Lich",
+    "https://static.wikia.nocookie.net/myl-tcg/images/c/c0/HLPE26-29-48.png/revision/latest?cb=20261016195333&path-prefix=es",
+    {
+     "type": "Aliado",
+     "rarity": "Real",
+     "race": "Vampiro"
+    }
+   ],
+   [
+    1026006,
+    "30",
+    "Mavka",
+    "https://static.wikia.nocookie.net/myl-tcg/images/2/2b/HLPE26-30-48.png/revision/latest?cb=20261016195333&path-prefix=es",
+    {
+     "type": "Aliado",
+     "rarity": "Real",
+     "race": "Vampiro"
+    }
+   ],
+   [
+    1026007,
+    "31",
+    "Retornar",
+    "https://static.wikia.nocookie.net/myl-tcg/images/8/82/HLPE26-31-48.png/revision/latest?cb=20261016195333&path-prefix=es",
+    {
+     "type": "Talismán",
+     "rarity": "Real",
+     "race": "Sin Raza"
+    }
+   ],
+   [
+    1026008,
+    "32",
+    "Locura Mágica",
+    "https://static.wikia.nocookie.net/myl-tcg/images/6/6f/HLPE26-32-48.png/revision/latest?cb=20261016195333&path-prefix=es",
+    {
+     "type": "Talismán",
+     "rarity": "Real",
+     "race": "Sin Raza"
+    }
+   ],
+   [
+    1026009,
+    "33",
+    "Espada de Hueso",
+    "https://static.wikia.nocookie.net/myl-tcg/images/0/0b/HLPE26-33-48.png/revision/latest?cb=20261016195333&path-prefix=es",
+    {
+     "type": "Arma",
+     "rarity": "Real",
+     "race": "Sin Raza"
+    }
+   ],
+   [
+    1026010,
+    "34",
+    "Oráculo de Hueso",
+    "https://static.wikia.nocookie.net/myl-tcg/images/8/8a/HLPE26-34-48.png/revision/latest?cb=20261016195333&path-prefix=es",
+    {
+     "type": "Oro",
+     "rarity": "Real",
+     "race": "Sin Raza"
+    }
+   ],
+   [
+    1026011,
+    "35",
+    "Haugbui",
+    "https://static.wikia.nocookie.net/myl-tcg/images/2/26/HLPE26-35-48.png/revision/latest?cb=20261016195333&path-prefix=es",
+    {
+     "type": "Aliado",
+     "rarity": "Real",
+     "race": "Abominación"
+    }
+   ],
+   [
+    1026012,
+    "36",
+    "Gjenganger",
+    "https://static.wikia.nocookie.net/myl-tcg/images/0/0a/HLPE26-36-48.png/revision/latest?cb=20261016195333&path-prefix=es",
+    {
+     "type": "Aliado",
+     "rarity": "Real",
+     "race": "Abominación"
+    }
+   ],
+   [
+    1026013,
+    "37",
+    "Grettir",
+    "https://static.wikia.nocookie.net/myl-tcg/images/7/7c/HLPE26-37-48.png/revision/latest?cb=20261016195333&path-prefix=es",
+    {
+     "type": "Aliado",
+     "rarity": "Real",
+     "race": "Bárbaro"
+    }
+   ],
+   [
+    1026014,
+    "38",
+    "Glámr",
+    "https://static.wikia.nocookie.net/myl-tcg/images/4/43/HLPE26-38-48.png/revision/latest?cb=20261016195333&path-prefix=es",
+    {
+     "type": "Aliado",
+     "rarity": "Real",
+     "race": "Bárbaro"
+    }
+   ],
+   [
+    1026015,
+    "39",
+    "Valravn",
+    "https://static.wikia.nocookie.net/myl-tcg/images/d/d0/HLPE26-39-48.png/revision/latest?cb=20261016195333&path-prefix=es",
+    {
+     "type": "Aliado",
+     "rarity": "Real",
+     "race": "Dios"
+    }
+   ],
+   [
+    1026016,
+    "40",
+    "Peckols",
+    "https://static.wikia.nocookie.net/myl-tcg/images/6/63/HLPE26-40-48.png/revision/latest?cb=20261016195332&path-prefix=es",
+    {
+     "type": "Aliado",
+     "rarity": "Real",
+     "race": "Dios"
+    }
+   ],
+   [
+    1026017,
+    "41",
+    "Cazadores Hambrientos",
+    "https://static.wikia.nocookie.net/myl-tcg/images/a/ab/HLPE26-41-48.png/revision/latest?cb=20261016195333&path-prefix=es",
+    {
+     "type": "Talismán",
+     "rarity": "Real",
+     "race": "Sin Raza"
+    }
+   ],
+   [
+    1026018,
+    "42",
+    "Grito Helado",
+    "https://static.wikia.nocookie.net/myl-tcg/images/a/ac/HLPE26-42-48.png/revision/latest?cb=20261016195333&path-prefix=es",
+    {
+     "type": "Talismán",
+     "rarity": "Real",
+     "race": "Sin Raza"
+    }
+   ],
+   [
+    1026019,
+    "43",
+    "Estela de la Muerte",
+    "https://static.wikia.nocookie.net/myl-tcg/images/1/1d/HLPE26-43-48.png/revision/latest?cb=20261016195333&path-prefix=es",
+    {
+     "type": "Tótem",
+     "rarity": "Real",
+     "race": "Sin Raza"
+    }
+   ],
+   [
+    1026020,
+    "44",
+    "Mano del Muerto",
+    "https://static.wikia.nocookie.net/myl-tcg/images/e/e7/HLPE26-44-48.png/revision/latest?cb=20261016195332&path-prefix=es",
+    {
+     "type": "Oro",
+     "rarity": "Real",
+     "race": "Sin Raza"
+    }
+   ],
+   [
+    1026021,
+    "45",
+    "Dorotabo",
+    "https://static.wikia.nocookie.net/myl-tcg/images/e/e0/HLPE26-45-48.png/revision/latest?cb=20261016195333&path-prefix=es",
+    {
+     "type": "Aliado",
+     "rarity": "Real",
+     "race": "Criaturas"
+    }
+   ],
+   [
+    1026022,
+    "46",
+    "Wangliang",
+    "https://static.wikia.nocookie.net/myl-tcg/images/8/80/HLPE26-46-48.png/revision/latest?cb=20261016195333&path-prefix=es",
+    {
+     "type": "Aliado",
+     "rarity": "Real",
+     "race": "Xian"
+    }
+   ],
+   [
+    1026023,
+    "47",
+    "Kaji-kito",
+    "https://static.wikia.nocookie.net/myl-tcg/images/e/e8/HLPE26-47-48.png/revision/latest?cb=20261016195333&path-prefix=es",
+    {
+     "type": "Talismán",
+     "rarity": "Real",
+     "race": "Sin Raza"
+    }
+   ],
+   [
+    1026024,
+    "48",
+    "Espada de Exorcista",
+    "https://static.wikia.nocookie.net/myl-tcg/images/1/1b/HLPE26-48-48.png/revision/latest?cb=20261016195333&path-prefix=es",
+    {
+     "type": "Arma",
+     "rarity": "Real",
+     "race": "Sin Raza"
+    }
+   ],
+   [
+    1026025,
+    "50",
+    "Midgard",
+    "https://static.wikia.nocookie.net/myl-tcg/images/1/1a/HLPE26-50-48.png/revision/latest?cb=20261015140924&path-prefix=es",
+    {
+     "type": "Tótem",
+     "rarity": "Promocional",
+     "race": "Sin Raza"
+    }
+   ]
+  ]
  }
 ]
