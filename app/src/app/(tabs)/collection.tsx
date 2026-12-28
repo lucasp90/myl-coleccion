@@ -12,6 +12,7 @@ import {
   deleteRow,
   fetchCollection,
   fetchReservations,
+  offerAll,
   supabase,
   updateRow,
   type CollectionRow,
@@ -134,6 +135,32 @@ export default function CollectionScreen() {
     [rows],
   );
 
+  const unoffered = useMemo(() => visible.filter((r) => r.for_trade < r.quantity), [visible]);
+  // Mismo criterio que `visible`: una búsqueda que normaliza a vacío no filtra.
+  const filtered = Boolean(normalize(filter) || only);
+
+  function offerVisible() {
+    const n = unoffered.length;
+    Alert.alert(
+      filtered ? 'Ofrecer las filtradas' : 'Ofrecer toda la colección',
+      `Se ofrecen todas las copias de ${n} ${n === 1 ? 'carta' : 'cartas'}${filtered ? ' de la lista filtrada' : ''}.`,
+      [
+        { text: 'Cancelar', style: 'cancel' },
+        {
+          text: 'Ofrecer',
+          onPress: async () => {
+            try {
+              await offerAll(unoffered);
+            } catch (e) {
+              Alert.alert('No se pudo actualizar', (e as Error).message);
+            }
+            load();
+          },
+        },
+      ],
+    );
+  }
+
   async function changeQty(entry: Entry, quantity: number) {
     const reserved = reservedOf(entry);
     if (quantity < reserved) {
@@ -230,6 +257,11 @@ export default function CollectionScreen() {
             <Text style={[styles.sortText, only === o.value && styles.sortTextActive]}>{o.label}</Text>
           </Pressable>
         ))}
+        {unoffered.length ? (
+          <Pressable onPress={offerVisible} hitSlop={8} style={styles.offerAll}>
+            <Text style={styles.link}>{filtered ? 'Ofrecer filtradas' : 'Ofrecer todas'}</Text>
+          </Pressable>
+        ) : null}
       </View>
       <FlatList
         data={visible}
@@ -299,7 +331,8 @@ const styles = StyleSheet.create({
     padding: 12,
     fontSize: 16,
   },
-  sorts: { flexDirection: 'row', gap: 8 },
+  sorts: { flexDirection: 'row', alignItems: 'center', gap: 8 },
+  offerAll: { marginLeft: 'auto', paddingHorizontal: 4 },
   sort: { borderRadius: 16, borderWidth: 1, borderColor: colors.accent, paddingVertical: 6, paddingHorizontal: 12 },
   sortActive: { backgroundColor: colors.accent },
   sortText: { color: colors.accent, fontSize: 14, fontWeight: '600' },
