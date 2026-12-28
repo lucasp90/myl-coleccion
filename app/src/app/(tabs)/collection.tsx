@@ -136,9 +136,10 @@ export default function CollectionScreen() {
   );
 
   const unoffered = useMemo(() => visible.filter((r) => r.for_trade < r.quantity), [visible]);
+  // Mismo criterio que `visible`: una búsqueda que normaliza a vacío no filtra.
+  const filtered = Boolean(normalize(filter) || only);
 
   function offerVisible() {
-    const filtered = Boolean(filter.trim() || only);
     const n = unoffered.length;
     Alert.alert(
       filtered ? 'Ofrecer las filtradas' : 'Ofrecer toda la colección',
@@ -258,7 +259,7 @@ export default function CollectionScreen() {
         ))}
         {unoffered.length ? (
           <Pressable onPress={offerVisible} hitSlop={8} style={styles.offerAll}>
-            <Text style={styles.link}>{filter.trim() || only ? 'Ofrecer filtradas' : 'Ofrecer todas'}</Text>
+            <Text style={styles.link}>{filtered ? 'Ofrecer filtradas' : 'Ofrecer todas'}</Text>
           </Pressable>
         ) : null}
       </View>
