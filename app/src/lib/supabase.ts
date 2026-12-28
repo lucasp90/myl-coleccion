@@ -111,6 +111,25 @@ export async function deliverReservation(id: number, quantity: number) {
   if (error) throw error;
 }
 
+/** Ofrece todas las copias de esas cartas. Agrupa por cantidad para no hacer un pedido por carta. */
+export async function offerAll(rows: Pick<CollectionRow, 'printing_id' | 'quantity'>[]) {
+  const { data } = await supabase.auth.getSession();
+  const byQuantity = new Map<number, number[]>();
+  for (const r of rows) byQuantity.set(r.quantity, [...(byQuantity.get(r.quantity) ?? []), r.printing_id]);
+  for (const [quantity, ids] of byQuantity) {
+    for (let i = 0; i < ids.length; i += 200) {
+      const { error } = await supabase
+        .from('collection')
+        .update({ for_trade: quantity, updated_at: new Date().toISOString() })
+        .eq('owner', data.session?.user.id ?? '')
+        // Si la cantidad cambió en otro dispositivo, esa carta no se toca.
+        .eq('quantity', quantity)
+        .in('printing_id', ids.slice(i, i + 200));
+      if (error) throw error;
+    }
+  }
+}
+
 export async function updateRow(printingId: number, patch: Partial<CollectionRow>) {
   const { data: auth } = await supabase.auth.getUser();
   const { error } = await supabase
