@@ -1,9 +1,9 @@
 import { useState } from 'react';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
 
-import { ReservationsView } from '../../components/ReservationsView';
-import { TradesView } from '../../components/TradesView';
-import { colors } from '../../lib/theme';
+import { ReservationsView } from '../../../components/ReservationsView';
+import { TradesView } from '../../../components/TradesView';
+import { colors } from '../../../lib/theme';
 
 const TABS = [
   { value: 'reservations', label: 'Reservas' },

@@ -1,14 +1,14 @@
 import { useFocusEffect, useNavigation } from 'expo-router';
 import { useCallback, useLayoutEffect, useMemo, useState } from 'react';
-import { Alert, BackHandler, FlatList, Linking, Pressable, RefreshControl, Share, StyleSheet, Text, TextInput, View } from 'react-native';
+import { Alert, BackHandler, FlatList, Pressable, RefreshControl, Share, StyleSheet, Text, TextInput, View } from 'react-native';
 
-import { CardDetail, formatPrice, type CardDetailValue } from '../../components/CardDetail';
-import { CardRow, Stepper } from '../../components/CardRow';
-import { LotBuilder } from '../../components/LotBuilder';
-import { PriceDialog } from '../../components/PriceDialog';
-import { PrintingPicker } from '../../components/PrintingPicker';
-import { getPrinting } from '../../lib/catalog';
-import { normalize, type Printing } from '../../lib/matcher';
+import { CardDetail, formatPrice, type CardDetailValue } from '../../../components/CardDetail';
+import { CardRow, Stepper } from '../../../components/CardRow';
+import { LotBuilder } from '../../../components/LotBuilder';
+import { PriceDialog } from '../../../components/PriceDialog';
+import { PrintingPicker } from '../../../components/PrintingPicker';
+import { getPrinting } from '../../../lib/catalog';
+import { normalize, type Printing } from '../../../lib/matcher';
 import {
   changePrinting,
   deleteRow,
@@ -16,12 +16,11 @@ import {
   fetchReservations,
   offerAll,
   setPrices,
-  supabase,
   updateRow,
   type CollectionRow,
   type Reservation,
-} from '../../lib/supabase';
-import { colors } from '../../lib/theme';
+} from '../../../lib/supabase';
+import { colors } from '../../../lib/theme';
 
 type Entry = CollectionRow & { printing: Printing };
 type Sort = 'name' | 'priceDesc' | 'priceAsc';
@@ -118,14 +117,6 @@ export default function CollectionScreen() {
           </Pressable>
           <Pressable onPress={share} disabled={!rows.length}>
             <Text style={styles.link}>Compartir</Text>
-          </Pressable>
-          {WEB_URL ? (
-            <Pressable onPress={() => Linking.openURL(WEB_URL)}>
-              <Text style={styles.link}>Web</Text>
-            </Pressable>
-          ) : null}
-          <Pressable onPress={() => supabase.auth.signOut()}>
-            <Text style={styles.link}>Salir</Text>
           </Pressable>
         </View>
       ),

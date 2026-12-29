@@ -1,22 +1,24 @@
 import { CameraView, useCameraPermissions } from 'expo-camera';
 import { useIsFocused } from 'expo-router';
+import { useDrawerStatus } from 'expo-router/drawer';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { ActivityIndicator, Alert, FlatList, Pressable, StyleSheet, Switch, Text, Vibration, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
-import { CardRow, Stepper } from '../../components/CardRow';
-import { PrintingPicker } from '../../components/PrintingPicker';
-import { getMatcher } from '../../lib/catalog';
-import type { Match } from '../../lib/matcher';
-import { usePending, type PendingItem } from '../../lib/pending';
-import { identify, isConfident } from '../../lib/scanner';
-import { colors } from '../../lib/theme';
+import { CardRow, Stepper } from '../../../components/CardRow';
+import { PrintingPicker } from '../../../components/PrintingPicker';
+import { getMatcher } from '../../../lib/catalog';
+import type { Match } from '../../../lib/matcher';
+import { usePending, type PendingItem } from '../../../lib/pending';
+import { identify, isConfident } from '../../../lib/scanner';
+import { colors } from '../../../lib/theme';
 
 const AUTO_INTERVAL_MS = 1200;
 
 export default function ScanScreen() {
   const [permission, requestPermission] = useCameraPermissions();
   const camera = useRef<CameraView>(null);
+  const drawerOpen = useDrawerStatus() === 'open';
   const focused = useIsFocused();
   const { items, mode, setMode, add, setQuantity, replace, save: savePending, saving } = usePending();
   const sign = mode === 'remove' ? '−1' : '+1';
@@ -87,10 +89,10 @@ export default function ScanScreen() {
   }, [mode]);
 
   useEffect(() => {
-    if (!auto || !focused || !ready) return;
+    if (!auto || !focused || drawerOpen || !ready) return;
     const id = setInterval(() => scan(true), AUTO_INTERVAL_MS);
     return () => clearInterval(id);
-  }, [auto, focused, ready, scan]);
+  }, [auto, focused, drawerOpen, ready, scan]);
 
   async function save() {
     try {

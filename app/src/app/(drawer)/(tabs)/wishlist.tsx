@@ -2,12 +2,12 @@ import { useFocusEffect } from 'expo-router';
 import { useCallback, useMemo, useState } from 'react';
 import { Alert, FlatList, Linking, RefreshControl, StyleSheet, Text, View } from 'react-native';
 
-import { CardRow, Stepper } from '../../components/CardRow';
-import { getPrinting } from '../../lib/catalog';
-import type { Printing } from '../../lib/matcher';
-import { fetchCollection, fetchWishlist, setWishlistQuantity, type WishlistRow } from '../../lib/supabase';
-import { colors } from '../../lib/theme';
-import { tradeckUrl } from '../../lib/tradeck';
+import { CardRow, Stepper } from '../../../components/CardRow';
+import { getPrinting } from '../../../lib/catalog';
+import type { Printing } from '../../../lib/matcher';
+import { fetchCollection, fetchWishlist, setWishlistQuantity, type WishlistRow } from '../../../lib/supabase';
+import { colors } from '../../../lib/theme';
+import { tradeckUrl } from '../../../lib/tradeck';
 
 type Entry = WishlistRow & { printing: Printing; owned: number };
 

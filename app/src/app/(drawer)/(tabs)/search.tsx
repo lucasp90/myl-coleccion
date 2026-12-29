@@ -3,11 +3,11 @@ import { useFocusEffect } from 'expo-router';
 import { useCallback, useMemo, useState } from 'react';
 import { ActivityIndicator, Alert, FlatList, Pressable, StyleSheet, Text, TextInput, View } from 'react-native';
 
-import { CardRow } from '../../components/CardRow';
-import { getMatcher } from '../../lib/catalog';
-import { usePending } from '../../lib/pending';
-import { addToWishlist, fetchCollection, fetchWishlist, setWishlistQuantity } from '../../lib/supabase';
-import { colors } from '../../lib/theme';
+import { CardRow } from '../../../components/CardRow';
+import { getMatcher } from '../../../lib/catalog';
+import { usePending } from '../../../lib/pending';
+import { addToWishlist, fetchCollection, fetchWishlist, setWishlistQuantity } from '../../../lib/supabase';
+import { colors } from '../../../lib/theme';
 
 export default function SearchScreen() {
   const [query, setQuery] = useState('');
