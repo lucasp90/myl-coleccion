@@ -3,13 +3,14 @@ import { router, useFocusEffect, type Href } from 'expo-router';
 import { useCallback, useMemo, useState, type ReactNode } from 'react';
 import { Alert, Pressable, RefreshControl, ScrollView, StyleSheet, Text, View } from 'react-native';
 
-import { formatPrice } from '../../components/CardDetail';
-import { appVersion, releases, WhatsNew } from '../../components/WhatsNew';
-import { getPrinting } from '../../lib/catalog';
-import type { Printing } from '../../lib/matcher';
-import { usePending } from '../../lib/pending';
-import { fetchCollection, fetchWishlist, type CollectionRow } from '../../lib/supabase';
-import { colors } from '../../lib/theme';
+import { formatPrice } from '../../../components/CardDetail';
+import { personKey } from '../../../components/NewReservation';
+import { appVersion, releases, WhatsNew } from '../../../components/WhatsNew';
+import { getPrinting } from '../../../lib/catalog';
+import type { Printing } from '../../../lib/matcher';
+import { usePending } from '../../../lib/pending';
+import { fetchCollection, fetchReservations, fetchTrades, fetchWishlist, type CollectionRow } from '../../../lib/supabase';
+import { colors } from '../../../lib/theme';
 
 type Entry = CollectionRow & { printing: Printing };
 
@@ -23,13 +24,25 @@ export default function HomeScreen() {
   const pending = items.reduce((n, i) => n + i.quantity, 0);
   const [rows, setRows] = useState<Entry[]>([]);
   const [wanted, setWanted] = useState(0);
+  const [deals, setDeals] = useState({ reserved: 0, people: 0, trades: 0 });
   const [loading, setLoading] = useState(false);
   const [showChangelog, setShowChangelog] = useState(false);
 
   const load = useCallback(async () => {
     setLoading(true);
     try {
-      const [collection, wishlist] = await Promise.all([fetchCollection(), fetchWishlist()]);
+      const [collection, wishlist, reservations, trades] = await Promise.all([
+        fetchCollection(),
+        fetchWishlist(),
+        fetchReservations(),
+        fetchTrades(),
+      ]);
+      const own = reservations.filter((r) => r.trade_id == null);
+      setDeals({
+        reserved: own.reduce((n, r) => n + r.quantity, 0),
+        people: new Set(own.map((r) => personKey(r.person))).size,
+        trades: trades.filter((t) => !t.done_at || (t.money !== 0 && !t.paid)).length,
+      });
       setRows(
         collection
           .map((r) => ({ ...r, printing: getPrinting(r.printing_id) }))
@@ -134,6 +147,26 @@ export default function HomeScreen() {
 
       <Section title="Deseados" onPress={() => router.navigate('/wishlist')}>
         <Text style={styles.muted}>{wanted ? `${wanted} cartas buscadas` : 'Todavía no buscás ninguna carta.'}</Text>
+      </Section>
+
+      <Section title="Tratos" onPress={() => router.navigate('/deals')}>
+        {deals.reserved || deals.trades ? (
+          <>
+            {deals.reserved ? (
+              <Text style={styles.muted}>
+                {deals.reserved} {deals.reserved === 1 ? 'carta reservada' : 'cartas reservadas'} para {deals.people}{' '}
+                {deals.people === 1 ? 'persona' : 'personas'}
+              </Text>
+            ) : null}
+            {deals.trades ? (
+              <Text style={styles.muted}>
+                {deals.trades} {deals.trades === 1 ? 'cambio pendiente' : 'cambios pendientes'}
+              </Text>
+            ) : null}
+          </>
+        ) : (
+          <Text style={styles.muted}>No hay reservas ni cambios pendientes.</Text>
+        )}
       </Section>
 
       <Pressable onPress={() => setShowChangelog(true)}>

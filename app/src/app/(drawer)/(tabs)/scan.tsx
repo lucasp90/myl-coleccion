@@ -4,13 +4,13 @@ import { useCallback, useEffect, useRef, useState } from 'react';
 import { ActivityIndicator, Alert, FlatList, Pressable, StyleSheet, Switch, Text, Vibration, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
-import { CardRow, Stepper } from '../../components/CardRow';
-import { PrintingPicker } from '../../components/PrintingPicker';
-import { getMatcher } from '../../lib/catalog';
-import type { Match } from '../../lib/matcher';
-import { usePending, type PendingItem } from '../../lib/pending';
-import { identify, isConfident } from '../../lib/scanner';
-import { colors } from '../../lib/theme';
+import { CardRow, Stepper } from '../../../components/CardRow';
+import { PrintingPicker } from '../../../components/PrintingPicker';
+import { getMatcher } from '../../../lib/catalog';
+import type { Match } from '../../../lib/matcher';
+import { usePending, type PendingItem } from '../../../lib/pending';
+import { identify, isConfident } from '../../../lib/scanner';
+import { colors } from '../../../lib/theme';
 
 const AUTO_INTERVAL_MS = 1200;
 

@@ -1,10 +1,11 @@
 import Ionicons from '@expo/vector-icons/Ionicons';
 import MaterialCommunityIcons from '@expo/vector-icons/MaterialCommunityIcons';
 import { Redirect, Tabs } from 'expo-router';
+import { DrawerToggleButton } from 'expo-router/drawer';
 
-import { usePending } from '../../lib/pending';
-import { useSession } from '../../lib/session';
-import { colors } from '../../lib/theme';
+import { usePending } from '../../../lib/pending';
+import { useSession } from '../../../lib/session';
+import { colors } from '../../../lib/theme';
 
 export default function TabLayout() {
   const { session, loading } = useSession();
@@ -22,6 +23,7 @@ export default function TabLayout() {
         tabBarActiveTintColor: colors.accent,
         tabBarInactiveTintColor: colors.muted,
         sceneStyle: { backgroundColor: colors.bg },
+        headerLeft: () => <DrawerToggleButton tintColor={colors.text} />,
       }}>
       <Tabs.Screen
         name="index"
@@ -51,6 +53,7 @@ export default function TabLayout() {
       <Tabs.Screen
         name="wishlist"
         options={{
+          href: null,
           title: 'Deseados',
           tabBarIcon: ({ color, size }) => <Ionicons name="heart" color={color as string} size={size} />,
         }}
@@ -58,6 +61,7 @@ export default function TabLayout() {
       <Tabs.Screen
         name="collection"
         options={{
+          href: null,
           title: 'Mi colección',
           tabBarIcon: ({ color, size }) => <Ionicons name="albums" color={color as string} size={size} />,
         }}
@@ -65,6 +69,7 @@ export default function TabLayout() {
       <Tabs.Screen
         name="deals"
         options={{
+          href: null,
           title: 'Tratos',
           tabBarIcon: ({ color, size }) => <Ionicons name="swap-horizontal" color={color as string} size={size} />,
         }}
