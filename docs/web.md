@@ -1,0 +1,36 @@
+# Web
+
+Hay dos carpetas web. Las dos son de solo lectura: leen el catálogo publicado y las tablas `collection` y `wishlist` de Supabase con la clave anónima.
+
+| | Web simple (`web/`) | Carpeta de Ramses (`myl-binder`) |
+|---|---|---|
+| URL | [lucasp90.github.io/myl-coleccion](https://lucasp90.github.io/myl-coleccion/) | [carpeta-myl-ramses.netlify.app](https://carpeta-myl-ramses.netlify.app/) |
+| Stack | HTML + JS sin build; Supabase y SheetJS por CDN | React 18 + Vite + TypeScript |
+| Publicación | `pages.yml` al mergear a `main` | Netlify al mergear a `main` de myl-binder |
+| La abre la app | Sí (`EXPO_PUBLIC_WEB_URL`) | No |
+
+## Web simple (`web/`)
+
+- **Fuente:** Colección o Deseados (`?ver=deseados`).
+- **Filtros:** texto, edición (saga), producto, tipo, raza, rareza y **Solo ofrecidas** (`?ofrece=1`). Los filtros quedan en la URL.
+- **Vistas:** carpeta 3×3 paginada y lista.
+- **Exportar:** Excel (SheetJS), imagen PNG de la página y PDF de la carpeta. El PDF baja las imágenes y las convierte a JPEG; con más de 300 cartas pide confirmación.
+- **Compartir:** texto con el listado.
+- Configuración en `web/config.js` (`supabaseUrl`, `supabaseAnonKey`, `ownerId`). Sin Supabase muestra datos de ejemplo.
+- `web/catalog.json` es un symlink a `app/assets/catalog.json`; el workflow lo copia como archivo real.
+
+## Carpeta de Ramses (`myl-binder`)
+
+- Portada por edición con los logos de cada saga, y vista carpeta o lista.
+- Filtros por nombre, edición, producto, tipo, raza y rareza.
+- Detalle de carta en un modal, con badge **Reservada** cuando corresponde.
+- Selección de cartas para copiar el listado o compartirlo por WhatsApp o el menú del sistema (`SelectionBar`, `utils/shareList.ts`).
+- Parámetros: `?owner=<uuid>` muestra otra colección; `?source=<url>` carga un CSV, JSON o Google Sheet en lugar de Supabase.
+- Configuración en `src/config.ts`; cada valor se puede pisar con `VITE_APP_TITLE`, `VITE_SUPABASE_URL`, `VITE_SUPABASE_ANON_KEY` y `VITE_OWNER_ID`.
+- Catálogo: GitHub Pages y, si falla, `app/assets/catalog.json` de `main` en raw.githubusercontent.com.
+
+```bash
+cd myl-binder && npm ci && npm run dev
+```
+
+**Créditos de Netlify:** cada deploy a producción gasta créditos del plan gratis. `netlify.toml` saltea el build si no cambió nada de la web (`src`, `public`, `index.html`, dependencias o configuración). Conviene juntar los cambios en un solo PR.
