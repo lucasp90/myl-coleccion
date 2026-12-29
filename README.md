@@ -2,6 +2,8 @@
 
 Colección personal de Mitos y Leyendas: escáner Android, catálogo normalizado y web de la carpeta.
 
+Documentación técnica: [docs/](docs/README.md).
+
 | Carpeta | Qué hay |
 |---|---|
 | `catalog/` | `build_catalog.py`: baja todas las ediciones de api.myl.cl y genera `app/assets/catalog.json` (ediciones, razas, rarezas, tipos e impresiones). |
