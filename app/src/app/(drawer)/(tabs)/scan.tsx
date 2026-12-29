@@ -1,5 +1,6 @@
 import { CameraView, useCameraPermissions } from 'expo-camera';
 import { useIsFocused } from 'expo-router';
+import { useDrawerStatus } from 'expo-router/drawer';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { ActivityIndicator, Alert, FlatList, Pressable, StyleSheet, Switch, Text, Vibration, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
@@ -17,7 +18,8 @@ const AUTO_INTERVAL_MS = 1200;
 export default function ScanScreen() {
   const [permission, requestPermission] = useCameraPermissions();
   const camera = useRef<CameraView>(null);
-  const focused = useIsFocused();
+  const drawerOpen = useDrawerStatus() === 'open';
+  const focused = useIsFocused() && !drawerOpen;
   const { items, mode, setMode, add, setQuantity, replace, save: savePending, saving } = usePending();
   const sign = mode === 'remove' ? '−1' : '+1';
 
