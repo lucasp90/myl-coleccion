@@ -19,7 +19,7 @@ export default function ScanScreen() {
   const [permission, requestPermission] = useCameraPermissions();
   const camera = useRef<CameraView>(null);
   const drawerOpen = useDrawerStatus() === 'open';
-  const focused = useIsFocused() && !drawerOpen;
+  const focused = useIsFocused();
   const { items, mode, setMode, add, setQuantity, replace, save: savePending, saving } = usePending();
   const sign = mode === 'remove' ? '−1' : '+1';
 
@@ -89,10 +89,10 @@ export default function ScanScreen() {
   }, [mode]);
 
   useEffect(() => {
-    if (!auto || !focused || !ready) return;
+    if (!auto || !focused || drawerOpen || !ready) return;
     const id = setInterval(() => scan(true), AUTO_INTERVAL_MS);
     return () => clearInterval(id);
-  }, [auto, focused, ready, scan]);
+  }, [auto, focused, drawerOpen, ready, scan]);
 
   async function save() {
     try {
