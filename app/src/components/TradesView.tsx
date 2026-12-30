@@ -1,23 +1,13 @@
 import { useFocusEffect } from 'expo-router';
-import { useCallback, useMemo, useState } from 'react';
+import { useCallback, useMemo, useRef, useState } from 'react';
 import { Alert, Pressable, RefreshControl, SectionList, StyleSheet, Text, View } from 'react-native';
 
-import { getPrinting } from '../lib/catalog';
-import type { Printing } from '../lib/matcher';
-import {
-  fetchCollection,
-  fetchReservations,
-  fetchTrades,
-  type CollectionRow,
-  type Reservation,
-  type Trade,
-} from '../lib/supabase';
+import { fetchEntries, type Entry } from '../lib/catalog';
+import { fetchReservations, fetchTrades, type Reservation, type Trade } from '../lib/supabase';
 import { colors } from '../lib/theme';
 import { formatPrice } from './CardDetail';
 import { personKey } from './NewReservation';
 import { TradeEditor } from './TradeEditor';
-
-type Entry = CollectionRow & { printing: Printing };
 
 /** Pendiente: falta concretarlo o falta el pago. */
 const isOpen = (t: Trade) => !t.done_at || (t.money !== 0 && !t.paid);
@@ -25,7 +15,9 @@ const isOpen = (t: Trade) => !t.done_at || (t.money !== 0 && !t.paid);
 export function TradesView() {
   const [trades, setTrades] = useState<Trade[]>([]);
   const [reservations, setReservations] = useState<Reservation[]>([]);
-  const [entries, setEntries] = useState<Entry[]>([]);
+  /** La colección solo hace falta para elegir qué doy: se pide al abrir ese buscador. */
+  const [entries, setEntries] = useState<Entry[] | null>(null);
+  const entriesRequest = useRef<Promise<void> | null>(null);
   const [loading, setLoading] = useState(false);
   const [editing, setEditing] = useState<{ id: number | null } | null>(null);
 
@@ -39,13 +31,10 @@ export function TradesView() {
   const load = useCallback(async () => {
     setLoading(true);
     try {
-      const [rows, res, ts] = await Promise.all([fetchCollection(), fetchReservations(), fetchTrades()]);
-      setEntries(
-        rows
-          .map((r) => ({ ...r, printing: getPrinting(r.printing_id) }))
-          .filter((r): r is Entry => Boolean(r.printing))
-          .sort((a, b) => a.printing.name.localeCompare(b.printing.name, 'es')),
-      );
+      const [res, ts] = await Promise.all([fetchReservations(), fetchTrades()]);
+      // La colección pudo cambiar en otra pantalla: se vuelve a pedir la próxima vez que haga falta.
+      entriesRequest.current = null;
+      setEntries(null);
       setReservations(res);
       setTrades(ts);
     } catch (e) {
@@ -61,11 +50,25 @@ export function TradesView() {
     }, [load]),
   );
 
+  const loadEntries = useCallback(() => {
+    // Las reservas se piden de nuevo junto con la colección para que las dos estén al mismo momento.
+    entriesRequest.current ??= Promise.all([fetchEntries(), fetchReservations()])
+      .then(([rows, res]) => {
+        setEntries(rows);
+        setReservations(res);
+      })
+      .catch((e) => {
+        entriesRequest.current = null;
+        Alert.alert('No se pudo cargar tu colección', (e as Error).message);
+      });
+    return entriesRequest.current;
+  }, []);
+
   // collection.reserved es la suma de las reservas: se recalcula acá para no recargar la colección.
   const available = useMemo(() => {
     const reserved = new Map<number, number>();
     for (const r of reservations) reserved.set(r.printing_id, (reserved.get(r.printing_id) ?? 0) + r.quantity);
-    return entries.map((e) => ({ ...e, reserved: reserved.get(e.printing_id) ?? 0 }));
+    return entries?.map((e) => ({ ...e, reserved: reserved.get(e.printing_id) ?? 0 })) ?? null;
   }, [entries, reservations]);
 
   const sections = useMemo(
@@ -140,6 +143,7 @@ export function TradesView() {
           trade={editingTrade}
           gives={editingTrade ? reservations.filter((r) => r.trade_id === editingTrade.id) : []}
           entries={available}
+          loadEntries={loadEntries}
           people={people}
           reload={async (id) => {
             try {

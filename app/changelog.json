@@ -1,5 +1,13 @@
 [
   {
+    "version": "0.28.0",
+    "date": "2026-12-30",
+    "changes": [
+      "Tratos abre más rápido: ya no descarga toda tu colección.",
+      "La colección se carga recién al elegir qué cartas dar en un cambio o al hacer una nueva reserva."
+    ]
+  },
+  {
     "version": "0.27.0",
     "date": "2026-12-29",
     "changes": [

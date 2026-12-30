@@ -14,12 +14,14 @@ type Props = {
   placeholder: string;
   /** Opciones para el texto buscado. */
   search: (query: string) => PickerOption[];
+  /** Mientras se cargan las opciones (p. ej. la colección). */
+  loading?: boolean;
   onPick: (printing: Printing, quantity: number) => Promise<void>;
   onClose: () => void;
 };
 
 /** Buscar una carta y agregar N copias; se pueden agregar varias antes de cerrar. */
-export function CardPicker({ title, placeholder, search, onPick, onClose }: Props) {
+export function CardPicker({ title, placeholder, search, loading, onPick, onClose }: Props) {
   const [query, setQuery] = useState('');
   const [quantity, setQuantity] = useState(1);
   const [added, setAdded] = useState<Added[]>([]);
@@ -88,7 +90,13 @@ export function CardPicker({ title, placeholder, search, onPick, onClose }: Prop
             keyExtractor={(o) => String(o.printing.id)}
             contentContainerStyle={{ gap: 6 }}
             keyboardShouldPersistTaps="handled"
-            ListEmptyComponent={<Text style={styles.empty}>Sin resultados.</Text>}
+            ListEmptyComponent={
+              loading ? (
+                <ActivityIndicator style={styles.empty} color={colors.accent} />
+              ) : (
+                <Text style={styles.empty}>Sin resultados.</Text>
+              )
+            }
             renderItem={({ item }) => <CardRow printing={item.printing} onPress={() => pick(item)} subtitle={item.subtitle} />}
           />
           <Pressable style={styles.close} onPress={onClose} disabled={pending > 0}>

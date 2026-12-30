@@ -52,14 +52,14 @@ export async function changePrinting(fromId: number, toId: number, quantity: num
 }
 
 export async function fetchCollection(): Promise<CollectionRow[]> {
-  const { data: auth } = await supabase.auth.getUser();
+  const owner = await ownerId();
   const rows: CollectionRow[] = [];
   const page = 1000;
   for (let from = 0; ; from += page) {
     const { data, error } = await supabase
       .from('collection')
       .select('printing_id, quantity, for_trade, price, notes, reserved')
-      .eq('owner', auth.user?.id ?? '')
+      .eq('owner', owner)
       .gt('quantity', 0)
       .range(from, from + page - 1);
     if (error) throw error;
@@ -87,6 +87,20 @@ export async function fetchReservations(): Promise<Reservation[]> {
     .order('created_at');
   if (error) throw error;
   return data ?? [];
+}
+
+/** Reservas con el precio que tiene la carta en la colección, en un solo pedido. */
+export async function fetchReservationsWithPrice(): Promise<(Reservation & { price: number | null })[]> {
+  const { data, error } = await supabase
+    .from('reservations')
+    .select('id, printing_id, person, quantity, trade_id, collection(price)')
+    .eq('owner', await ownerId())
+    .order('created_at');
+  if (error) throw error;
+  return (data ?? []).map(({ collection, ...r }) => ({
+    ...r,
+    price: (collection as unknown as { price: number | null } | null)?.price ?? null,
+  }));
 }
 
 /** Aparta copias para una persona (o para un cambio pendiente); si hace falta, sube las ofrecidas. */

@@ -1,12 +1,11 @@
-import { useMemo, useState } from 'react';
-import { Alert, FlatList, Modal, Pressable, StyleSheet, Text, TextInput, View } from 'react-native';
+import { useEffect, useMemo, useState } from 'react';
+import { ActivityIndicator, Alert, FlatList, Modal, Pressable, StyleSheet, Text, TextInput, View } from 'react-native';
 
-import { normalize, type Printing } from '../lib/matcher';
-import { reserve, type CollectionRow } from '../lib/supabase';
+import { fetchEntries, type Entry } from '../lib/catalog';
+import { normalize } from '../lib/matcher';
+import { reserve } from '../lib/supabase';
 import { colors } from '../lib/theme';
 import { CardRow, Stepper } from './CardRow';
-
-type Entry = CollectionRow & { printing: Printing };
 
 /** Clave para juntar nombres sin mayúsculas ni acentos; si no quedan letras (p. ej. "🙂"), el nombre tal cual. */
 export const personKey = (name: string) => normalize(name) || name.trim();
@@ -14,18 +13,29 @@ export const personKey = (name: string) => normalize(name) || name.trim();
 type Props = {
   /** Nombres ya usados; si el texto coincide (sin mayúsculas ni acentos) se usa el existente. */
   people: string[];
-  entries: Entry[];
   initialPerson?: string;
   onClose: () => void;
 };
 
 /** Aparta cartas de la colección para una persona. */
-export function NewReservation({ people, entries, initialPerson = '', onClose }: Props) {
+export function NewReservation({ people, initialPerson = '', onClose }: Props) {
   const [person, setPerson] = useState(initialPerson);
+  /** La colección se pide al abrir: la lista de reservas no la necesita. */
+  const [entries, setEntries] = useState<Entry[] | null>(null);
   const [quantity, setQuantity] = useState(1);
   const [query, setQuery] = useState('');
   const [taken, setTaken] = useState<Record<number, number>>({});
   const [done, setDone] = useState<string[]>([]);
+
+  useEffect(() => {
+    let live = true;
+    fetchEntries()
+      .then((rows) => live && setEntries(rows))
+      .catch((e) => live && Alert.alert('No se pudo cargar tu colección', (e as Error).message));
+    return () => {
+      live = false;
+    };
+  }, []);
 
   const key = personKey(person);
   const label = (key && people.find((p) => personKey(p) === key)) || person.trim();
@@ -33,7 +43,7 @@ export function NewReservation({ people, entries, initialPerson = '', onClose }:
 
   const results = useMemo(() => {
     const q = normalize(query);
-    return entries.filter(
+    return (entries ?? []).filter(
       (r) =>
         r.quantity - r.reserved - (taken[r.printing_id] ?? 0) > 0 &&
         (!q || normalize(`${r.printing.name} ${r.printing.editionTitle}`).includes(q)),
@@ -91,7 +101,13 @@ export function NewReservation({ people, entries, initialPerson = '', onClose }:
             keyExtractor={(r) => String(r.printing_id)}
             contentContainerStyle={{ gap: 6 }}
             keyboardShouldPersistTaps="handled"
-            ListEmptyComponent={<Text style={styles.empty}>No hay cartas sin reservar que coincidan.</Text>}
+            ListEmptyComponent={
+              entries ? (
+                <Text style={styles.empty}>No hay cartas sin reservar que coincidan.</Text>
+              ) : (
+                <ActivityIndicator style={styles.empty} color={colors.accent} />
+              )
+            }
             renderItem={({ item }) => (
               <CardRow
                 printing={item.printing}
