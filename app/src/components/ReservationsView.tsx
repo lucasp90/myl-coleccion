@@ -4,44 +4,29 @@ import { Alert, Pressable, RefreshControl, SectionList, Share, StyleSheet, Text,
 
 import { getPrinting } from '../lib/catalog';
 import type { Printing } from '../lib/matcher';
-import {
-  deliverReservation,
-  fetchCollection,
-  fetchReservations,
-  releaseReservation,
-  type CollectionRow,
-  type Reservation,
-} from '../lib/supabase';
+import { deliverReservation, fetchReservationsWithPrice, releaseReservation, type Reservation } from '../lib/supabase';
 import { colors } from '../lib/theme';
 import { formatPrice } from './CardDetail';
 import { CardRow } from './CardRow';
 import { NewReservation, personKey } from './NewReservation';
 
-type Entry = CollectionRow & { printing: Printing };
 type Item = Reservation & { printing: Printing; price: number | null };
 type Group = { key: string; title: string; copies: number; total: number; unpriced: number; data: Item[] };
 
 /** Reservas sueltas (las de un cambio pendiente se ven en Cambios), agrupadas por persona. */
 export function ReservationsView() {
   const [items, setItems] = useState<Item[]>([]);
-  const [entries, setEntries] = useState<Entry[]>([]);
   const [loading, setLoading] = useState(false);
   const [adding, setAdding] = useState<{ person: string } | null>(null);
 
   const load = useCallback(async () => {
     setLoading(true);
     try {
-      const [rows, reservations] = await Promise.all([fetchCollection(), fetchReservations()]);
-      const collection = rows
-        .map((r) => ({ ...r, printing: getPrinting(r.printing_id) }))
-        .filter((r): r is Entry => Boolean(r.printing))
-        .sort((a, b) => a.printing.name.localeCompare(b.printing.name, 'es'));
-      const byId = new Map(collection.map((r) => [r.printing_id, r]));
-      setEntries(collection);
+      const reservations = await fetchReservationsWithPrice();
       setItems(
         reservations
           .filter((r) => r.trade_id == null)
-          .map((r) => ({ ...r, printing: byId.get(r.printing_id)?.printing, price: byId.get(r.printing_id)?.price ?? null }))
+          .map((r) => ({ ...r, printing: getPrinting(r.printing_id) }))
           .filter((r): r is Item => Boolean(r.printing)),
       );
     } catch (e) {
@@ -179,7 +164,6 @@ export function ReservationsView() {
       {adding ? (
         <NewReservation
           people={people}
-          entries={entries}
           initialPerson={adding.person}
           onClose={() => {
             setAdding(null);

@@ -14,7 +14,7 @@ import {
 } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
-import { getMatcher, getPrinting } from '../lib/catalog';
+import { getMatcher, getPrinting, type Entry } from '../lib/catalog';
 import { normalize, type Printing } from '../lib/matcher';
 import {
   completeTrade,
@@ -24,7 +24,6 @@ import {
   reserve,
   setTradeGet,
   updateTrade,
-  type CollectionRow,
   type Reservation,
   type Trade,
 } from '../lib/supabase';
@@ -34,7 +33,6 @@ import { CardPicker, type PickerOption } from './CardPicker';
 import { CardRow, Stepper } from './CardRow';
 import { personKey } from './NewReservation';
 
-type Entry = CollectionRow & { printing: Printing };
 type Line = { id: number; printing: Printing; quantity: number };
 
 type Props = {
@@ -42,7 +40,9 @@ type Props = {
   trade: Trade | null;
   /** Cartas que doy mientras el cambio está pendiente. */
   gives: Reservation[];
-  entries: Entry[];
+  /** Colección con las reservas al día; null hasta que se pide con `loadEntries`. */
+  entries: Entry[] | null;
+  loadEntries: () => Promise<void>;
   people: string[];
   /** Vuelve a leer todo y deja abierto el cambio `id`. */
   reload: (id: number) => Promise<void>;
@@ -69,7 +69,7 @@ export function tradeSummary(person: string, give: Line[], get: Line[], money: n
   ].join('\n');
 }
 
-export function TradeEditor({ trade, gives, entries, people, reload, onClose }: Props) {
+export function TradeEditor({ trade, gives, entries, loadEntries, people, reload, onClose }: Props) {
   const [person, setPerson] = useState(trade?.person ?? '');
   const [amount, setAmount] = useState(amountText(trade?.money ?? 0));
   const [sign, setSign] = useState<1 | -1>((trade?.money ?? 0) < 0 ? -1 : 1);
@@ -116,6 +116,7 @@ export function TradeEditor({ trade, gives, entries, people, reload, onClose }: 
     // getItems tiene que estar al día: si se está guardando algo, esperar.
     if (saving) return;
     gotten.current = new Map(getItems.map((i) => [i.printing_id, { id: i.id, quantity: i.quantity }]));
+    if (which === 'give' && !entries) loadEntries();
     setPicking(which);
   }
 
@@ -180,7 +181,7 @@ export function TradeEditor({ trade, gives, entries, people, reload, onClose }: 
   const searchGive = useCallback(
     (q: string): PickerOption[] => {
       const n = normalize(q);
-      return entries
+      return (entries ?? [])
         .filter((r) => r.quantity - r.reserved > 0 && (!n || normalize(`${r.printing.name} ${r.printing.editionTitle}`).includes(n)))
         .map((r) => ({ printing: r.printing, max: r.quantity - r.reserved, subtitle: `Sin reservar: ${r.quantity - r.reserved}` }));
     },
@@ -386,6 +387,7 @@ export function TradeEditor({ trade, gives, entries, people, reload, onClose }: 
           title="Cartas que doy"
           placeholder="Buscar en tu colección…"
           search={searchGive}
+          loading={!entries}
           onPick={(p, n) =>
             busy(async () => {
               await reserve(p.id, trade.person, n, trade.id);

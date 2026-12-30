@@ -1,4 +1,5 @@
 import { Matcher, normalize, type CompactCatalog, type Printing } from './matcher';
+import { fetchCollection, type CollectionRow } from './supabase';
 
 let matcher: Matcher | null = null;
 let byId: Map<number, Printing> | null = null;
@@ -21,4 +22,14 @@ export function getPrinting(id: number): Printing | undefined {
 export function otherPrintings(p: Printing): Printing[] {
   const key = normalize(p.name);
   return getMatcher().printings.filter((x) => normalize(x.name) === key);
+}
+
+export type Entry = CollectionRow & { printing: Printing };
+
+/** Toda la colección con su impresión, ordenada por nombre. */
+export async function fetchEntries(): Promise<Entry[]> {
+  return (await fetchCollection())
+    .map((r) => ({ ...r, printing: getPrinting(r.printing_id) }))
+    .filter((r): r is Entry => Boolean(r.printing))
+    .sort((a, b) => a.printing.name.localeCompare(b.printing.name, 'es'));
 }
