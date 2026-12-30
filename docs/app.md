@@ -10,6 +10,7 @@ npm ci
 cp ../.env.example .env      # EXPO_PUBLIC_SUPABASE_URL, EXPO_PUBLIC_SUPABASE_ANON_KEY, EXPO_PUBLIC_WEB_URL
 npx expo run:android         # build de desarrollo (Expo Go no trae expo-text-extractor)
 npx tsc --noEmit && npx expo lint
+npm test                     # tests unitarios (Jest), en __tests__/ junto a cada archivo
 npm run eval:matcher -- <ocr.json>   # evalúa el matcher con salidas de OCR guardadas
 ```
 

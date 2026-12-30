@@ -2,7 +2,12 @@
 
 ## CI
 
-`.github/workflows/ci.yml` corre en cada PR y push a `main`: `npm ci`, `npx tsc --noEmit` y `npx expo lint` dentro de `app/`.
+`.github/workflows/ci.yml` corre en cada PR y push a `main`:
+
+- **app:** `npm ci`, `npx tsc --noEmit`, `npx expo lint` y `npm test` dentro de `app/`.
+- **catalog:** `python -m unittest discover -s catalog/tests`.
+
+La regla de incluir tests unitarios en cada cambio está en `AGENTS.md`.
 
 ## Versión nueva del APK
 
