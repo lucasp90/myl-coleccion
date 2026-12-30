@@ -51,8 +51,12 @@ export function TradesView() {
   );
 
   const loadEntries = useCallback(() => {
-    entriesRequest.current ??= fetchEntries()
-      .then(setEntries)
+    // Las reservas se piden de nuevo junto con la colección para que las dos estén al mismo momento.
+    entriesRequest.current ??= Promise.all([fetchEntries(), fetchReservations()])
+      .then(([rows, res]) => {
+        setEntries(rows);
+        setReservations(res);
+      })
       .catch((e) => {
         entriesRequest.current = null;
         Alert.alert('No se pudo cargar tu colección', (e as Error).message);
