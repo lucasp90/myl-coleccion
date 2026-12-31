@@ -1,4 +1,4 @@
-import { setDeckCards } from '../supabase';
+import { setDeckCards, setDeckCover } from '../supabase';
 
 const mockCalls: { table: string; op: string; args: unknown[] }[] = [];
 
@@ -8,7 +8,7 @@ jest.mock('@supabase/supabase-js', () => ({
     auth: { startAutoRefresh: jest.fn(), stopAutoRefresh: jest.fn() },
     from: (table: string) => {
       const chain: Record<string, (...args: unknown[]) => unknown> = {};
-      for (const op of ['upsert', 'delete', 'eq', 'in']) {
+      for (const op of ['upsert', 'delete', 'update', 'eq', 'in']) {
         chain[op] = (...args: unknown[]) => {
           mockCalls.push({ table, op, args });
           return chain;
@@ -34,6 +34,17 @@ describe('setDeckCards', () => {
       { table: 'deck_cards', op: 'delete', args: [] },
       { table: 'deck_cards', op: 'eq', args: ['deck_id', 7] },
       { table: 'deck_cards', op: 'in', args: ['printing_id', [2]] },
+    ]);
+  });
+
+  it('la portada se guarda en el mazo, sin tocar sus cartas ni la colección', async () => {
+    await setDeckCover(7, 12);
+    await setDeckCover(7, null);
+    expect(mockCalls).toEqual([
+      { table: 'decks', op: 'update', args: [{ cover_printing_id: 12 }] },
+      { table: 'decks', op: 'eq', args: ['id', 7] },
+      { table: 'decks', op: 'update', args: [{ cover_printing_id: null }] },
+      { table: 'decks', op: 'eq', args: ['id', 7] },
     ]);
   });
 });

@@ -60,6 +60,25 @@ export function groupByType(items) {
     .map(([type, list]) => ({ type, items: [...list].sort((a, b) => a.p.name.localeCompare(b.p.name, 'es')), count: deckCount(list) }));
 }
 
+export const COST_BUCKETS = ['0', '1', '2', '3', '4', '5', '6+'];
+
+/** Curva de coste del mazo: copias por coste, sin el Oro. Las cartas sin coste cargado van aparte en `noCost`. */
+export function costCurve(items) {
+  const counts = COST_BUCKETS.map(() => 0);
+  let noCost = 0;
+  for (const i of items) {
+    if (i.p.type === 'Oro') continue;
+    if (i.p.cost == null) noCost += i.quantity;
+    else counts[Math.min(Math.max(0, i.p.cost), COST_BUCKETS.length - 1)] += i.quantity;
+  }
+  return { buckets: COST_BUCKETS.map((label, n) => ({ label, count: counts[n] })), noCost };
+}
+
+export const typeCounts = (items) => groupByType(items).map((g) => ({ type: g.type, count: g.count }));
+
+/** La portada elegida, solo si la carta sigue en el mazo; si no, se muestra el dorso. */
+export const deckCover = (coverId, items) => (coverId && items.find((i) => i.p.id === coverId)?.p) || null;
+
 export function deckText(name, items) {
   const lines = [`*${name}* · ${deckCount(items)}/${DECK_SIZE} cartas`];
   for (const g of groupByType(items)) {

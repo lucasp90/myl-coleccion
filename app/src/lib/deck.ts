@@ -78,6 +78,34 @@ export function groupByType<T extends DeckItem>(items: T[]): { type: string; ite
     }));
 }
 
+/** Barras de la curva: coste 0 a 5 y "6+". */
+export const COST_BUCKETS = ['0', '1', '2', '3', '4', '5', '6+'];
+
+/**
+ * Curva de coste del mazo: copias por coste, sin el Oro. Las cartas sin coste cargado van aparte en `noCost`.
+ */
+export function costCurve(items: DeckItem[]) {
+  const counts = COST_BUCKETS.map(() => 0);
+  let noCost = 0;
+  for (const i of items) {
+    if (i.printing.type === 'Oro') continue;
+    const cost = i.printing.cost;
+    if (cost == null) noCost += i.quantity;
+    else counts[Math.min(Math.max(0, cost), COST_BUCKETS.length - 1)] += i.quantity;
+  }
+  return { buckets: COST_BUCKETS.map((label, n) => ({ label, count: counts[n] })), noCost };
+}
+
+/** Copias por tipo, en el orden de la lista: Oro, Aliado, Talismán… */
+export function typeCounts(items: DeckItem[]) {
+  return groupByType(items).map((g) => ({ type: g.type, count: g.count }));
+}
+
+/** La portada elegida, solo si la carta sigue en el mazo; si no, se muestra el dorso. */
+export function deckCover<T extends DeckItem>(coverId: number | null | undefined, items: T[]): Printing | null {
+  return (coverId && items.find((i) => i.printing.id === coverId)?.printing) || null;
+}
+
 /** Texto para WhatsApp: título, total y las cartas agrupadas por tipo. */
 export function deckText(name: string, items: DeckItem[]) {
   const lines = [`*${name}* · ${deckCount(items)}/${DECK_SIZE} cartas`];

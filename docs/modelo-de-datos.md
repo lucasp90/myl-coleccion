@@ -52,6 +52,7 @@ erDiagram
   decks {
     bigint id PK
     text name
+    int cover_printing_id
     timestamptz updated_at
   }
   deck_cards {
@@ -68,7 +69,7 @@ erDiagram
 | `reservations` | Copias apartadas para una persona. | Una fila por carta y persona. Si `trade_id` no es nulo, es una carta que doy en un cambio pendiente. Se borra en cascada con la fila de `collection`. |
 | `trades` | Cambios con otra persona: cartas y dinero. | `money` > 0: me pagan; < 0: pago yo; `paid` se marca aparte. `done_at` nulo = pendiente. |
 | `trade_items` | Cartas de un cambio. | `direction`: `give` (doy) o `get` (recibo). Las que doy de un cambio pendiente también están como reservas. |
-| `decks` | Mazos: listas de cartas con nombre. | No reservan ni cambian la colección. Un trigger sube `updated_at` al cambiar sus cartas. |
+| `decks` | Mazos: listas de cartas con nombre. | No reservan ni cambian la colección. `cover_printing_id`: carta de portada (puede ser nula). Un trigger sube `updated_at` al cambiar sus cartas. |
 | `deck_cards` | Cartas de un mazo. | `quantity > 0`; se borra en cascada con el mazo. Si tengo la carta se calcula en la app y la web (ver [App](app.md#mazos)). |
 
 ## Seguridad (RLS y permisos)

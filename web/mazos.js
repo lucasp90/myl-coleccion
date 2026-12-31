@@ -1,8 +1,8 @@
 import { config } from './config.js';
 import { cardImage, loadCatalog } from './catalog.js';
 import {
-  DECK_SIZE, deckCount, deckKey, deckMissing, deckStatus, deckText, groupByType, parseDeckList, printingRef,
-  searchPrintings, statusLabel,
+  DECK_SIZE, costCurve, deckCount, deckCover, deckKey, deckMissing, deckStatus, deckText, groupByType, parseDeckList,
+  printingRef, searchPrintings, statusLabel, typeCounts,
 } from './deck.js';
 
 const $ = (s) => document.querySelector(s);
@@ -39,7 +39,7 @@ const toItems = (cards) => cards
   .filter((i) => i.p);
 
 async function loadDecks() {
-  state.decks = check(await state.sb.from('decks').select('id, name, updated_at, deck_cards(printing_id, quantity)')
+  state.decks = check(await state.sb.from('decks').select('id, name, updated_at, cover_printing_id, deck_cards(printing_id, quantity)')
     .eq('owner', state.user.id).order('updated_at', { ascending: false }));
 }
 
@@ -54,6 +54,62 @@ function fail(e) {
 
 // ---- Listado ----
 
+/** Portada con proporción de carta; sin portada, un dorso del mismo tamaño con la inicial del mazo. */
+function coverEl(p, name) {
+  const box = document.createElement('div');
+  box.className = 'deck-cover';
+  if (p) box.append(cardImage(p, p.name));
+  else {
+    const back = document.createElement('span');
+    back.className = 'back';
+    back.textContent = name.trim().charAt(0).toUpperCase() || '?';
+    box.append(back);
+  }
+  return box;
+}
+
+/** Curva de coste (sin el Oro) y copias por tipo. */
+function statsEl(items) {
+  const { buckets, noCost } = costCurve(items);
+  const max = Math.max(1, ...buckets.map((b) => b.count));
+  const box = document.createElement('div');
+  box.className = 'deck-stats';
+  const curve = document.createElement('div');
+  curve.className = 'curve';
+  curve.append(...buckets.map((b) => {
+    const col = document.createElement('div');
+    col.innerHTML = `<small>${b.count || ''}</small><i style="height:${Math.max(2, (b.count / max) * 64)}px"${b.count ? '' : ' class="empty"'}></i><span>${b.label}</span>`;
+    return col;
+  }));
+  const types = document.createElement('p');
+  types.className = 'types';
+  const list = typeCounts(items);
+  types.innerHTML = list.length ? '' : '<span class="muted">Sin cartas</span>';
+  for (const t of list) {
+    const span = document.createElement('span');
+    span.textContent = `${t.type} `;
+    const n = document.createElement('b');
+    n.textContent = t.count;
+    span.append(n);
+    types.append(span);
+  }
+  const h1 = document.createElement('h4');
+  h1.textContent = 'Curva de coste';
+  const h2 = document.createElement('h4');
+  h2.textContent = 'Por tipo';
+  box.append(h1, curve);
+  if (noCost) box.insertAdjacentHTML('beforeend', `<small class="muted">${noCost} sin coste cargado</small>`);
+  box.append(h2, types);
+  return box;
+}
+
+function overviewEl(name, items, coverId) {
+  const box = document.createElement('div');
+  box.className = 'overview';
+  box.append(coverEl(deckCover(coverId, items), name), statsEl(items));
+  return box;
+}
+
 function renderList() {
   show('deck-list');
   $('#stats').textContent = `${state.decks.length} ${state.decks.length === 1 ? 'mazo' : 'mazos'}`;
@@ -67,7 +123,7 @@ function renderList() {
     const info = document.createElement('span');
     info.className = missing ? 'missing' : 'ok';
     info.textContent = `${deckCount(items)}/${DECK_SIZE}${items.length ? ` · ${missing ? `faltan ${missing}` : '✓ completo'}` : ''}`;
-    b.append(name, info);
+    b.append(coverEl(deckCover(d.cover_printing_id, items), d.name), name, info);
     b.onclick = () => openDeck(d.id);
     li.append(b);
     return li;
@@ -123,6 +179,9 @@ function renderDeck() {
   $('#deck-count').textContent = `${count}/${DECK_SIZE}${count ? ` · ${missing ? `faltan ${missing}` : '✓ lo tenés'}` : ''}`;
   $('#stats').textContent = state.deck.name;
   updatePaste();
+  const coverId = deckCover(state.deck.cover_printing_id, state.items)?.id;
+  $('#overview').replaceChildren(overviewEl(state.deck.name, state.items, coverId));
+  $('#cover-hint').hidden = !state.items.length || Boolean(coverId);
   const groups = groupByType(state.items);
   if (!groups.length) {
     $('#cards').innerHTML = '<p class="muted">Agregá cartas buscándolas o pegando una lista.</p>';
@@ -148,9 +207,31 @@ function renderDeck() {
       plus.disabled = count >= DECK_SIZE;
       plus.onclick = () => apply([{ p: i.p, quantity: i.quantity + 1 }]);
       stepper.append(minus, qty, plus);
-      return row(i.p, { info: [label], after: [stepper] });
+      const star = document.createElement('button');
+      const isCover = coverId === i.p.id;
+      star.className = `star${isCover ? ' on' : ''}`;
+      star.textContent = isCover ? '★' : '☆';
+      star.title = isCover ? 'Quitar portada' : 'Usar como portada';
+      star.onclick = () => setCover(isCover ? null : i.p.id);
+      return row(i.p, { info: [label], after: [star, stepper] });
     })];
   }));
+}
+
+async function setCover(printingId) {
+  const deck = state.deck;
+  const before = deck.cover_printing_id;
+  deck.cover_printing_id = printingId;
+  renderDeck();
+  const save = queue.then(async () => check(await state.sb.from('decks').update({ cover_printing_id: printingId }).eq('id', deck.id)));
+  queue = save.catch(() => {});
+  try {
+    await save;
+  } catch (e) {
+    deck.cover_printing_id = before;
+    if (state.deck === deck) renderDeck();
+    fail(e);
+  }
 }
 
 /** Cambia cantidades (0 = sacar) y guarda; si falla, vuelve a como estaba. Nunca toca la colección. */
@@ -276,7 +357,7 @@ async function sharePng() {
     const grid = document.createElement('div');
     grid.className = 'share-grid';
     grid.append(...groupByType(state.items).flatMap((g) => g.items).map(shareCell));
-    frame.append(h2, grid);
+    frame.append(h2, overviewEl(state.deck.name, state.items, state.deck.cover_printing_id), grid);
     document.body.append(frame);
     // Las imágenes sin CORS (blog.myl.cl) o que no cargaron no se pueden dibujar: van como recuadro con el nombre.
     await Promise.all([...frame.querySelectorAll('img')].map(async (img) => {
@@ -370,7 +451,7 @@ function bind() {
     const name = $('#new-name').value.trim();
     if (!name) return;
     try {
-      const d = check(await state.sb.from('decks').insert({ name }).select('id, name, updated_at').single());
+      const d = check(await state.sb.from('decks').insert({ name }).select('id, name, updated_at, cover_printing_id').single());
       state.decks.unshift({ ...d, deck_cards: [] });
       $('#new-name').value = '';
       openDeck(d.id);

@@ -1,4 +1,4 @@
-import { useCallback, useRef, useState, type ComponentRef } from 'react';
+import { useCallback, useRef, useState, type ComponentRef, type ReactNode } from 'react';
 import { Alert, Modal, Pressable, ScrollView, Share, StyleSheet, Text, TextInput, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
@@ -15,10 +15,14 @@ type Props = {
   /** Texto a enviar con el título elegido; por defecto, la lista de buscadas. */
   text?: (title: string) => string;
   footer?: string;
+  /** Algo más en la imagen, entre el título y la grilla (la portada y las estadísticas del mazo). */
+  header?: ReactNode;
+  /** `false` mientras el encabezado todavía carga una imagen: no se puede enviar la imagen hasta que esté. */
+  headerReady?: boolean;
 };
 
 /** Comparte cartas (buscadas, un mazo) como texto o como imagen con la grilla de miniaturas. */
-export function WantedShare({ items, onClose, heading = 'Compartir buscadas', defaultTitle = 'Busco', text, footer }: Props) {
+export function WantedShare({ items, onClose, heading = 'Compartir buscadas', defaultTitle = 'Busco', text, footer, header, headerReady = true }: Props) {
   const insets = useSafeAreaInsets();
   const [title, setTitle] = useState(defaultTitle);
   const [settled, setSettled] = useState<Set<number>>(new Set());
@@ -27,7 +31,7 @@ export function WantedShare({ items, onClose, heading = 'Compartir buscadas', de
 
   const name = title.trim() || defaultTitle;
   const copies = wantedCopies(items);
-  const loading = items.some((i) => !settled.has(i.printing.id));
+  const loading = !headerReady || items.some((i) => !settled.has(i.printing.id));
 
   const markSettled = useCallback((id: number) => {
     setSettled((s) => (s.has(id) ? s : new Set(s).add(id)));
@@ -66,6 +70,7 @@ export function WantedShare({ items, onClose, heading = 'Compartir buscadas', de
             <Text style={styles.heading}>Vista previa de la imagen</Text>
             <View ref={imageRef} collapsable={false} style={styles.image}>
               <Text style={styles.imageTitle}>{name}</Text>
+              {header}
               <CardGrid items={items.map((i) => ({ printing: i.printing, count: i.quantity }))} onSettled={markSettled} />
               <Text style={styles.imageFooter}>
                 {footer ?? `${copies} ${copies === 1 ? 'carta' : 'cartas'}`}

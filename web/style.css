@@ -55,8 +55,6 @@ button.link { background: none; border: none; padding: 0; color: var(--accent); 
 #login { max-width: 360px; margin: 16px auto; }
 .decks { max-width: 1100px; margin: 0 auto; }
 .hint { padding: 0 16px; font-size: 13px; }
-.deck-rows { list-style: none; padding: 0 16px; margin: 0; display: flex; flex-direction: column; gap: 6px; }
-.deck-rows button { width: 100%; display: flex; justify-content: space-between; gap: 12px; text-align: left; }
 .deck-title { font-weight: 700; flex: 1 1 200px; }
 .pill { background: var(--card); border: 1px solid var(--border); border-radius: 12px; padding: 4px 10px; color: var(--muted); }
 .deck-layout { display: grid; grid-template-columns: minmax(260px, 340px) 1fr; gap: 16px; padding: 8px 16px; align-items: start; }
@@ -77,3 +75,28 @@ button.link { background: none; border: none; padding: 0; color: var(--accent); 
 .deck-cards h3 { margin: 14px 0 6px; color: var(--accent); font-size: 15px; }
 .deck-cards h3:first-child { margin-top: 0; }
 .deck-cards .card-row { padding: 4px 0; border-bottom: 1px solid var(--border); }
+
+/* Mazos: portada, estadísticas y tarjetas del listado */
+.deck-tiles { list-style: none; padding: 0 16px; margin: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 12px; }
+.deck-tiles > li.muted { grid-column: 1 / -1; }
+.deck-tiles button { width: 100%; height: 100%; display: flex; flex-direction: column; gap: 6px; padding: 8px; text-align: left; }
+.deck-tiles button b { min-height: 2.6em; }
+.deck-cover { aspect-ratio: 512 / 735; width: 100%; border-radius: 8px; overflow: hidden; background: var(--border); flex: none; }
+.deck-cover img { width: 100%; height: 100%; object-fit: cover; display: block; }
+.deck-cover .noimg { display: flex; align-items: center; justify-content: center; height: 100%; padding: 6px; text-align: center; font-size: 12px; color: var(--muted); }
+.deck-cover .back { display: flex; align-items: center; justify-content: center; height: calc(100% - 8px); margin: 4px; border: 2px solid var(--accent); border-radius: 6px; background: var(--bg); color: var(--accent); font-size: 42px; font-weight: 800; opacity: .85; }
+.deck-main { display: flex; flex-direction: column; gap: 8px; min-width: 0; }
+.overview { display: flex; gap: 14px; align-items: flex-start; }
+.overview .deck-cover { width: 130px; }
+.deck-stats { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 4px; }
+.deck-stats h4 { margin: 4px 0 0; color: var(--muted); font-size: 12px; text-transform: uppercase; }
+.deck-stats .curve { display: flex; gap: 4px; align-items: flex-end; height: 100px; max-width: 360px; }
+.deck-stats .curve div { flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: flex-end; font-size: 11px; }
+.deck-stats .curve i { width: 100%; background: var(--accent); border-radius: 3px 3px 0 0; }
+.deck-stats .curve i.empty { background: var(--border); }
+.deck-stats .curve span { color: var(--muted); }
+.deck-stats .types { display: flex; flex-wrap: wrap; gap: 2px 12px; margin: 0; font-size: 14px; }
+.deck-stats .types b { color: var(--accent); }
+.deck-cards .star { padding: 4px 8px; color: var(--muted); }
+.deck-cards .star.on { color: var(--accent); border-color: var(--accent); }
+.export-frame .overview { margin-bottom: 12px; }

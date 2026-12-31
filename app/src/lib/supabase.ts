@@ -294,12 +294,18 @@ export async function completeTrade(id: number) {
 }
 
 export type DeckCard = { printing_id: number; quantity: number };
-export type Deck = { id: number; name: string; updated_at: string; deck_cards: DeckCard[] };
+export type Deck = {
+  id: number;
+  name: string;
+  updated_at: string;
+  cover_printing_id: number | null;
+  deck_cards: DeckCard[];
+};
 
 export async function fetchDecks(): Promise<Deck[]> {
   const { data, error } = await supabase
     .from('decks')
-    .select('id, name, updated_at, deck_cards(printing_id, quantity)')
+    .select('id, name, updated_at, cover_printing_id, deck_cards(printing_id, quantity)')
     .eq('owner', await ownerId())
     .order('updated_at', { ascending: false });
   if (error) throw error;
@@ -309,7 +315,7 @@ export async function fetchDecks(): Promise<Deck[]> {
 export async function fetchDeck(id: number): Promise<Deck> {
   const { data, error } = await supabase
     .from('decks')
-    .select('id, name, updated_at, deck_cards(printing_id, quantity)')
+    .select('id, name, updated_at, cover_printing_id, deck_cards(printing_id, quantity)')
     .eq('id', id)
     .single();
   if (error) throw error;
@@ -324,6 +330,12 @@ export async function createDeck(name: string): Promise<number> {
 
 export async function renameDeck(id: number, name: string) {
   const { error } = await supabase.from('decks').update({ name, updated_at: new Date().toISOString() }).eq('id', id);
+  if (error) throw error;
+}
+
+/** Elige la carta de portada (o ninguna, con `null`). */
+export async function setDeckCover(id: number, printingId: number | null) {
+  const { error } = await supabase.from('decks').update({ cover_printing_id: printingId }).eq('id', id);
   if (error) throw error;
 }
 

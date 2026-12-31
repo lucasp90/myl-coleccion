@@ -5,13 +5,16 @@ import { Alert, BackHandler, Pressable, RefreshControl, SectionList, StyleSheet,
 
 import { CardPicker, type PickerOption } from '../../../components/CardPicker';
 import { CardRow, Stepper } from '../../../components/CardRow';
+import { DeckCover } from '../../../components/DeckCover';
 import { DeckPaste } from '../../../components/DeckPaste';
 import { DeckScanner } from '../../../components/DeckScanner';
+import { DeckStats } from '../../../components/DeckStats';
 import { WantedShare } from '../../../components/WantedShare';
 import { getMatcher, getPrinting } from '../../../lib/catalog';
 import {
   DECK_SIZE,
   deckCount,
+  deckCover,
   deckKey,
   deckMissing,
   deckStatus,
@@ -22,7 +25,7 @@ import {
   type OwnedRow,
 } from '../../../lib/deck';
 import type { Printing } from '../../../lib/matcher';
-import { deleteDeck, fetchCollection, fetchDeck, renameDeck, setDeckCards } from '../../../lib/supabase';
+import { deleteDeck, fetchCollection, fetchDeck, renameDeck, setDeckCards, setDeckCover } from '../../../lib/supabase';
 import { colors } from '../../../lib/theme';
 
 type Sheet = 'search' | 'scan' | 'paste' | 'share';
@@ -36,6 +39,9 @@ export default function DeckScreen() {
   const [items, setItems] = useState<DeckItem[]>([]);
   const itemsRef = useRef<DeckItem[]>([]);
   const [owned, setOwned] = useState<OwnedRow[]>([]);
+  const [cover, setCover] = useState<number | null>(null);
+  /** La portada que ya se ve en la imagen para compartir. */
+  const [sharedCover, setSharedCover] = useState<number | null>(null);
   const [loading, setLoading] = useState(false);
   const [sheet, setSheet] = useState<Sheet | null>(null);
   /** Mazo mostrado: al abrir otro, no se ve el anterior mientras carga. */
@@ -80,6 +86,7 @@ export default function DeckScreen() {
       update([]);
       setName('');
       setDraft('');
+      setCover(null);
       setReady(false);
     }
     setLoading(true);
@@ -87,6 +94,7 @@ export default function DeckScreen() {
       const [deck, collection] = await Promise.all([fetchDeck(id), fetchCollection()]);
       setName(deck.name);
       setDraft(deck.name);
+      setCover(deck.cover_printing_id);
       update(
         deck.deck_cards
           .map((c) => ({ printing: getPrinting(c.printing_id), quantity: c.quantity }))
@@ -190,6 +198,31 @@ export default function DeckScreen() {
     [haveByKey],
   );
 
+  const coverPrinting = deckCover(cover, items);
+
+  async function saveCover(printingId: number | null) {
+    const previous = cover;
+    setCover(printingId);
+    const save = queue.current.then(() => setDeckCover(id, printingId));
+    queue.current = save.catch(() => {});
+    try {
+      await save;
+    } catch (e) {
+      setCover(previous);
+      Alert.alert('No se pudo cambiar la portada', (e as Error).message);
+    }
+  }
+
+  function chooseCover(printing: Printing) {
+    const isCover = coverPrinting?.id === printing.id;
+    Alert.alert(printing.name, undefined, [
+      { text: 'Cancelar', style: 'cancel' },
+      isCover
+        ? { text: 'Quitar portada', onPress: () => saveCover(null) }
+        : { text: 'Usar como portada', onPress: () => saveCover(printing.id) },
+    ]);
+  }
+
   async function rename() {
     const next = draft.trim();
     if (!next || next === name) return setDraft(name);
@@ -240,6 +273,13 @@ export default function DeckScreen() {
               placeholder="Nombre del mazo"
               placeholderTextColor={colors.muted}
             />
+            <View style={styles.overview}>
+              <DeckCover printing={coverPrinting} name={name || draft} style={styles.cover} />
+              <DeckStats items={items} />
+            </View>
+            {count && !coverPrinting ? (
+              <Text style={styles.hint}>Mantené apretada una carta para usarla como portada.</Text>
+            ) : null}
             <Text style={styles.summary}>
               <Text style={[styles.count, count === DECK_SIZE && { color: colors.ok }]}>
                 {count}/{DECK_SIZE}
@@ -268,6 +308,7 @@ export default function DeckScreen() {
               printing={item.printing}
               subtitle={s ? statusLabel(s) : undefined}
               danger={Boolean(s?.missing)}
+              onLongPress={() => chooseCover(item.printing)}
               right={<Stepper value={item.quantity} onChange={(q) => changeQty(item.printing, q)} />}
             />
           );
@@ -307,7 +348,22 @@ export default function DeckScreen() {
           defaultTitle={name || 'Mazo'}
           text={(title) => deckText(title, items)}
           footer={`${count}/${DECK_SIZE} cartas`}
-          onClose={() => setSheet(null)}
+          header={
+            <View style={styles.overview}>
+              <DeckCover
+                printing={coverPrinting}
+                name={name}
+                style={styles.cover}
+                onSettled={() => setSharedCover(coverPrinting?.id ?? null)}
+              />
+              <DeckStats items={items} />
+            </View>
+          }
+          headerReady={!coverPrinting || sharedCover === coverPrinting.id}
+          onClose={() => {
+            setSheet(null);
+            setSharedCover(null);
+          }}
         />
       ) : null}
     </View>
@@ -347,6 +403,8 @@ const styles = StyleSheet.create({
     fontSize: 18,
     fontWeight: '700',
   },
+  overview: { flexDirection: 'row', gap: 12, alignItems: 'flex-start' },
+  cover: { width: 110 },
   summary: { color: colors.text, fontSize: 16, textAlign: 'center' },
   count: { color: colors.text, fontWeight: '700', fontVariant: ['tabular-nums'] },
   hint: { color: colors.muted, fontSize: 12, textAlign: 'center' },
