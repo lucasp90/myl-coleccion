@@ -2,7 +2,7 @@
 
 El catálogo de cartas **no** está en la base: las tablas guardan `printing_id` y la app y las webs lo cruzan con `catalog.json`. Todas las tablas tienen `owner uuid` (por defecto `auth.uid()`).
 
-Las migraciones están en `supabase/migrations/` y se aplican a mano en el SQL Editor de Supabase, en orden de fecha. Cada una es idempotente (`if not exists`, `create or replace`).
+Las migraciones están en `supabase/migrations/`. La integración de GitHub de Supabase ("Deploy to production", rama `main`, working directory `.`) aplica al mergear las que no figuran en `supabase_migrations.schema_migrations`, cada una en una transacción. Ese historial y los logs del deploy en el dashboard registran cuándo se aplicó cada una. Cada migración es idempotente (`if not exists`, `create or replace`).
 
 ## Tablas
 
@@ -106,4 +106,10 @@ Triggers: `reservations_sync_reserved` recalcula `collection.reserved` y `reserv
 1. Crear `supabase/migrations/AAAAMMDDHHMMSS_nombre.sql`, idempotente.
 2. Si redefinís una función, copiá la versión vigente completa y explicá en un comentario en qué cambia.
 3. Mantener `revoke ... from public, anon` y `grant ... to authenticated` para cada función nueva.
-4. Aplicarla en el SQL Editor **antes** de publicar el APK que la usa. Desde el celular conviene abrir el archivo como texto plano (`raw.githubusercontent.com/...`).
+4. El workflow **Migraciones** (`.github/workflows/migrations.yml`) levanta en el PR una base Supabase vacía con `supabase db start` y aplica todas las migraciones. Si una falla, el check falla. No usa el proyecto real ni tiene costo.
+5. Al mergear, la integración la aplica en producción. Si el PR también cambia la app, publicar el APK **después** del merge. Si el deploy falla, se ve en el dashboard (Branches → main) y en el PR.
+6. No editar una migración ya mergeada: el historial la da por aplicada. Para corregirla, crear otra.
+
+`supabase/config.jsonc` solo sirve para el CLI. La integración no lo aplica a producción porque no tiene una entrada `remotes`.
+
+**Antes de la automatización**, las migraciones se corrían a mano en el SQL Editor. `supabase/historial-inicial.sql` registra esas 8 como aplicadas, y se corre una sola vez antes de activar "Deploy to production".

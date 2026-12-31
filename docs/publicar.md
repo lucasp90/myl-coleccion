@@ -6,6 +6,9 @@
 
 - **app:** `npm ci`, `npx tsc --noEmit`, `npx expo lint` y `npm test` dentro de `app/`.
 - **catalog:** `python -m unittest discover -s catalog/tests`.
+- **web:** `npm test` dentro de `web/`.
+
+`.github/workflows/migrations.yml` corre cuando un PR cambia `supabase/`: aplica todas las migraciones en una base Supabase vacía dentro del runner.
 
 La regla de incluir tests unitarios en cada cambio está en `AGENTS.md`.
 
@@ -15,7 +18,7 @@ La regla de incluir tests unitarios en cada cambio está en `AGENTS.md`.
    ```json
    { "version": "0.28.0", "date": "2027-01-05", "changes": ["Qué cambia, en una línea por punto."] }
    ```
-2. Si hay migración, aplicarla antes en Supabase (ver [Modelo de datos](modelo-de-datos.md)).
+2. Si hay migración, se aplica sola al mergear a `main` (ver [Modelo de datos](modelo-de-datos.md#agregar-una-migración)). Crear el tag recién cuando el deploy de Supabase terminó bien.
 3. Mergear a `main` y crear el tag:
    ```bash
    git tag v0.28.0 && git push origin v0.28.0
