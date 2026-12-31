@@ -1,0 +1,73 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Mazos · Mitos y Leyendas</title>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <header>
+    <h1>Mazos</h1>
+    <p id="stats" class="muted">Cargando…</p>
+    <p class="muted"><a href="./">← Volver a la colección</a> <span id="account" hidden>· <span id="email"></span> · <button id="logout" class="link">Salir</button></span></p>
+  </header>
+
+  <main class="decks">
+    <form id="login" class="panel" hidden>
+      <p>Entrá con la misma cuenta de la app para ver y editar tus mazos.</p>
+      <input id="login-email" type="email" placeholder="Email" autocomplete="username" required />
+      <input id="login-password" type="password" placeholder="Contraseña" autocomplete="current-password" required />
+      <button type="submit" class="primary">Entrar</button>
+      <p id="login-error" class="error" hidden></p>
+    </form>
+
+    <section id="deck-list" hidden>
+      <form id="new-deck" class="toolbar">
+        <input id="new-name" placeholder="Nombre del mazo nuevo" required />
+        <button type="submit" class="primary">Crear mazo</button>
+      </form>
+      <p class="muted hint">Los mazos son listas: no cambian tu colección. Cada carta cuenta las copias de cualquier versión del mismo bloque que no ofrecés.</p>
+      <ul id="decks" class="deck-rows"></ul>
+    </section>
+
+    <section id="deck" hidden>
+      <div class="toolbar">
+        <button id="back">◀ Mazos</button>
+        <input id="deck-name" class="deck-title" aria-label="Nombre del mazo" />
+        <span id="deck-count" class="pill"></span>
+        <span class="spacer"></span>
+        <button id="share-text" class="share">Compartir texto</button>
+        <button id="share-png">Imagen</button>
+        <button id="delete" class="danger">Borrar</button>
+      </div>
+      <div class="deck-layout">
+        <div class="panel add">
+          <div class="tabs" role="tablist">
+            <button data-add="search" class="active">Buscar</button>
+            <button data-add="paste">Pegar lista</button>
+          </div>
+          <div id="add-search">
+            <input id="search" type="search" placeholder="Nombre de la carta…" />
+            <ul id="results" class="results"></ul>
+          </div>
+          <div id="add-paste" hidden>
+            <textarea id="paste" rows="10" placeholder="3 Anubis&#10;Cetro de Ra x2&#10;o el texto que comparte la app"></textarea>
+            <p id="paste-summary" class="muted"></p>
+            <button id="paste-add" class="primary" disabled>Agregar</button>
+          </div>
+        </div>
+        <div id="cards" class="deck-cards"></div>
+      </div>
+    </section>
+  </main>
+
+  <dialog id="png-dialog">
+    <p>Imagen lista</p>
+    <div class="png-links"></div>
+    <div class="png-actions"><button id="png-share" class="share">Compartir</button><button id="png-close">Cerrar</button></div>
+  </dialog>
+
+  <script type="module" src="mazos.js"></script>
+</body>
+</html>

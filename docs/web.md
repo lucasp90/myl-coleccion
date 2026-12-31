@@ -1,6 +1,6 @@
 # Web
 
-Hay dos carpetas web. Las dos son de solo lectura: leen el catálogo publicado y las tablas `collection` y `wishlist` de Supabase con la clave anónima.
+Hay dos carpetas web. Las dos leen el catálogo publicado y las tablas `collection` y `wishlist` de Supabase con la clave anónima. La única parte que escribe es **Mazos** de la web simple, con login.
 
 | | Web simple (`web/`) | Carpeta de Ramses (`myl-binder`) |
 |---|---|---|
@@ -16,6 +16,9 @@ Hay dos carpetas web. Las dos son de solo lectura: leen el catálogo publicado y
 - **Vistas:** carpeta 3×3 paginada y lista.
 - **Exportar:** Excel (SheetJS), imagen PNG de la página y PDF de la carpeta. El PDF baja las imágenes y las convierte a JPEG; con más de 300 cartas pide confirmación.
 - **Compartir:** texto con el listado.
+- **Mazos (`mazos.html`):** login con la cuenta de la app (`signInWithPassword`, sesión en `localStorage`). Lista los mazos con N/50 y las faltantes; en cada mazo se agregan cartas buscando o pegando una lista, se cambian cantidades, se renombra o se borra, y se comparte como texto o imagen PNG. `?mazo=<id>` abre uno. No hay escáner: para escanear está la app.
+- **Lógica de mazos:** `web/deck.js` replica `app/src/lib/deck.ts` (`deckKey`, `deckStatus`, `parseDeckList`, `deckText`): cuenta copias del mismo bloque y nombre sin las ofrecidas. Tests con `node --test` en `web/tests/` (`cd web && npm test`), que corren en el CI.
+- `web/catalog.js` carga el catálogo y arma las miniaturas (`cardImage`) para la colección y los mazos.
 - Configuración en `web/config.js` (`supabaseUrl`, `supabaseAnonKey`, `ownerId`). Sin Supabase muestra datos de ejemplo.
 - `web/catalog.json` es un symlink a `app/assets/catalog.json`; el workflow lo copia como archivo real.
 
