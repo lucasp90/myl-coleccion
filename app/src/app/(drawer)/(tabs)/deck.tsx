@@ -201,8 +201,10 @@ export default function DeckScreen() {
   async function saveCover(printingId: number | null) {
     const previous = cover;
     setCover(printingId);
+    const save = queue.current.then(() => setDeckCover(id, printingId));
+    queue.current = save.catch(() => {});
     try {
-      await setDeckCover(id, printingId);
+      await save;
     } catch (e) {
       setCover(previous);
       Alert.alert('No se pudo cambiar la portada', (e as Error).message);

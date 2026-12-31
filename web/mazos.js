@@ -223,8 +223,10 @@ async function setCover(printingId) {
   const before = deck.cover_printing_id;
   deck.cover_printing_id = printingId;
   renderDeck();
+  const save = queue.then(async () => check(await state.sb.from('decks').update({ cover_printing_id: printingId }).eq('id', deck.id)));
+  queue = save.catch(() => {});
   try {
-    check(await state.sb.from('decks').update({ cover_printing_id: printingId }).eq('id', deck.id));
+    await save;
   } catch (e) {
     deck.cover_printing_id = before;
     if (state.deck === deck) renderDeck();
