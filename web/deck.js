@@ -107,8 +107,11 @@ export function parseDeckList(text, printings) {
     let found;
     for (const [quantity, rest] of readings) {
       const ref = /^(.+?)\s*\((.+)\)$/.exec(rest);
-      const same = byKey.get(cardKey(ref ? ref[1] : rest)) ?? [];
-      const p = (ref && same.find((x) => printingRef(x) === ref[2].trim())) || same[0];
+      const name = ref ? ref[1] : rest;
+      const same = byKey.get(cardKey(name)) ?? [];
+      // Mismo nombre escrito igual primero: "X carta texturizada" elige la texturizada.
+      const p = (ref && same.find((x) => printingRef(x) === ref[2].trim()))
+        || same.find((x) => normalize(x.name) === normalize(name)) || same[0];
       if (p) {
         found = { p, quantity };
         break;

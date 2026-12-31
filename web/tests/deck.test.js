@@ -34,7 +34,8 @@ describe('deckText / parseDeckList', () => {
   const anubis4 = card({ name: 'Anubis', number: '7', edition: { title: 'Leyendas PB 4.0', block: 'PB' } });
   const cetro = card({ name: 'Cetro de Ra', type: 'Arma', number: '88' });
   const ronin = card({ name: '47 Ronin', number: '30' });
-  const printings = [anubis, anubis4, cetro, ronin];
+  const texturizada = card({ name: 'Anubis carta texturizada', number: '12T' });
+  const printings = [anubis, anubis4, cetro, ronin, texturizada];
 
   it('agrupa por tipo y vuelve a leer la misma impresión', () => {
     const items = [{ p: cetro, quantity: 1 }, { p: anubis4, quantity: 2 }];
@@ -51,8 +52,12 @@ describe('deckText / parseDeckList', () => {
     assert.deepEqual(parseDeckList('47 Ronin\n2 47 Ronin\n47 Ronin x1', printings), { items: [{ p: ronin, quantity: 4 }], unknown: [] });
   });
 
+  it('con "carta texturizada" elige la texturizada', () => {
+    assert.deepEqual(parseDeckList('2 Anubis carta texturizada', printings).items, [{ p: texturizada, quantity: 2 }]);
+  });
+
   it('busca por nombre, primero las que empiezan con el texto', () => {
     assert.deepEqual(searchPrintings(printings, 'cetro').map((p) => p.id), [cetro.id]);
-    assert.deepEqual(searchPrintings(printings, 'anu').map((p) => p.id), [anubis.id, anubis4.id]);
+    assert.deepEqual(searchPrintings(printings, 'anu').map((p) => p.id), [anubis.id, anubis4.id, texturizada.id]);
   });
 });
