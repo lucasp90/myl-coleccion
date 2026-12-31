@@ -1,13 +1,12 @@
-import * as Sharing from 'expo-sharing';
 import { useCallback, useMemo, useRef, useState, type ComponentRef } from 'react';
 import { Alert, Modal, Pressable, ScrollView, Share, StyleSheet, Switch, Text, TextInput, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
-import { captureRef } from 'react-native-view-shot';
 
 import { lotRaces, lotSum, lotText, lotTotals, proposeLot, type LotItem, type LotSource } from '../lib/lot';
+import { shareViewAsImage } from '../lib/shareImage';
 import { colors } from '../lib/theme';
 import { formatPrice, parsePrice } from './CardDetail';
-import { CardImage } from './CardImage';
+import { CardGrid } from './CardGrid';
 
 type Props = { rows: LotSource[]; onClose: () => void };
 
@@ -66,11 +65,10 @@ export function LotBuilder({ rows, onClose }: Props) {
   }
 
   async function sendImage() {
-    if (!check() || !imageRef.current) return;
+    if (!check()) return;
     setSharing(true);
     try {
-      const uri = await captureRef(imageRef, { format: 'png', quality: 1, result: 'tmpfile' });
-      await Sharing.shareAsync(uri, { mimeType: 'image/png', dialogTitle: name });
+      await shareViewAsImage(imageRef, name);
     } catch (e) {
       Alert.alert('No se pudo generar la imagen', (e as Error).message);
     } finally {
@@ -145,20 +143,14 @@ export function LotBuilder({ rows, onClose }: Props) {
                 <Text style={styles.heading}>Vista previa de la imagen</Text>
                 <View ref={imageRef} collapsable={false} style={styles.image}>
                   <Text style={styles.imageTitle}>{name}</Text>
-                  <View style={styles.grid}>
-                    {items.map((i) => (
-                      <View key={i.printing.id} style={styles.cell}>
-                        <CardImage
-                          printing={i.printing}
-                          style={styles.thumb}
-                          contentFit="cover"
-                          onSettled={() => markSettled(i.printing.id)}
-                        />
-                        {i.available > 1 ? <Text style={styles.badge}>x{i.available}</Text> : null}
-                        {showPrices && i.price != null ? <Text style={styles.cellPrice}>{formatPrice(i.price)}</Text> : null}
-                      </View>
-                    ))}
-                  </View>
+                  <CardGrid
+                    items={items.map((i) => ({
+                      printing: i.printing,
+                      count: i.available,
+                      label: showPrices && i.price != null ? formatPrice(i.price) : undefined,
+                    }))}
+                    onSettled={markSettled}
+                  />
                   <View style={styles.imageFooter}>
                     {sumLine ? <Text style={[styles.imageSum, sumLine.struck && styles.struck]}>{sumLine.text}</Text> : null}
                     {bulkPrice != null ? <Text style={styles.imageBulk}>Precio por todo: {formatPrice(bulkPrice)}</Text> : null}
@@ -245,22 +237,6 @@ const styles = StyleSheet.create({
   itemName: { color: colors.text, fontSize: 15, fontWeight: '600' },
   image: { backgroundColor: colors.card, borderRadius: 12, padding: 12, gap: 10, borderWidth: 1, borderColor: colors.border },
   imageTitle: { color: colors.accent, fontSize: 22, fontWeight: '800', textAlign: 'center' },
-  grid: { flexDirection: 'row', flexWrap: 'wrap', gap: 6, justifyContent: 'center' },
-  cell: { width: '23%', alignItems: 'center' },
-  thumb: { width: '100%', aspectRatio: 0.7, borderRadius: 4, backgroundColor: colors.border },
-  badge: {
-    position: 'absolute',
-    top: 4,
-    right: 4,
-    backgroundColor: colors.accent,
-    color: colors.bg,
-    fontSize: 12,
-    fontWeight: '800',
-    paddingHorizontal: 5,
-    borderRadius: 8,
-    overflow: 'hidden',
-  },
-  cellPrice: { color: colors.text, fontSize: 11, fontWeight: '600', marginTop: 2 },
   imageFooter: { alignItems: 'center', gap: 2 },
   imageSum: { color: colors.muted, fontSize: 16 },
   struck: { textDecorationLine: 'line-through' },
