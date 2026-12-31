@@ -34,6 +34,8 @@ export type CompactCatalog = {
     /** Número de api.myl.cl y del espejo, cuando difiere del impreso. */
     key?: string,
   ][];
+  /** Cartas sacadas del catálogo: no se buscan ni se escanean, pero se ven si están en la colección o un mazo. */
+  hidden?: CompactCatalog['printings'];
 };
 
 export type Printing = {
@@ -145,6 +147,7 @@ function capOthers(results: Match[], preferred: (p: Printing) => boolean) {
 
 export class Matcher {
   readonly printings: Printing[];
+  readonly hidden: Printing[];
   private nameKeys: string[];
   private tokenSets: Set<string>[];
   private index = new Map<string, number[]>();
@@ -160,7 +163,7 @@ export class Matcher {
     for (const [id, total] of Object.entries(catalog.totals ?? {})) this.totals.set(Number(id), total);
     const sagas = new Map<number, string>();
     for (const [saga, ids] of Object.entries(catalog.sagas ?? {})) for (const id of ids) sagas.set(id, saga);
-    this.printings = catalog.printings.map((p) => ({
+    const expand = (p: CompactCatalog['printings'][number]): Printing => ({
       id: p[0],
       editionId: p[1],
       editionTitle: editions.get(p[1])?.title ?? '',
@@ -177,7 +180,9 @@ export class Matcher {
       flavour: p[10],
       image: p[11] ?? imageUrl(p[1], p[2]),
       thumb: thumbUrl(p[1], p[12] ?? p[2]),
-    }));
+    });
+    this.printings = catalog.printings.map(expand);
+    this.hidden = (catalog.hidden ?? []).map(expand);
     this.nameKeys = this.printings.map((p) => normalize(p.name));
     this.tokenSets = this.printings.map((p) => new Set([...tokens(p.name), ...tokens(p.ability), ...tokens(p.flavour)]));
     this.tokenSets.forEach((set, i) => {

@@ -100,3 +100,20 @@ button.link { background: none; border: none; padding: 0; color: var(--accent); 
 .deck-cards .star { padding: 4px 8px; color: var(--muted); }
 .deck-cards .star.on { color: var(--accent); border-color: var(--accent); }
 .export-frame .overview { margin-bottom: 12px; }
+
+/* Gestor de cartas */
+.card-tiles { padding: 0; }
+.card-tiles .muted { font-size: 13px; }
+.more { text-align: center; }
+.editor { width: min(860px, 96vw); max-width: none; }
+.editor h2 { margin: 0 0 10px; color: var(--accent); font-size: 18px; }
+.editor-layout { display: grid; grid-template-columns: 220px 1fr; gap: 16px; align-items: start; }
+.editor-image { display: flex; flex-direction: column; gap: 8px; }
+.file { background: var(--card); border: 1px solid var(--border); border-radius: 8px; padding: 8px 10px; text-align: center; cursor: pointer; }
+.file:focus-within, .file:hover { border-color: var(--accent); }
+.file input { position: absolute; width: 1px; height: 1px; padding: 0; opacity: 0; }
+.fields { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px 12px; }
+.fields .wide { grid-column: 1 / -1; margin: 0; }
+.fields label:not(.check) { display: flex; flex-direction: column; gap: 2px; color: var(--muted); font-size: 13px; }
+.fields input:not([type=checkbox]), .fields select, .fields textarea { width: 100%; background: var(--card); color: var(--text); border: 1px solid var(--border); border-radius: 8px; padding: 8px; font: 15px/1.4 system-ui, sans-serif; }
+@media (max-width: 640px) { .editor-layout { grid-template-columns: 1fr; } .editor-image .deck-cover { width: 150px; margin: 0 auto; } }

@@ -14,7 +14,7 @@ export function getMatcher(): Matcher {
 }
 
 export function getPrinting(id: number): Printing | undefined {
-  if (!byId) byId = new Map(getMatcher().printings.map((p) => [p.id, p]));
+  if (!byId) byId = new Map([...getMatcher().printings, ...getMatcher().hidden].map((p) => [p.id, p]));
   return byId.get(id);
 }
 

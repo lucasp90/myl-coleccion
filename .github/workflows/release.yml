@@ -29,6 +29,8 @@ jobs:
           distribution: temurin
           java-version: 17
       - run: npm ci
+      # El APK lleva siempre el último catálogo de mitos-y-leyendas-cards.
+      - run: npm run catalog
 
       - name: Versión desde el tag
         run: |

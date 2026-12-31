@@ -5,15 +5,35 @@ const thumbUrl = (ed, num) => `https://cdn.jsdelivr.net/gh/lucasp90/mitos-y-leye
 // El mismo archivo desde GitHub: jsDelivr rechaza (403) lo que no tiene en caché porque el repo pasa los 50 MB.
 const thumbRawUrl = (ed, num) => `https://raw.githubusercontent.com/lucasp90/mitos-y-leyendas-cards/main/webp/${ed}/${num}.webp`;
 
-export async function loadCatalog() {
-  const c = await (await fetch('catalog.json')).json();
+// La fuente es mitos-y-leyendas-cards; la copia publicada con la web queda de respaldo.
+export const CATALOG_URLS = ['https://raw.githubusercontent.com/lucasp90/mitos-y-leyendas-cards/main/catalog.json', 'catalog.json'];
+
+export async function fetchCatalog(fetchFn = fetch) {
+  let error;
+  for (const url of CATALOG_URLS) {
+    try {
+      const res = await fetchFn(url);
+      if (!res.ok) throw new Error(`HTTP ${res.status} (${url})`);
+      return await res.json();
+    } catch (e) {
+      error = e;
+    }
+  }
+  throw error;
+}
+
+export const loadCatalog = async () => expandCatalog(await fetchCatalog());
+
+/** Las cartas ocultas (`hidden`) también están en `printings`, para no perder las que ya se tienen. */
+export function expandCatalog(c) {
   const editions = new Map(c.editions.map(([id, title, , , block], order) => [id, { id, title, order, block: block ?? null }]));
   const sagas = new Map(Object.entries(c.sagas ?? {}).flatMap(([saga, ids]) => ids.map((id) => [id, saga])));
   const printings = new Map();
-  for (const p of c.printings) {
-    const [id, ed, number, name, rarity, race, type, cost, , , , image, key] = p;
+  const add = (p, hidden) => {
+    const [id, ed, number, name, rarity, race, type, cost, damage, ability, flavour, image, key] = p;
     printings.set(id, {
-      id, number, name,
+      id, number, name, hidden,
+      damage: damage ?? null, ability: ability ?? '', flavour: flavour ?? '', file: `${ed}/${key ?? number}`,
       edition: editions.get(ed),
       saga: sagas.get(id) ?? '',
       rarity: c.rarities[rarity] ?? '', race: c.races[race] ?? '', type: c.types[type] ?? '', cost: cost ?? null,
@@ -21,7 +41,9 @@ export async function loadCatalog() {
       thumb: thumbUrl(ed, key ?? number),
       thumbRaw: thumbRawUrl(ed, key ?? number),
     });
-  }
+  };
+  for (const p of c.printings) add(p, false);
+  for (const p of c.hidden ?? []) add(p, true);
   return { editions, printings };
 }
 

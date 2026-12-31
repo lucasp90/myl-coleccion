@@ -20,26 +20,26 @@ flowchart LR
     B[myl.cl/api]
     C[blog.myl.cl / myl.fandom]
   end
-  A & B & C --> P[catalog/build_catalog.py]
-  P --> J[app/assets/catalog.json]
+  A & B & C -- solo cartas nuevas --> R[(mitos-y-leyendas-cards<br/>data/ + webp/)]
+  G[Gestor de cartas<br/>web/cartas.html] -- edita --> R
+  R --> J[catalog.json]
   J --> APK[App Android]
-  J --> GP[GitHub Pages<br/>web/ + catalog.json]
-  GP --> NB[myl-binder<br/>Netlify]
-  GP --> M[Espejo de imágenes<br/>mitos-y-leyendas-cards]
+  J --> GP[GitHub Pages<br/>web/]
+  J --> NB[myl-binder<br/>Netlify]
   APK -- escribe --> S[(Supabase)]
   S -- lee --> GP
   S -- lee --> NB
-  M -- WebP --> APK & GP & NB
+  R -- WebP --> APK & GP & NB
 ```
 
-- **El catálogo no vive en la base.** Es un JSON que va dentro del APK y se publica en GitHub Pages. Supabase solo guarda `printing_id` y cantidades.
+- **El catálogo no vive en la base.** Su única fuente es mitos-y-leyendas-cards; el APK lleva una copia y las webs lo leen de ahí. Supabase solo guarda `printing_id` y cantidades.
 - **Una sola persona escribe.** La app inicia sesión con email y contraseña; la web lee de forma anónima lo que las políticas RLS dejan ver.
-- **Cambiar el catálogo requiere APK nuevo** para que el escáner y la búsqueda lo vean. La web lo toma al publicarse en Pages.
+- **Cambiar el catálogo requiere APK nuevo** para que el escáner y la búsqueda lo vean. Las webs lo toman solas unos minutos después.
 
 ## Repositorios
 
 | Repositorio | Contenido | Se publica en |
 |---|---|---|
-| [lucasp90/myl-coleccion](https://github.com/lucasp90/myl-coleccion) | App (`app/`), catálogo (`catalog/`), migraciones (`supabase/`), web simple (`web/`) | GitHub Releases (APK) y GitHub Pages (`web/` + catálogo) |
+| [lucasp90/myl-coleccion](https://github.com/lucasp90/myl-coleccion) | App (`app/`), migraciones (`supabase/`), web simple (`web/`) | GitHub Releases (APK) y GitHub Pages (`web/`) |
 | [lucasp90/myl-binder](https://github.com/lucasp90/myl-binder) | Carpeta web "Carpeta de Ramses" (React + Vite) | Netlify: [carpeta-myl-ramses.netlify.app](https://carpeta-myl-ramses.netlify.app/) |
-| [lucasp90/mitos-y-leyendas-cards](https://github.com/lucasp90/mitos-y-leyendas-cards) | Imágenes originales (`cards/`) y miniaturas WebP (`webp/`) | jsDelivr y raw.githubusercontent.com |
+| [lucasp90/mitos-y-leyendas-cards](https://github.com/lucasp90/mitos-y-leyendas-cards) | Fuente de verdad: datos (`data/`, `catalog.json`), miniaturas WebP (`webp/`) e imágenes originales (`cards/`) | jsDelivr y raw.githubusercontent.com |
