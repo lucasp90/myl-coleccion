@@ -17,10 +17,12 @@ type Props = {
   footer?: string;
   /** Algo más en la imagen, entre el título y la grilla (la portada y las estadísticas del mazo). */
   header?: ReactNode;
+  /** `false` mientras el encabezado todavía carga una imagen: no se puede enviar la imagen hasta que esté. */
+  headerReady?: boolean;
 };
 
 /** Comparte cartas (buscadas, un mazo) como texto o como imagen con la grilla de miniaturas. */
-export function WantedShare({ items, onClose, heading = 'Compartir buscadas', defaultTitle = 'Busco', text, footer, header }: Props) {
+export function WantedShare({ items, onClose, heading = 'Compartir buscadas', defaultTitle = 'Busco', text, footer, header, headerReady = true }: Props) {
   const insets = useSafeAreaInsets();
   const [title, setTitle] = useState(defaultTitle);
   const [settled, setSettled] = useState<Set<number>>(new Set());
@@ -29,7 +31,7 @@ export function WantedShare({ items, onClose, heading = 'Compartir buscadas', de
 
   const name = title.trim() || defaultTitle;
   const copies = wantedCopies(items);
-  const loading = items.some((i) => !settled.has(i.printing.id));
+  const loading = !headerReady || items.some((i) => !settled.has(i.printing.id));
 
   const markSettled = useCallback((id: number) => {
     setSettled((s) => (s.has(id) ? s : new Set(s).add(id)));

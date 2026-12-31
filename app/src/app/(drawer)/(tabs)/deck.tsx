@@ -40,6 +40,8 @@ export default function DeckScreen() {
   const itemsRef = useRef<DeckItem[]>([]);
   const [owned, setOwned] = useState<OwnedRow[]>([]);
   const [cover, setCover] = useState<number | null>(null);
+  /** La portada que ya se ve en la imagen para compartir. */
+  const [sharedCover, setSharedCover] = useState<number | null>(null);
   const [loading, setLoading] = useState(false);
   const [sheet, setSheet] = useState<Sheet | null>(null);
   /** Mazo mostrado: al abrir otro, no se ve el anterior mientras carga. */
@@ -348,11 +350,20 @@ export default function DeckScreen() {
           footer={`${count}/${DECK_SIZE} cartas`}
           header={
             <View style={styles.overview}>
-              <DeckCover printing={coverPrinting} name={name} style={styles.cover} />
+              <DeckCover
+                printing={coverPrinting}
+                name={name}
+                style={styles.cover}
+                onSettled={() => setSharedCover(coverPrinting?.id ?? null)}
+              />
               <DeckStats items={items} />
             </View>
           }
-          onClose={() => setSheet(null)}
+          headerReady={!coverPrinting || sharedCover === coverPrinting.id}
+          onClose={() => {
+            setSheet(null);
+            setSharedCover(null);
+          }}
         />
       ) : null}
     </View>
