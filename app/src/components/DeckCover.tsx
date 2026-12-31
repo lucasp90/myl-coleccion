@@ -17,7 +17,7 @@ export function DeckCover({ printing, name, style, onSettled }: Props) {
   return (
     <View style={[styles.frame, style]}>
       {printing ? (
-        <CardImage printing={printing} style={StyleSheet.absoluteFill} contentFit="cover" onSettled={onSettled} />
+        <CardImage key={printing.id} printing={printing} style={StyleSheet.absoluteFill} contentFit="cover" onSettled={onSettled} />
       ) : (
         <View style={styles.back}>
           <Text style={styles.initial} adjustsFontSizeToFit numberOfLines={1}>
