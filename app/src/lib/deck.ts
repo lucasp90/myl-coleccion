@@ -140,11 +140,17 @@ export function parseDeckList(text: string, printings: Printing[]): ParsedList {
 
 const looseRef = (ref: string) => normalize(ref).replace(/\b0+(\d)/g, '$1');
 
-/** La impresión de la referencia "Edición #N", sin importar mayúsculas ni ceros; si no, alguna de esa edición. */
+/**
+ * La impresión de la referencia "Edición #N": exacta, después sin importar mayúsculas ni ceros y, si el número
+ * no está, alguna de esa edición (la de título más largo, así "Espada Sagrada Aniversario" no cae en "Espada Sagrada").
+ */
 function byRef(same: Printing[], ref: string) {
   const want = looseRef(ref);
   return (
+    same.find((p) => printingRef(p) === ref.trim()) ||
     same.find((p) => looseRef(printingRef(p)) === want) ||
-    same.find((p) => want.startsWith(normalize(p.editionTitle)))
+    same
+      .filter((p) => want.startsWith(normalize(p.editionTitle)))
+      .sort((a, b) => b.editionTitle.length - a.editionTitle.length)[0]
   );
 }
