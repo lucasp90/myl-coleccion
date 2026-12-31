@@ -27,8 +27,8 @@ export type CompactCatalog = {
     type: number | null,
     cost: number | null,
     damage: number | null,
-    ability: string,
-    flavour: string,
+    ability: string | null,
+    flavour: string | null,
     /** Solo si no es la URL derivable de api.myl.cl; "" si no hay imagen. */
     image?: string,
     /** Número de api.myl.cl y del espejo, cuando difiere del impreso. */
@@ -176,8 +176,8 @@ export class Matcher {
       type: catalog.types[String(p[6])] ?? '',
       cost: p[7],
       damage: p[8],
-      ability: p[9],
-      flavour: p[10],
+      ability: p[9] ?? '',
+      flavour: p[10] ?? '',
       image: p[11] ?? imageUrl(p[1], p[2]),
       thumb: thumbUrl(p[1], p[12] ?? p[2]),
     });

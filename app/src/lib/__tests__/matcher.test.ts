@@ -46,3 +46,11 @@ describe('cartas ocultas', () => {
     expect(matcher.hidden).toMatchObject([{ id: 6, name: 'Anubis falso', editionTitle: 'Dominios de Ra', type: 'Aliado' }]);
   });
 });
+
+it('una carta sin textos no impide armar el índice', () => {
+  const matcher = new Matcher({
+    editions: [[21, 'Dominios de Ra', 1, null, 'PB']], races: {}, rarities: {}, types: {},
+    printings: [[5, 21, '1', 'Anubis', null, null, null, null, null, null, null]],
+  });
+  expect(matcher.search('anubis')).toMatchObject([{ id: 5, ability: '', flavour: '' }]);
+});
