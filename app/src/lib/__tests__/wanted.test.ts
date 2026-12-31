@@ -18,4 +18,9 @@ describe('wantedText', () => {
   it('usa singular con una sola copia', () => {
     expect(wantedText('Busco', [{ printing: printing('Anubis', '12'), quantity: 1 }])).toMatch(/^\*Busco\* · 1 carta\n/);
   });
+
+  it('usa la frecuencia cuando la impresión no tiene número', () => {
+    const promo = { name: 'Caja de Pandora', number: '', editionTitle: 'Juego Organizado PB', rarity: 'Promocional' } as Printing;
+    expect(wantedText('Busco', [{ printing: promo, quantity: 1 }])).toContain('• 1x Caja de Pandora (Juego Organizado PB · Promocional)');
+  });
 });
