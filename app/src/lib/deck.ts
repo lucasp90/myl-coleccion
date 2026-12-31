@@ -93,9 +93,14 @@ export type ParsedList = { items: DeckItem[]; unknown: string[] };
 /**
  * Lee una lista pegada, una carta por línea: "3 Anubis", "3x Anubis", "Anubis x3", "Anubis" (1 copia) o
  * "• 3x Anubis (Dominios de Ra #12)", como la que comparte la app. Con edición y número usa esa impresión;
- * si no, la primera del buscador con el nombre exacto. Ignora títulos ("*Aliado* (17)") y líneas vacías.
+ * si no, la primera del catálogo con el nombre exacto. Ignora títulos ("*Aliado* (17)") y líneas vacías.
  */
-export function parseDeckList(text: string, printings: Printing[], search: (q: string) => Printing[]): ParsedList {
+export function parseDeckList(text: string, printings: Printing[]): ParsedList {
+  const byKey = new Map<string, Printing[]>();
+  for (const p of printings) {
+    const key = cardKey(p.name);
+    byKey.set(key, [...(byKey.get(key) ?? []), p]);
+  }
   const totals = new Map<number, DeckItem>();
   const unknown: string[] = [];
   for (const raw of text.split(/\r?\n/)) {
@@ -110,8 +115,8 @@ export function parseDeckList(text: string, printings: Printing[], search: (q: s
     let found: DeckItem | undefined;
     for (const [quantity, rest] of readings) {
       const ref = /^(.+?)\s*\((.+)\)$/.exec(rest);
-      const name = (ref ? ref[1] : rest).trim();
-      const printing = (ref && byRef(printings, name, ref[2])) || byName(search, name);
+      const same = byKey.get(cardKey(ref ? ref[1] : rest)) ?? [];
+      const printing = (ref && same.find((p) => printingRef(p) === ref[2].trim())) || same[0];
       if (printing) {
         found = { printing, quantity };
         break;
@@ -126,14 +131,4 @@ export function parseDeckList(text: string, printings: Printing[], search: (q: s
     totals.set(printing.id, { printing, quantity: (prev?.quantity ?? 0) + quantity });
   }
   return { items: [...totals.values()], unknown };
-}
-
-function byRef(printings: Printing[], name: string, ref: string) {
-  const key = cardKey(name);
-  return printings.find((p) => cardKey(p.name) === key && printingRef(p) === ref.trim());
-}
-
-function byName(search: (q: string) => Printing[], name: string) {
-  const key = cardKey(name);
-  return search(name).find((p) => cardKey(p.name) === key);
 }

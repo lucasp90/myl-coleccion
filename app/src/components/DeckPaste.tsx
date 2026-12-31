@@ -13,10 +13,7 @@ export function DeckPaste({ current, onAdd, onClose }: Props) {
   const insets = useSafeAreaInsets();
   const [text, setText] = useState('');
   const [saving, setSaving] = useState(false);
-  const parsed = useMemo(() => {
-    const matcher = getMatcher();
-    return parseDeckList(text, matcher.printings, (q) => matcher.search(q, 100));
-  }, [text]);
+  const parsed = useMemo(() => parseDeckList(text, getMatcher().printings), [text]);
   const count = deckCount(parsed.items);
   const over = current + count > DECK_SIZE;
 

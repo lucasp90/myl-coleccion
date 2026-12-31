@@ -92,10 +92,9 @@ describe('parseDeckList', () => {
   const osiris = card({ name: 'Osiris', number: '20' });
   const ronin = card({ name: '47 Ronin', number: '30' });
   const printings = [anubis, anubis4, osiris, ronin];
-  const search = (q: string) => printings.filter((p) => p.name.toLowerCase().startsWith(q.toLowerCase()));
 
   it('entiende los formatos habituales y suma las repetidas', () => {
-    const { items, unknown } = parseDeckList('3 Anubis\n2x Osiris\nOsiris x1\n\nAnubis\nZeus', printings, search);
+    const { items, unknown } = parseDeckList('3 Anubis\n2x Osiris\nOsiris x1\n\nAnubis\nZeus', printings);
     expect(items).toEqual([
       { printing: anubis, quantity: 4 },
       { printing: osiris, quantity: 3 },
@@ -104,7 +103,7 @@ describe('parseDeckList', () => {
   });
 
   it('no confunde un nombre que empieza con número con la cantidad', () => {
-    expect(parseDeckList('47 Ronin\n2 47 Ronin\n47 Ronin x1', printings, search)).toEqual({
+    expect(parseDeckList('47 Ronin\n2 47 Ronin\n47 Ronin x1', printings)).toEqual({
       items: [{ printing: ronin, quantity: 4 }],
       unknown: [],
     });
@@ -112,6 +111,6 @@ describe('parseDeckList', () => {
 
   it('lee la lista que comparte la app, con la impresión exacta, e ignora los títulos', () => {
     const text = deckText('Faraones', [{ printing: anubis4, quantity: 2 }]);
-    expect(parseDeckList(text, printings, search)).toEqual({ items: [{ printing: anubis4, quantity: 2 }], unknown: [] });
+    expect(parseDeckList(text, printings)).toEqual({ items: [{ printing: anubis4, quantity: 2 }], unknown: [] });
   });
 });
