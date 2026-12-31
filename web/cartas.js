@@ -10,7 +10,7 @@ const PER_PAGE = 60;
 const FILTERS = ['q', 'block', 'saga', 'product', 'type', 'status'];
 const $ = (s) => document.querySelector(s);
 const form = $('#form');
-const state = { catalog: null, files: null, shown: PER_PAGE, card: null, original: null, image: null, saving: false };
+const state = { catalog: null, files: null, shown: PER_PAGE, card: null, original: null, image: null, converting: null, saving: false };
 
 const token = () => localStorage.getItem(TOKEN_KEY);
 const repo = () => createRepo(REPO, token());
@@ -131,6 +131,7 @@ function setBusy(busy, label = 'Guardar') {
 async function openEditor(p) {
   state.card = p;
   state.image = null;
+  state.converting = null;
   state.original = p ?? {};
   $('#file').value = '';
   showError('#form-error');
@@ -189,13 +190,20 @@ async function pickImage() {
   const file = $('#file').files[0];
   if (!file) return;
   showError('#form-error');
+  const converting = toWebp(file);
+  state.converting = converting;
   try {
-    state.image = await toWebp(file);
+    const image = await converting;
+    // Se eligió otra imagen o se abrió otra carta mientras tanto.
+    if (state.converting !== converting) return;
+    state.image = image;
     const img = document.createElement('img');
     img.src = URL.createObjectURL(state.image);
     img.alt = 'Imagen nueva';
     setPreview(img);
   } catch (e) {
+    if (state.converting !== converting) return;
+    state.converting = null;
     $('#file').value = '';
     showError('#form-error', e.message);
   }
@@ -226,6 +234,13 @@ async function save(event) {
   const errors = cardErrors(values);
   if (errors.length) return showError('#form-error', errors.join(' '));
   if (!token()) return openToken();
+  if (state.converting) {
+    setBusy(true, 'Preparando imagen…');
+    const image = await state.converting.catch(() => null);
+    setBusy(false);
+    if (!image) return; // pickImage ya mostró el error.
+    state.image = image;
+  }
   const { card, image, original } = state;
   const changes = card ? changedFields(original, values) : values;
   if (card && !Object.keys(changes).length && !image) return $('#editor').close();
