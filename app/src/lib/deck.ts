@@ -1,4 +1,4 @@
-import { cardKey, type Printing } from './matcher';
+import { cardKey, normalize, type Printing } from './matcher';
 import { printingRef } from './wanted';
 
 export const DECK_SIZE = 50;
@@ -115,8 +115,13 @@ export function parseDeckList(text: string, printings: Printing[]): ParsedList {
     let found: DeckItem | undefined;
     for (const [quantity, rest] of readings) {
       const ref = /^(.+?)\s*\((.+)\)$/.exec(rest);
-      const same = byKey.get(cardKey(ref ? ref[1] : rest)) ?? [];
-      const printing = (ref && same.find((p) => printingRef(p) === ref[2].trim())) || same[0];
+      const name = ref ? ref[1] : rest;
+      const same = byKey.get(cardKey(name)) ?? [];
+      // Mismo nombre escrito igual primero: "X carta texturizada" elige la texturizada.
+      const printing =
+        (ref && same.find((p) => printingRef(p) === ref[2].trim())) ||
+        same.find((p) => normalize(p.name) === normalize(name)) ||
+        same[0];
       if (printing) {
         found = { printing, quantity };
         break;

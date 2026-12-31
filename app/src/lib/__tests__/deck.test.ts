@@ -91,7 +91,8 @@ describe('parseDeckList', () => {
   const anubis4 = card({ name: 'Anubis', editionTitle: 'Leyendas PB 4.0', number: '7' });
   const osiris = card({ name: 'Osiris', number: '20' });
   const ronin = card({ name: '47 Ronin', number: '30' });
-  const printings = [anubis, anubis4, osiris, ronin];
+  const texturizada = card({ name: 'Anubis carta texturizada', number: '12T' });
+  const printings = [anubis, anubis4, osiris, ronin, texturizada];
 
   it('entiende los formatos habituales y suma las repetidas', () => {
     const { items, unknown } = parseDeckList('3 Anubis\n2x Osiris\nOsiris x1\n\nAnubis\nZeus', printings);
@@ -100,6 +101,10 @@ describe('parseDeckList', () => {
       { printing: osiris, quantity: 3 },
     ]);
     expect(unknown).toEqual(['Zeus']);
+  });
+
+  it('con "carta texturizada" elige la texturizada', () => {
+    expect(parseDeckList('2 Anubis carta texturizada', printings).items).toEqual([{ printing: texturizada, quantity: 2 }]);
   });
 
   it('no confunde un nombre que empieza con número con la cantidad', () => {
