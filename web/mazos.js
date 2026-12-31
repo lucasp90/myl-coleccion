@@ -122,6 +122,7 @@ function renderDeck() {
   const missing = deckMissing(status);
   $('#deck-count').textContent = `${count}/${DECK_SIZE}${count ? ` · ${missing ? `faltan ${missing}` : '✓ lo tenés'}` : ''}`;
   $('#stats').textContent = state.deck.name;
+  updatePaste();
   const groups = groupByType(state.items);
   if (!groups.length) {
     $('#cards').innerHTML = '<p class="muted">Agregá cartas buscándolas o pegando una lista.</p>';
