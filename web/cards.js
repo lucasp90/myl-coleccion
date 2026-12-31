@@ -52,7 +52,7 @@ export function editCard(rows, id, changes, imageKey = null) {
 }
 
 /** Los ids de las fuentes no llegan a 1500 millones; el máximo de la columna (int4) es 2147 millones. */
-export const newCardId = (now = Date.now()) => 1_500_000_000 + Math.floor((now - Date.UTC(2026, 0, 1)) / 1000);
+export const newCardId = (random = Math.random) => 1_500_000_000 + Math.floor(random() * 600_000_000);
 
 export function addCard(rows, id, card, imageKey = null) {
   const number = card.number?.trim() ?? '';

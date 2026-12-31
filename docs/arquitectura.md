@@ -25,7 +25,7 @@
 - `printing_id`: id de la impresión (carta en un producto). Es la clave que une Supabase con el catálogo.
   - Productos de api.myl.cl: el id que da la API.
   - Productos agregados desde blog o fandom (`blog_editions.json`): ids de edición desde 1001 y de impresión `edición × 1000 + n` (por ejemplo 1001001).
-  - Cartas agregadas con el gestor: `1500000000 +` segundos desde 2026-01-01; productos, desde 10000.
+  - Cartas agregadas con el gestor: al azar desde 1500000000; productos, desde 10000.
   - Productos que solo están en myl.cl: edición `2000 + id de producto de myl.cl`.
 - `owner`: `auth.users.id` del dueño. Las webs muestran el de la configuración (`ownerId` / `VITE_OWNER_ID`).
 
