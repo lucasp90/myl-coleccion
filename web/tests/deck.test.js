@@ -33,7 +33,8 @@ describe('deckText / parseDeckList', () => {
   const anubis = card({ name: 'Anubis', number: '12' });
   const anubis4 = card({ name: 'Anubis', number: '7', edition: { title: 'Leyendas PB 4.0', block: 'PB' } });
   const cetro = card({ name: 'Cetro de Ra', type: 'Arma', number: '88' });
-  const printings = [anubis, anubis4, cetro];
+  const ronin = card({ name: '47 Ronin', number: '30' });
+  const printings = [anubis, anubis4, cetro, ronin];
 
   it('agrupa por tipo y vuelve a leer la misma impresión', () => {
     const items = [{ p: cetro, quantity: 1 }, { p: anubis4, quantity: 2 }];
@@ -44,6 +45,10 @@ describe('deckText / parseDeckList', () => {
 
   it('entiende "3 Anubis", "Anubis x2" y marca las que no conoce', () => {
     assert.deepEqual(parseDeckList('3 Anubis\nanubis x2\nZeus', printings), { items: [{ p: anubis, quantity: 5 }], unknown: ['Zeus'] });
+  });
+
+  it('no confunde un nombre que empieza con número con la cantidad', () => {
+    assert.deepEqual(parseDeckList('47 Ronin\n2 47 Ronin\n47 Ronin x1', printings), { items: [{ p: ronin, quantity: 4 }], unknown: [] });
   });
 
   it('busca por nombre, primero las que empiezan con el texto', () => {

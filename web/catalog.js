@@ -24,3 +24,38 @@ export async function loadCatalog() {
   }
   return { editions, printings };
 }
+
+/**
+ * Miniatura de la carta: espejo por jsDelivr, después raw de GitHub, después la original. Sin ninguna, queda
+ * un recuadro con `fallbackText`. `img.settled` se resuelve cuando terminó (las exportaciones a imagen lo esperan).
+ */
+export function cardImage(p, fallbackText = `${p.name} #${p.number}`) {
+  const img = document.createElement('img');
+  img.crossOrigin = 'anonymous';
+  let triedRaw = false, fellBack = false;
+  img.settled = new Promise((resolve) => {
+    img.onload = resolve;
+    img.onerror = () => {
+      if (!triedRaw) {
+        triedRaw = true;
+        img.src = p.thumbRaw;
+        return;
+      }
+      // Sin espejo ni imagen usable (las que solo están en myl.cl): queda el nombre.
+      if (fellBack || !p.image) {
+        const noimg = document.createElement('span');
+        noimg.className = 'noimg';
+        noimg.textContent = fallbackText;
+        img.replaceWith(noimg);
+        return resolve();
+      }
+      fellBack = true;
+      // blog.myl.cl no manda CORS: con crossorigin la imagen no carga (y queda fuera del PNG exportado).
+      if (!p.image.startsWith('https://api.myl.cl/')) img.removeAttribute('crossorigin');
+      img.src = p.image;
+    };
+  });
+  img.src = p.thumb;
+  img.alt = p.name;
+  return img;
+}

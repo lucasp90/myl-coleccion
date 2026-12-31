@@ -1,5 +1,5 @@
 import { config } from './config.js';
-import { loadCatalog, norm } from './catalog.js';
+import { cardImage as thumbImage, loadCatalog, norm } from './catalog.js';
 
 const PER_PAGE = 9;
 const $ = (s) => document.querySelector(s);
@@ -105,34 +105,7 @@ function slot(e) {
     d.querySelector('p').textContent = [`${e.p.name} · ${e.p.edition.title} #${e.p.number} · x${e.quantity}`, price(e)].filter(Boolean).join(' · ');
     d.showModal();
   };
-  const img = div.querySelector('img');
-  img.crossOrigin = 'anonymous';
-  let triedRaw = false, fellBack = false;
-  // Se resuelve cuando la imagen final (espejo u original) cargó o falló: exportPng espera esto.
-  img.settled = new Promise((resolve) => {
-    img.onload = resolve;
-    img.onerror = () => {
-      if (!triedRaw) {
-        triedRaw = true;
-        img.src = e.p.thumbRaw;
-        return;
-      }
-      // Sin espejo ni imagen usable (las que solo están en myl.cl): queda el nombre.
-      if (fellBack || !e.p.image) {
-        const noimg = document.createElement('span');
-        noimg.className = 'noimg';
-        noimg.textContent = `${e.p.name} #${e.p.number}`;
-        img.replaceWith(noimg);
-        return resolve();
-      }
-      fellBack = true;
-      // blog.myl.cl no manda CORS: con crossorigin la imagen no carga (y queda fuera del PNG exportado).
-      if (!e.p.image.startsWith('https://api.myl.cl/')) img.removeAttribute('crossorigin');
-      img.src = e.p.image;
-    };
-  });
-  img.src = e.p.thumb;
-  img.alt = e.p.name;
+  div.querySelector('img').replaceWith(thumbImage(e.p));
   return div;
 }
 
