@@ -101,19 +101,27 @@ export function parseDeckList(text: string, printings: Printing[], search: (q: s
   for (const raw of text.split(/\r?\n/)) {
     const line = raw.replace(/^[\s•·*\-–]+/, '').trim();
     if (!line || /^\*.*\*/.test(raw.trim()) || /\(\d+\)$/.test(line)) continue;
-    let quantity = 1;
-    let rest = line;
+    // "47 Ronin" es una carta: primero se prueba la línea entera, después con la cantidad adelante o atrás.
     const lead = /^(\d+)\s*x?\s+(.+)$/i.exec(line);
     const trail = /^(.+?)\s+x\s*(\d+)$/i.exec(line);
-    if (lead) [quantity, rest] = [Number(lead[1]), lead[2]];
-    else if (trail) [quantity, rest] = [Number(trail[2]), trail[1]];
-    const ref = /^(.+?)\s*\((.+)\)$/.exec(rest);
-    const name = (ref ? ref[1] : rest).trim();
-    const printing = (ref && byRef(printings, name, ref[2])) || byName(search, name);
-    if (!printing || quantity <= 0) {
+    const readings: [number, string][] = [[1, line]];
+    if (lead) readings.push([Number(lead[1]), lead[2]]);
+    if (trail) readings.push([Number(trail[2]), trail[1]]);
+    let found: DeckItem | undefined;
+    for (const [quantity, rest] of readings) {
+      const ref = /^(.+?)\s*\((.+)\)$/.exec(rest);
+      const name = (ref ? ref[1] : rest).trim();
+      const printing = (ref && byRef(printings, name, ref[2])) || byName(search, name);
+      if (printing) {
+        found = { printing, quantity };
+        break;
+      }
+    }
+    if (!found || found.quantity <= 0) {
       unknown.push(raw.trim());
       continue;
     }
+    const { printing, quantity } = found;
     const prev = totals.get(printing.id);
     totals.set(printing.id, { printing, quantity: (prev?.quantity ?? 0) + quantity });
   }

@@ -90,7 +90,8 @@ describe('parseDeckList', () => {
   const anubis = card({ name: 'Anubis', number: '12' });
   const anubis4 = card({ name: 'Anubis', editionTitle: 'Leyendas PB 4.0', number: '7' });
   const osiris = card({ name: 'Osiris', number: '20' });
-  const printings = [anubis, anubis4, osiris];
+  const ronin = card({ name: '47 Ronin', number: '30' });
+  const printings = [anubis, anubis4, osiris, ronin];
   const search = (q: string) => printings.filter((p) => p.name.toLowerCase().startsWith(q.toLowerCase()));
 
   it('entiende los formatos habituales y suma las repetidas', () => {
@@ -100,6 +101,13 @@ describe('parseDeckList', () => {
       { printing: osiris, quantity: 3 },
     ]);
     expect(unknown).toEqual(['Zeus']);
+  });
+
+  it('no confunde un nombre que empieza con número con la cantidad', () => {
+    expect(parseDeckList('47 Ronin\n2 47 Ronin\n47 Ronin x1', printings, search)).toEqual({
+      items: [{ printing: ronin, quantity: 4 }],
+      unknown: [],
+    });
   });
 
   it('lee la lista que comparte la app, con la impresión exacta, e ignora los títulos', () => {
