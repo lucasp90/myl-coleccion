@@ -292,3 +292,56 @@ export async function completeTrade(id: number) {
   const { error } = await supabase.rpc('complete_trade', { p_id: id });
   if (error) throw error;
 }
+
+export type DeckCard = { printing_id: number; quantity: number };
+export type Deck = { id: number; name: string; updated_at: string; deck_cards: DeckCard[] };
+
+export async function fetchDecks(): Promise<Deck[]> {
+  const { data, error } = await supabase
+    .from('decks')
+    .select('id, name, updated_at, deck_cards(printing_id, quantity)')
+    .eq('owner', await ownerId())
+    .order('updated_at', { ascending: false });
+  if (error) throw error;
+  return data ?? [];
+}
+
+export async function fetchDeck(id: number): Promise<Deck> {
+  const { data, error } = await supabase
+    .from('decks')
+    .select('id, name, updated_at, deck_cards(printing_id, quantity)')
+    .eq('id', id)
+    .single();
+  if (error) throw error;
+  return data;
+}
+
+export async function createDeck(name: string): Promise<number> {
+  const { data, error } = await supabase.from('decks').insert({ name }).select('id').single();
+  if (error) throw error;
+  return data.id;
+}
+
+export async function renameDeck(id: number, name: string) {
+  const { error } = await supabase.from('decks').update({ name, updated_at: new Date().toISOString() }).eq('id', id);
+  if (error) throw error;
+}
+
+export async function deleteDeck(id: number) {
+  const { error } = await supabase.from('decks').delete().eq('id', id);
+  if (error) throw error;
+}
+
+/** Deja cada impresión con esa cantidad en el mazo; con 0 la saca. No toca la colección. */
+export async function setDeckCards(deckId: number, cards: DeckCard[]) {
+  const keep = cards.filter((c) => c.quantity > 0).map((c) => ({ deck_id: deckId, ...c }));
+  const drop = cards.filter((c) => c.quantity <= 0).map((c) => c.printing_id);
+  if (keep.length) {
+    const { error } = await supabase.from('deck_cards').upsert(keep, { onConflict: 'deck_id,printing_id' });
+    if (error) throw error;
+  }
+  if (drop.length) {
+    const { error } = await supabase.from('deck_cards').delete().eq('deck_id', deckId).in('printing_id', drop);
+    if (error) throw error;
+  }
+}

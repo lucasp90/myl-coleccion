@@ -7,17 +7,25 @@ import { colors } from '../lib/theme';
 import { wantedCopies, wantedText, type WantedItem } from '../lib/wanted';
 import { CardGrid } from './CardGrid';
 
-type Props = { items: WantedItem[]; onClose: () => void };
+type Props = {
+  items: WantedItem[];
+  onClose: () => void;
+  heading?: string;
+  defaultTitle?: string;
+  /** Texto a enviar con el título elegido; por defecto, la lista de buscadas. */
+  text?: (title: string) => string;
+  footer?: string;
+};
 
-/** Comparte una selección de cartas buscadas como texto o como imagen con la grilla de miniaturas. */
-export function WantedShare({ items, onClose }: Props) {
+/** Comparte cartas (buscadas, un mazo) como texto o como imagen con la grilla de miniaturas. */
+export function WantedShare({ items, onClose, heading = 'Compartir buscadas', defaultTitle = 'Busco', text, footer }: Props) {
   const insets = useSafeAreaInsets();
-  const [title, setTitle] = useState('Busco');
+  const [title, setTitle] = useState(defaultTitle);
   const [settled, setSettled] = useState<Set<number>>(new Set());
   const [sharing, setSharing] = useState(false);
   const imageRef = useRef<ComponentRef<typeof View>>(null);
 
-  const name = title.trim() || 'Busco';
+  const name = title.trim() || defaultTitle;
   const copies = wantedCopies(items);
   const loading = items.some((i) => !settled.has(i.printing.id));
 
@@ -42,7 +50,7 @@ export function WantedShare({ items, onClose }: Props) {
         <Pressable style={StyleSheet.absoluteFill} onPress={onClose} />
         <View style={[styles.sheet, { marginTop: insets.top + 24, paddingBottom: insets.bottom + 12 }]}>
           <View style={styles.top}>
-            <Text style={styles.title}>Compartir buscadas</Text>
+            <Text style={styles.title}>{heading}</Text>
             <Pressable onPress={onClose} hitSlop={8}>
               <Text style={styles.link}>Cerrar</Text>
             </Pressable>
@@ -60,12 +68,12 @@ export function WantedShare({ items, onClose }: Props) {
               <Text style={styles.imageTitle}>{name}</Text>
               <CardGrid items={items.map((i) => ({ printing: i.printing, count: i.quantity }))} onSettled={markSettled} />
               <Text style={styles.imageFooter}>
-                {copies} {copies === 1 ? 'carta' : 'cartas'}
+                {footer ?? `${copies} ${copies === 1 ? 'carta' : 'cartas'}`}
               </Text>
             </View>
           </ScrollView>
           <View style={styles.actions}>
-            <Pressable onPress={() => Share.share({ message: wantedText(name, items) })} style={[styles.button, styles.secondary]}>
+            <Pressable onPress={() => Share.share({ message: text ? text(name) : wantedText(name, items) })} style={[styles.button, styles.secondary]}>
               <Text style={styles.secondaryTxt}>Enviar texto</Text>
             </Pressable>
             <Pressable
