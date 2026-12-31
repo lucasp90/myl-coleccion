@@ -159,7 +159,10 @@ export class Matcher {
 
   constructor(catalog: CompactCatalog) {
     const editions = new Map(catalog.editions.map(([id, title, , , block]) => [id, { title, block }]));
-    catalog.editions.forEach(([id, , count, printed]) => this.editionCount.set(id, printed ?? count));
+    // Sin total impreso se usa la cantidad de cartas; ocultar una no cambia lo que dice el pie de las demás.
+    const hiddenCount = new Map<number, number>();
+    for (const [, edition] of catalog.hidden ?? []) hiddenCount.set(edition, (hiddenCount.get(edition) ?? 0) + 1);
+    catalog.editions.forEach(([id, , count, printed]) => this.editionCount.set(id, printed ?? count + (hiddenCount.get(id) ?? 0)));
     for (const [id, total] of Object.entries(catalog.totals ?? {})) this.totals.set(Number(id), total);
     const sagas = new Map<number, string>();
     for (const [saga, ids] of Object.entries(catalog.sagas ?? {})) for (const id of ids) sagas.set(id, saga);
