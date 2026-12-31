@@ -1,0 +1,20 @@
+name: Migraciones
+
+on:
+  pull_request:
+    paths: ['supabase/**', '.github/workflows/migrations.yml']
+  push:
+    branches: [main]
+    paths: ['supabase/**', '.github/workflows/migrations.yml']
+
+jobs:
+  # Levanta un Postgres de Supabase vacío en el runner y aplica todas las migraciones en orden.
+  # Producción las aplica la integración de GitHub de Supabase al mergear a main.
+  migrations:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: supabase/setup-cli@v1
+        with:
+          version: latest
+      - run: supabase db start

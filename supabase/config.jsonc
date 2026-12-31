@@ -1,0 +1,5 @@
+{
+  // Solo para el CLI (supabase db start en el CI). La integración de GitHub no aplica esta config a producción.
+  "project_id": "myl-coleccion",
+  "db": { "major_version": 17 }
+}
