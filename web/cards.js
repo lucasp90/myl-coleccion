@@ -58,10 +58,8 @@ export function addCard(rows, id, card, imageKey = null) {
   const number = card.number?.trim() ?? '';
   const repeated = rows.find((c) => !c.hidden && number && c.number === number && norm(c.name) === norm(card.name));
   if (repeated) throw new Error(`${repeated.name} #${number} ya está en ese producto.`);
-  const next = { ...card, id, number, image: '' };
-  if (imageKey) next.key = imageKey;
-  else if (!number || rows.some((c) => fileOf(c) === number)) next.key = `p${id}`;
-  return [...rows, tidyCard(next)];
+  // Nunca el número: ese archivo puede ser de otra carta, o haber quedado de una imagen reemplazada.
+  return [...rows, tidyCard({ ...card, id, number, image: '', key: imageKey ?? `p${id}` })];
 }
 
 export function addProduct(products, { title, block }) {

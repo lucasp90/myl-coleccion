@@ -38,10 +38,9 @@ describe('editCard', () => {
 });
 
 describe('addCard', () => {
-  it('no comparte archivo con otra carta del producto', () => {
-    assert.equal('key' in addCard([ramses], 7, { name: 'Anubis', number: '3' }).at(-1), false);
-    assert.equal(addCard([ramses], 7, { name: 'Anubis', number: '1' }).at(-1).key, 'p7');
-    assert.equal(addCard([ramses], 7, { name: 'Anubis', number: '' }).at(-1).key, 'p7');
+  it('usa un archivo de imagen propio, no el del número', () => {
+    assert.equal(addCard([ramses], 7, { name: 'Anubis', number: '3' }).at(-1).key, 'p7');
+    assert.equal(addCard([ramses], 7, { name: 'Anubis', number: '3' }, 'u7-x').at(-1).key, 'u7-x');
   });
 
   it('rechaza la misma carta con el mismo número', () => assert.throws(() => addCard([isis], 7, { name: 'ísis', number: '2' }), /ya está/));
