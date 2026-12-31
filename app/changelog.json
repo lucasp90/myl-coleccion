@@ -1,5 +1,13 @@
 [
   {
+    "version": "0.29.0",
+    "date": "2026-12-31",
+    "changes": [
+      "Deseados: mantené apretada una carta para elegir varias y compartirlas.",
+      "Las buscadas elegidas se envían como texto o como imagen con las miniaturas."
+    ]
+  },
+  {
     "version": "0.28.0",
     "date": "2026-12-30",
     "changes": [
