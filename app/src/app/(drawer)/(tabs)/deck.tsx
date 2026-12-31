@@ -40,6 +40,10 @@ export default function DeckScreen() {
   const [sheet, setSheet] = useState<Sheet | null>(null);
   /** Mazo mostrado: al abrir otro, no se ve el anterior mientras carga. */
   const loaded = useRef<number | null>(null);
+  /** El mazo de `id` ya cargó: antes no se puede agregar, porque se pisarían las cantidades guardadas. */
+  const [ready, setReady] = useState(false);
+  /** Guardados de a uno, en orden: el último cambio es el que queda. */
+  const queue = useRef<Promise<unknown>>(Promise.resolve());
 
   const back = useCallback(() => router.navigate('/decks'), []);
 
@@ -76,6 +80,7 @@ export default function DeckScreen() {
       update([]);
       setName('');
       setDraft('');
+      setReady(false);
     }
     setLoading(true);
     try {
@@ -92,6 +97,7 @@ export default function DeckScreen() {
           .map((r) => ({ printing: getPrinting(r.printing_id), quantity: r.quantity, for_trade: r.for_trade }))
           .filter((r): r is OwnedRow => Boolean(r.printing)),
       );
+      setReady(true);
     } catch (e) {
       Alert.alert('No se pudo cargar el mazo', (e as Error).message);
     } finally {
@@ -132,11 +138,15 @@ export default function DeckScreen() {
         else byId.delete(c.printing.id);
       }
       update([...byId.values()]);
-      try {
-        await setDeckCards(
+      const save = queue.current.then(() =>
+        setDeckCards(
           id,
           changes.map((c) => ({ printing_id: c.printing.id, quantity: c.quantity })),
-        );
+        ),
+      );
+      queue.current = save.catch(() => {});
+      try {
+        await save;
       } catch (e) {
         update(previous);
         throw e;
@@ -243,9 +253,9 @@ export default function DeckScreen() {
             </Text>
             <Text style={styles.hint}>Cuentan las copias de cualquier versión del mismo bloque que no ofrecés.</Text>
             <View style={styles.actions}>
-              <Action icon="search" label="Buscar" onPress={() => setSheet('search')} />
-              <Action icon="scan" label="Escanear" onPress={() => setSheet('scan')} />
-              <Action icon="clipboard-outline" label="Pegar" onPress={() => setSheet('paste')} />
+              <Action icon="search" label="Buscar" onPress={() => setSheet('search')} disabled={!ready} />
+              <Action icon="scan" label="Escanear" onPress={() => setSheet('scan')} disabled={!ready} />
+              <Action icon="clipboard-outline" label="Pegar" onPress={() => setSheet('paste')} disabled={!ready} />
               <Action icon="share-social-outline" label="Compartir" onPress={() => setSheet('share')} disabled={!count} />
             </View>
           </View>
