@@ -69,6 +69,15 @@ export function deckText(name, items) {
   return lines.join('\n');
 }
 
+const looseRef = (ref) => normalize(ref).replace(/\b0+(\d)/g, '$1');
+
+/** La impresión de la referencia "Edición #N", sin importar mayúsculas ni ceros; si no, alguna de esa edición. */
+function byRef(same, ref) {
+  const want = looseRef(ref);
+  return same.find((x) => looseRef(printingRef(x)) === want)
+    || same.find((x) => want.startsWith(normalize(x.edition.title)));
+}
+
 /** Impresiones cuyo nombre empieza con o contiene el texto, primero las que empiezan. */
 export function searchPrintings(printings, query, limit = 40) {
   const q = normalize(query);
@@ -110,7 +119,7 @@ export function parseDeckList(text, printings) {
       const name = ref ? ref[1] : rest;
       const same = byKey.get(cardKey(name)) ?? [];
       // Mismo nombre escrito igual primero: "X carta texturizada" elige la texturizada.
-      const p = (ref && same.find((x) => printingRef(x) === ref[2].trim()))
+      const p = (ref && byRef(same, ref[2]))
         || same.find((x) => normalize(x.name) === normalize(name)) || same[0];
       if (p) {
         found = { p, quantity };

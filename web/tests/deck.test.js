@@ -52,6 +52,13 @@ describe('deckText / parseDeckList', () => {
     assert.deepEqual(parseDeckList('47 Ronin\n2 47 Ronin\n47 Ronin x1', printings), { items: [{ p: ronin, quantity: 4 }], unknown: [] });
   });
 
+  it('respeta la edición pegada aunque cambien mayúsculas o ceros', () => {
+    const reto = card({ name: 'Anubis', number: '067', edition: { title: 'El Reto', block: 'PE' } });
+    const list = [anubis, reto];
+    assert.deepEqual(parseDeckList('Anubis (el reto #67)', list).items, [{ p: reto, quantity: 1 }]);
+    assert.deepEqual(parseDeckList('Anubis (El Reto #999)', list).items, [{ p: reto, quantity: 1 }]);
+  });
+
   it('con "carta texturizada" elige la texturizada', () => {
     assert.deepEqual(parseDeckList('2 Anubis carta texturizada', printings).items, [{ p: texturizada, quantity: 2 }]);
   });
