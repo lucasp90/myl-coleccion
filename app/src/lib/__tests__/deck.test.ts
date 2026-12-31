@@ -103,6 +103,13 @@ describe('parseDeckList', () => {
     expect(unknown).toEqual(['Zeus']);
   });
 
+  it('respeta la edición pegada aunque cambien mayúsculas o ceros', () => {
+    const reto = card({ name: 'Anubis', number: '067', editionTitle: 'El Reto', block: 'PE' });
+    const list = [anubis, reto];
+    expect(parseDeckList('Anubis (el reto #67)', list).items).toEqual([{ printing: reto, quantity: 1 }]);
+    expect(parseDeckList('Anubis (El Reto #999)', list).items).toEqual([{ printing: reto, quantity: 1 }]);
+  });
+
   it('con "carta texturizada" elige la texturizada', () => {
     expect(parseDeckList('2 Anubis carta texturizada', printings).items).toEqual([{ printing: texturizada, quantity: 2 }]);
   });

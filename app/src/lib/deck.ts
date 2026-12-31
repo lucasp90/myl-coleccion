@@ -119,7 +119,7 @@ export function parseDeckList(text: string, printings: Printing[]): ParsedList {
       const same = byKey.get(cardKey(name)) ?? [];
       // Mismo nombre escrito igual primero: "X carta texturizada" elige la texturizada.
       const printing =
-        (ref && same.find((p) => printingRef(p) === ref[2].trim())) ||
+        (ref && byRef(same, ref[2])) ||
         same.find((p) => normalize(p.name) === normalize(name)) ||
         same[0];
       if (printing) {
@@ -136,4 +136,15 @@ export function parseDeckList(text: string, printings: Printing[]): ParsedList {
     totals.set(printing.id, { printing, quantity: (prev?.quantity ?? 0) + quantity });
   }
   return { items: [...totals.values()], unknown };
+}
+
+const looseRef = (ref: string) => normalize(ref).replace(/\b0+(\d)/g, '$1');
+
+/** La impresión de la referencia "Edición #N", sin importar mayúsculas ni ceros; si no, alguna de esa edición. */
+function byRef(same: Printing[], ref: string) {
+  const want = looseRef(ref);
+  return (
+    same.find((p) => looseRef(printingRef(p)) === want) ||
+    same.find((p) => want.startsWith(normalize(p.editionTitle)))
+  );
 }
