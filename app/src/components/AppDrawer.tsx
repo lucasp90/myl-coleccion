@@ -17,6 +17,7 @@ const SCREENS: { href: Href & string; label: string; icon: Icon }[] = [
   { href: '/collection', label: 'Mi colección', icon: 'albums' },
   { href: '/wishlist', label: 'Deseados', icon: 'heart' },
   { href: '/deals', label: 'Tratos', icon: 'swap-horizontal' },
+  { href: '/decks', label: 'Mazos', icon: 'layers' },
 ];
 
 export function AppDrawer({ navigation }: DrawerContentComponentProps) {

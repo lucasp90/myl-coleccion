@@ -1,0 +1,359 @@
+import Ionicons from '@expo/vector-icons/Ionicons';
+import { router, useFocusEffect, useLocalSearchParams, useNavigation } from 'expo-router';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { Alert, BackHandler, Pressable, RefreshControl, SectionList, StyleSheet, Text, TextInput, View } from 'react-native';
+
+import { CardPicker, type PickerOption } from '../../../components/CardPicker';
+import { CardRow, Stepper } from '../../../components/CardRow';
+import { DeckPaste } from '../../../components/DeckPaste';
+import { DeckScanner } from '../../../components/DeckScanner';
+import { WantedShare } from '../../../components/WantedShare';
+import { getMatcher, getPrinting } from '../../../lib/catalog';
+import {
+  DECK_SIZE,
+  deckCount,
+  deckKey,
+  deckMissing,
+  deckStatus,
+  deckText,
+  groupByType,
+  statusLabel,
+  type DeckItem,
+  type OwnedRow,
+} from '../../../lib/deck';
+import type { Printing } from '../../../lib/matcher';
+import { deleteDeck, fetchCollection, fetchDeck, renameDeck, setDeckCards } from '../../../lib/supabase';
+import { colors } from '../../../lib/theme';
+
+type Sheet = 'search' | 'scan' | 'paste' | 'share';
+
+export default function DeckScreen() {
+  const { id: idParam } = useLocalSearchParams<{ id: string }>();
+  const id = Number(idParam);
+  const navigation = useNavigation();
+  const [name, setName] = useState('');
+  const [draft, setDraft] = useState('');
+  const [items, setItems] = useState<DeckItem[]>([]);
+  const itemsRef = useRef<DeckItem[]>([]);
+  const [owned, setOwned] = useState<OwnedRow[]>([]);
+  const [loading, setLoading] = useState(false);
+  const [sheet, setSheet] = useState<Sheet | null>(null);
+  /** Mazo mostrado: al abrir otro, no se ve el anterior mientras carga. */
+  const loaded = useRef<number | null>(null);
+
+  const back = useCallback(() => router.navigate('/decks'), []);
+
+  useEffect(() => {
+    navigation.setOptions({
+      title: name || 'Mazo',
+      headerLeft: () => (
+        <Pressable onPress={back} hitSlop={8} style={styles.back}>
+          <Ionicons name="arrow-back" size={24} color={colors.text} />
+        </Pressable>
+      ),
+    });
+  }, [navigation, name, back]);
+
+  useFocusEffect(
+    useCallback(() => {
+      const sub = BackHandler.addEventListener('hardwareBackPress', () => {
+        back();
+        return true;
+      });
+      return () => sub.remove();
+    }, [back]),
+  );
+
+  const update = useCallback((next: DeckItem[]) => {
+    itemsRef.current = next;
+    setItems(next);
+  }, []);
+
+  const load = useCallback(async () => {
+    if (!id) return;
+    if (loaded.current !== id) {
+      loaded.current = id;
+      update([]);
+      setName('');
+      setDraft('');
+    }
+    setLoading(true);
+    try {
+      const [deck, collection] = await Promise.all([fetchDeck(id), fetchCollection()]);
+      setName(deck.name);
+      setDraft(deck.name);
+      update(
+        deck.deck_cards
+          .map((c) => ({ printing: getPrinting(c.printing_id), quantity: c.quantity }))
+          .filter((i): i is DeckItem => Boolean(i.printing)),
+      );
+      setOwned(
+        collection
+          .map((r) => ({ printing: getPrinting(r.printing_id), quantity: r.quantity, for_trade: r.for_trade }))
+          .filter((r): r is OwnedRow => Boolean(r.printing)),
+      );
+    } catch (e) {
+      Alert.alert('No se pudo cargar el mazo', (e as Error).message);
+    } finally {
+      setLoading(false);
+    }
+  }, [id, update]);
+
+  useFocusEffect(
+    useCallback(() => {
+      load();
+    }, [load]),
+  );
+
+  const count = deckCount(items);
+  const status = useMemo(() => deckStatus(items, owned), [items, owned]);
+  const missing = deckMissing(status);
+  const sections = useMemo(
+    () => groupByType(items).map((g) => ({ title: `${g.type} (${g.count})`, data: g.items })),
+    [items],
+  );
+  /** Copias sin ofrecer de cada carta, para el buscador. */
+  const haveByKey = useMemo(() => {
+    const map = new Map<string, number>();
+    for (const r of owned) {
+      const key = deckKey(r.printing);
+      map.set(key, (map.get(key) ?? 0) + Math.max(0, r.quantity - r.for_trade));
+    }
+    return map;
+  }, [owned]);
+
+  /** Deja esas impresiones con esas cantidades (0 = sacar). */
+  const apply = useCallback(
+    async (changes: DeckItem[]) => {
+      const previous = itemsRef.current;
+      const byId = new Map(previous.map((i) => [i.printing.id, i]));
+      for (const c of changes) {
+        if (c.quantity > 0) byId.set(c.printing.id, c);
+        else byId.delete(c.printing.id);
+      }
+      update([...byId.values()]);
+      try {
+        await setDeckCards(
+          id,
+          changes.map((c) => ({ printing_id: c.printing.id, quantity: c.quantity })),
+        );
+      } catch (e) {
+        update(previous);
+        throw e;
+      }
+    },
+    [id, update],
+  );
+
+  const addCopies = useCallback(
+    async (list: DeckItem[]) => {
+      const current = itemsRef.current;
+      const room = DECK_SIZE - deckCount(current);
+      if (deckCount(list) > room) {
+        throw new Error(room ? `Solo entran ${room} cartas más (máximo ${DECK_SIZE}).` : `El mazo ya tiene ${DECK_SIZE} cartas.`);
+      }
+      const have = new Map(current.map((i) => [i.printing.id, i.quantity]));
+      await apply(list.map((i) => ({ printing: i.printing, quantity: (have.get(i.printing.id) ?? 0) + i.quantity })));
+    },
+    [apply],
+  );
+
+  function changeQty(printing: Printing, quantity: number) {
+    const current = itemsRef.current.find((i) => i.printing.id === printing.id)?.quantity ?? 0;
+    if (quantity > current && count >= DECK_SIZE) {
+      Alert.alert('Mazo completo', `El mazo ya tiene ${DECK_SIZE} cartas.`);
+      return;
+    }
+    apply([{ printing, quantity }]).catch((e) => Alert.alert('No se pudo actualizar', (e as Error).message));
+  }
+
+  const search = useCallback(
+    (query: string): PickerOption[] =>
+      query.trim().length < 2
+        ? []
+        : getMatcher()
+            .search(query, 60)
+            .map((p) => {
+              const have = haveByKey.get(deckKey(p)) ?? 0;
+              return { printing: p, subtitle: have ? `Tenés ${have} sin ofrecer` : 'No la tenés' };
+            }),
+    [haveByKey],
+  );
+
+  async function rename() {
+    const next = draft.trim();
+    if (!next || next === name) return setDraft(name);
+    try {
+      await renameDeck(id, next);
+      setName(next);
+    } catch (e) {
+      setDraft(name);
+      Alert.alert('No se pudo cambiar el nombre', (e as Error).message);
+    }
+  }
+
+  function remove() {
+    Alert.alert('Borrar mazo', `¿Borrar "${name}"? Tu colección no cambia.`, [
+      { text: 'Cancelar', style: 'cancel' },
+      {
+        text: 'Borrar',
+        style: 'destructive',
+        onPress: async () => {
+          try {
+            await deleteDeck(id);
+            back();
+          } catch (e) {
+            Alert.alert('No se pudo borrar', (e as Error).message);
+          }
+        },
+      },
+    ]);
+  }
+
+  const ordered = sections.flatMap((s) => s.data);
+
+  return (
+    <View style={styles.container}>
+      <SectionList
+        sections={sections}
+        keyExtractor={(i) => String(i.printing.id)}
+        contentContainerStyle={{ gap: 6, paddingBottom: 24 }}
+        stickySectionHeadersEnabled={false}
+        refreshControl={<RefreshControl refreshing={loading} onRefresh={load} tintColor={colors.accent} />}
+        ListHeaderComponent={
+          <View style={styles.header}>
+            <TextInput
+              style={styles.input}
+              value={draft}
+              onChangeText={setDraft}
+              onEndEditing={rename}
+              placeholder="Nombre del mazo"
+              placeholderTextColor={colors.muted}
+            />
+            <Text style={styles.summary}>
+              <Text style={[styles.count, count === DECK_SIZE && { color: colors.ok }]}>
+                {count}/{DECK_SIZE}
+              </Text>
+              {count ? (
+                <Text style={{ color: missing ? colors.danger : colors.ok }}>
+                  {'  ·  '}
+                  {missing ? `${missing === 1 ? 'Falta 1 carta' : `Faltan ${missing} cartas`}` : '✓ Tenés todas'}
+                </Text>
+              ) : null}
+            </Text>
+            <Text style={styles.hint}>Cuentan las copias de cualquier versión del mismo bloque que no ofrecés.</Text>
+            <View style={styles.actions}>
+              <Action icon="search" label="Buscar" onPress={() => setSheet('search')} />
+              <Action icon="scan" label="Escanear" onPress={() => setSheet('scan')} />
+              <Action icon="clipboard-outline" label="Pegar" onPress={() => setSheet('paste')} />
+              <Action icon="share-social-outline" label="Compartir" onPress={() => setSheet('share')} disabled={!count} />
+            </View>
+          </View>
+        }
+        renderSectionHeader={({ section }) => <Text style={styles.section}>{section.title}</Text>}
+        renderItem={({ item }) => {
+          const s = status.get(deckKey(item.printing));
+          return (
+            <CardRow
+              printing={item.printing}
+              subtitle={s ? statusLabel(s) : undefined}
+              danger={Boolean(s?.missing)}
+              right={<Stepper value={item.quantity} onChange={(q) => changeQty(item.printing, q)} />}
+            />
+          );
+        }}
+        ListEmptyComponent={
+          loading ? undefined : <Text style={styles.empty}>Agregá cartas buscando, escaneando o pegando una lista.</Text>
+        }
+        ListFooterComponent={
+          id ? (
+            <Pressable onPress={remove} style={styles.delete} hitSlop={8}>
+              <Text style={styles.deleteTxt}>Borrar mazo</Text>
+            </Pressable>
+          ) : undefined
+        }
+      />
+      {sheet === 'search' ? (
+        <CardPicker
+          title={`Agregar a ${name || 'el mazo'}`}
+          placeholder="Nombre, producto o número"
+          search={search}
+          onPick={(printing, quantity) => addCopies([{ printing, quantity }])}
+          onClose={() => setSheet(null)}
+        />
+      ) : null}
+      {sheet === 'scan' ? (
+        <DeckScanner
+          title={`${name || 'Mazo'} · ${count}/${DECK_SIZE}`}
+          onAdd={(printing) => addCopies([{ printing, quantity: 1 }])}
+          onClose={() => setSheet(null)}
+        />
+      ) : null}
+      {sheet === 'paste' ? <DeckPaste current={count} onAdd={addCopies} onClose={() => setSheet(null)} /> : null}
+      {sheet === 'share' && count ? (
+        <WantedShare
+          items={ordered}
+          heading="Compartir mazo"
+          defaultTitle={name || 'Mazo'}
+          text={(title) => deckText(title, items)}
+          footer={`${count}/${DECK_SIZE} cartas`}
+          onClose={() => setSheet(null)}
+        />
+      ) : null}
+    </View>
+  );
+}
+
+function Action({
+  icon,
+  label,
+  onPress,
+  disabled,
+}: {
+  icon: React.ComponentProps<typeof Ionicons>['name'];
+  label: string;
+  onPress: () => void;
+  disabled?: boolean;
+}) {
+  return (
+    <Pressable onPress={onPress} disabled={disabled} style={[styles.action, disabled && { opacity: 0.4 }]}>
+      <Ionicons name={icon} size={22} color={colors.accent} />
+      <Text style={styles.actionTxt}>{label}</Text>
+    </Pressable>
+  );
+}
+
+const styles = StyleSheet.create({
+  container: { flex: 1, padding: 8, backgroundColor: colors.bg },
+  back: { paddingHorizontal: 16 },
+  header: { gap: 8, marginBottom: 4 },
+  input: {
+    backgroundColor: colors.card,
+    color: colors.text,
+    borderRadius: 10,
+    borderWidth: 1,
+    borderColor: colors.border,
+    padding: 12,
+    fontSize: 18,
+    fontWeight: '700',
+  },
+  summary: { color: colors.text, fontSize: 16, textAlign: 'center' },
+  count: { color: colors.text, fontWeight: '700', fontVariant: ['tabular-nums'] },
+  hint: { color: colors.muted, fontSize: 12, textAlign: 'center' },
+  actions: { flexDirection: 'row', gap: 6 },
+  action: {
+    flex: 1,
+    alignItems: 'center',
+    gap: 2,
+    paddingVertical: 8,
+    borderRadius: 10,
+    borderWidth: 1,
+    borderColor: colors.border,
+    backgroundColor: colors.card,
+  },
+  actionTxt: { color: colors.text, fontSize: 12 },
+  section: { color: colors.accent, fontSize: 15, fontWeight: '700', marginTop: 8 },
+  empty: { color: colors.muted, textAlign: 'center', marginTop: 24, paddingHorizontal: 24 },
+  delete: { alignSelf: 'center', marginTop: 24, padding: 8 },
+  deleteTxt: { color: colors.danger, fontSize: 15 },
+});

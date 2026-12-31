@@ -1,5 +1,15 @@
 [
   {
+    "version": "0.30.0",
+    "date": "2027-01-01",
+    "changes": [
+      "Mazos: nueva sección en el menú para armar listas de hasta 50 cartas.",
+      "Cargá cartas buscando, escaneando o pegando una lista como \"3 Anubis\".",
+      "Cada carta muestra si tenés las copias, de cualquier versión del mismo bloque, sin contar las que ofrecés.",
+      "Compartí el mazo como texto o como imagen con las miniaturas."
+    ]
+  },
+  {
     "version": "0.29.0",
     "date": "2026-12-31",
     "changes": [

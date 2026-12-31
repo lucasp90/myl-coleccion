@@ -30,10 +30,12 @@ src/app/
     collection.tsx          Mi colección   (href: null: fuera de la barra)
     wishlist.tsx            Deseados       (href: null)
     deals.tsx               Tratos         (href: null)
+    decks.tsx               Mazos          (href: null)
+    deck.tsx                Un mazo, ?id=  (href: null; atrás vuelve a Mazos)
 ```
 
 - **Pestañas:** Inicio, Cargar y Buscar.
-- **Menú lateral (☰ o deslizando desde el borde):** Mi colección, Deseados, Tratos, Novedades, Carpeta web (`EXPO_PUBLIC_WEB_URL`), Cerrar sesión, email y versión.
+- **Menú lateral (☰ o deslizando desde el borde):** Mi colección, Deseados, Tratos, Mazos, Novedades, Carpeta web (`EXPO_PUBLIC_WEB_URL`), Cerrar sesión, email y versión.
 - Mi colección, Deseados y Tratos son pestañas ocultas, así la barra inferior sigue visible en ellas. Inicio también lleva a las tres.
 
 ## Pantallas
@@ -45,6 +47,8 @@ src/app/
 | Buscar | Búsqueda por nombre, producto o número; suma a pendientes. |
 | Mi colección | Filtro por texto y **Sin precio**, detalle de cada carta (`CardDetail`: copias, ofrecidas, precio, notas, link a Tradeck), cambiar de impresión (`PrintingPicker` + `change_printing`), **Ofrecer todas / filtradas**, selección múltiple para poner precio (`PriceDialog`), **Lote** y **Compartir**. |
 | Deseados | Lista de deseados con cantidades y link a Tradeck. |
+| Mazos | Lista de mazos con N/50; crear uno por nombre. |
+| Mazo | Cartas agrupadas por tipo con su estado (✓ Tenés N / Faltan N, y las ofrecidas aparte). Agregar por **Buscar** (`CardPicker`), **Escanear** (`DeckScanner`) o **Pegar** una lista (`DeckPaste`), **Compartir** y borrar. |
 | Tratos | Selector **Reservas \| Cambios**. Reservas agrupadas por persona con Agregar, Enviar lista y Entregar todo. Cambios con cartas que doy y recibo, dinero, Concretar y Pagado (`TradeEditor`). |
 
 ## Escáner
@@ -61,6 +65,14 @@ src/app/
 
 El índice del matcher se arma una vez por sesión (~1 s) en `lib/catalog.ts`.
 
+## Mazos
+
+Un mazo es una lista de hasta 50 cartas (`DECK_SIZE`) y no toca la colección. La lógica está en `lib/deck.ts`:
+
+- `deckKey()`: misma carta = mismo bloque y mismo nombre, en cualquier producto. Todavía no distingue reworks ([#51](https://github.com/lucasp90/myl-coleccion/issues/51)).
+- `deckStatus()`: por carta, copias que pide el mazo (sumando sus impresiones), las que tengo sin ofrecer (`quantity - for_trade`), las ofrecidas y las que faltan. Las reservadas cuentan como ofrecidas, porque siempre lo están.
+- `parseDeckList()`: lee "3 Anubis", "3x Anubis", "Anubis x3" o la lista de `deckText()`, que trae edición y número para volver a la misma impresión.
+
 ## Estado y datos
 
 | Módulo | Rol |
@@ -76,6 +88,7 @@ El índice del matcher se arma una vez por sesión (~1 s) en `lib/catalog.ts`.
 ## Compartir
 
 - Texto: `Share` de React Native (WhatsApp o lo que elija el usuario). Mi colección agrega links a la carpeta web (`?ofrece=1` para solo ofrecidas).
+- Mazos: `deckText()` agrupado por tipo, o la imagen con la grilla de miniaturas (`WantedShare`).
 - Imagen del lote: `react-native-view-shot` captura la grilla y `expo-sharing` la comparte.
 
 ## Novedades y pantalla de inicio

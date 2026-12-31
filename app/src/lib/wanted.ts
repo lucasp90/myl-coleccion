@@ -3,7 +3,7 @@ import type { Printing } from './matcher';
 export type WantedItem = { printing: Printing; quantity: number };
 
 /** Edición y número; las de Juego Organizado sin número se distinguen por la frecuencia. */
-function printingRef(p: Printing) {
+export function printingRef(p: Printing) {
   return p.number ? `${p.editionTitle} #${p.number}` : [p.editionTitle, p.rarity].filter(Boolean).join(' · ');
 }
 
