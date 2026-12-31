@@ -71,11 +71,16 @@ export function deckText(name, items) {
 
 const looseRef = (ref) => normalize(ref).replace(/\b0+(\d)/g, '$1');
 
-/** La impresión de la referencia "Edición #N", sin importar mayúsculas ni ceros; si no, alguna de esa edición. */
+/**
+ * La impresión de la referencia "Edición #N": exacta, después sin importar mayúsculas ni ceros y, si el número
+ * no está, alguna de esa edición (la de título más largo, así "Espada Sagrada Aniversario" no cae en "Espada Sagrada").
+ */
 function byRef(same, ref) {
   const want = looseRef(ref);
-  return same.find((x) => looseRef(printingRef(x)) === want)
-    || same.find((x) => want.startsWith(normalize(x.edition.title)));
+  return same.find((x) => printingRef(x) === ref.trim())
+    || same.find((x) => looseRef(printingRef(x)) === want)
+    || same.filter((x) => want.startsWith(normalize(x.edition.title)))
+      .sort((a, b) => b.edition.title.length - a.edition.title.length)[0];
 }
 
 /** Impresiones cuyo nombre empieza con o contiene el texto, primero las que empiezan. */

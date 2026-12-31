@@ -59,6 +59,16 @@ describe('deckText / parseDeckList', () => {
     assert.deepEqual(parseDeckList('Anubis (El Reto #999)', list).items, [{ p: reto, quantity: 1 }]);
   });
 
+  it('prefiere la referencia exacta y la edición más específica', () => {
+    const e5 = card({ name: 'Gaitas', number: '005' });
+    const e05 = card({ name: 'Gaitas', number: '05' });
+    const original = card({ name: 'Gaitas', number: '1', edition: { title: 'Espada Sagrada', block: 'PB' } });
+    const aniversario = card({ name: 'Gaitas', number: '2', edition: { title: 'Espada Sagrada Aniversario', block: 'PB' } });
+    const list = [e5, e05, original, aniversario];
+    assert.deepEqual(parseDeckList('Gaitas (Dominios de Ra #05)', list).items, [{ p: e05, quantity: 1 }]);
+    assert.deepEqual(parseDeckList('Gaitas (Espada Sagrada Aniversario #9)', list).items, [{ p: aniversario, quantity: 1 }]);
+  });
+
   it('con "carta texturizada" elige la texturizada', () => {
     assert.deepEqual(parseDeckList('2 Anubis carta texturizada', printings).items, [{ p: texturizada, quantity: 2 }]);
   });
