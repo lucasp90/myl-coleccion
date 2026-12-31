@@ -1,5 +1,15 @@
 [
   {
+    "version": "0.31.0",
+    "date": "2027-01-01",
+    "changes": [
+      "Mazos: elegí una carta de portada manteniéndola apretada. Sin portada se ve un dorso con la inicial.",
+      "La lista de mazos ahora son tarjetas con la portada, N/50 y las cartas que faltan.",
+      "Cada mazo muestra su curva de coste, sin el Oro, y cuántas cartas tiene de cada tipo.",
+      "La imagen para compartir incluye la portada y las estadísticas."
+    ]
+  },
+  {
     "version": "0.30.0",
     "date": "2027-01-01",
     "changes": [

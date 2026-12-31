@@ -1,7 +1,9 @@
 import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
 
-import { deckKey, deckMissing, deckStatus, deckText, parseDeckList, searchPrintings, statusLabel } from '../deck.js';
+import {
+  costCurve, deckCover, deckKey, deckMissing, deckStatus, deckText, parseDeckList, searchPrintings, statusLabel, typeCounts,
+} from '../deck.js';
 
 let nextId = 1;
 const ra = { title: 'Dominios de Ra', block: 'PB' };
@@ -76,5 +78,36 @@ describe('deckText / parseDeckList', () => {
   it('busca por nombre, primero las que empiezan con el texto', () => {
     assert.deepEqual(searchPrintings(printings, 'cetro').map((p) => p.id), [cetro.id]);
     assert.deepEqual(searchPrintings(printings, 'anu').map((p) => p.id), [anubis.id, anubis4.id, texturizada.id]);
+  });
+});
+
+describe('costCurve / typeCounts / deckCover', () => {
+  const oro = card({ name: 'Oro', type: 'Oro', cost: 0 });
+  const aliado = card({ name: 'Anubis', type: 'Aliado', cost: 2 });
+  const caro = card({ name: 'Ra', type: 'Aliado', cost: 9 });
+  const sinCoste = card({ name: 'Rara', type: 'Arma', cost: null });
+  const items = [
+    { p: oro, quantity: 15 },
+    { p: aliado, quantity: 3 },
+    { p: caro, quantity: 1 },
+    { p: sinCoste, quantity: 1 },
+  ];
+
+  it('cuenta copias por coste sin el Oro, con 6+ y las sin coste aparte', () => {
+    const { buckets, noCost } = costCurve(items);
+    assert.deepEqual(buckets.map((b) => b.count), [0, 0, 3, 0, 0, 0, 1]);
+    assert.equal(noCost, 1);
+  });
+
+  it('cuenta copias por tipo', () => {
+    assert.deepEqual(typeCounts(items), [
+      { type: 'Oro', count: 15 }, { type: 'Aliado', count: 4 }, { type: 'Arma', count: 1 },
+    ]);
+  });
+
+  it('la portada solo vale si la carta sigue en el mazo', () => {
+    assert.equal(deckCover(aliado.id, items), aliado);
+    assert.equal(deckCover(999999, items), null);
+    assert.equal(deckCover(null, items), null);
   });
 });

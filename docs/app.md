@@ -47,7 +47,7 @@ src/app/
 | Buscar | Búsqueda por nombre, producto o número; suma a pendientes. |
 | Mi colección | Filtro por texto y **Sin precio**, detalle de cada carta (`CardDetail`: copias, ofrecidas, precio, notas, link a Tradeck), cambiar de impresión (`PrintingPicker` + `change_printing`), **Ofrecer todas / filtradas**, selección múltiple para poner precio (`PriceDialog`), **Lote** y **Compartir**. |
 | Deseados | Lista de deseados con cantidades y link a Tradeck. |
-| Mazos | Lista de mazos con N/50; crear uno por nombre. |
+| Mazos | Tarjetas con la portada, N/50 y las que faltan; crear uno por nombre. |
 | Mazo | Cartas agrupadas por tipo con su estado (✓ Tenés N / Faltan N, y las ofrecidas aparte). Agregar por **Buscar** (`CardPicker`), **Escanear** (`DeckScanner`) o **Pegar** una lista (`DeckPaste`), **Compartir** y borrar. |
 | Tratos | Selector **Reservas \| Cambios**. Reservas agrupadas por persona con Agregar, Enviar lista y Entregar todo. Cambios con cartas que doy y recibo, dinero, Concretar y Pagado (`TradeEditor`). |
 
@@ -71,6 +71,8 @@ Un mazo es una lista de hasta 50 cartas (`DECK_SIZE`) y no toca la colección. L
 
 - `deckKey()`: misma carta = mismo bloque y mismo nombre, en cualquier producto. Todavía no distingue reworks ([#51](https://github.com/lucasp90/myl-coleccion/issues/51)).
 - `deckStatus()`: por carta, copias que pide el mazo (sumando sus impresiones), las que tengo sin ofrecer (`quantity - for_trade`), las ofrecidas y las que faltan. Las reservadas cuentan como ofrecidas, porque siempre lo están.
+- `costCurve()` y `typeCounts()`: curva de coste (0 a 5 y 6+, sin el Oro; las cartas sin coste van aparte) y copias por tipo, que muestra `DeckStats`.
+- `deckCover()`: la portada (`decks.cover_printing_id`) solo si la carta sigue en el mazo; si no, `DeckCover` muestra un dorso con la inicial. Se elige manteniendo apretada una carta.
 - `parseDeckList()`: lee "3 Anubis", "3x Anubis", "Anubis x3" o la lista de `deckText()`, que trae edición y número para volver a la misma impresión.
 
 ## Estado y datos
@@ -88,7 +90,7 @@ Un mazo es una lista de hasta 50 cartas (`DECK_SIZE`) y no toca la colección. L
 ## Compartir
 
 - Texto: `Share` de React Native (WhatsApp o lo que elija el usuario). Mi colección agrega links a la carpeta web (`?ofrece=1` para solo ofrecidas).
-- Mazos: `deckText()` agrupado por tipo, o la imagen con la grilla de miniaturas (`WantedShare`).
+- Mazos: `deckText()` agrupado por tipo, o la imagen con la portada, las estadísticas y la grilla de miniaturas (`WantedShare` con `header`).
 - Imagen del lote: `react-native-view-shot` captura la grilla y `expo-sharing` la comparte.
 
 ## Novedades y pantalla de inicio

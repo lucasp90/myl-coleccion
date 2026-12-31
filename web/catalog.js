@@ -11,12 +11,12 @@ export async function loadCatalog() {
   const sagas = new Map(Object.entries(c.sagas ?? {}).flatMap(([saga, ids]) => ids.map((id) => [id, saga])));
   const printings = new Map();
   for (const p of c.printings) {
-    const [id, ed, number, name, rarity, race, type, , , , , image, key] = p;
+    const [id, ed, number, name, rarity, race, type, cost, , , , image, key] = p;
     printings.set(id, {
       id, number, name,
       edition: editions.get(ed),
       saga: sagas.get(id) ?? '',
-      rarity: c.rarities[rarity] ?? '', race: c.races[race] ?? '', type: c.types[type] ?? '',
+      rarity: c.rarities[rarity] ?? '', race: c.races[race] ?? '', type: c.types[type] ?? '', cost: cost ?? null,
       image: image ?? imageUrl(ed, number),
       thumb: thumbUrl(ed, key ?? number),
       thumbRaw: thumbRawUrl(ed, key ?? number),

@@ -1,4 +1,15 @@
-import { deckKey, deckMissing, deckStatus, deckText, groupByType, parseDeckList, statusLabel } from '../deck';
+import {
+  costCurve,
+  deckCover,
+  deckKey,
+  deckMissing,
+  deckStatus,
+  deckText,
+  groupByType,
+  parseDeckList,
+  statusLabel,
+  typeCounts,
+} from '../deck';
 import type { Printing } from '../matcher';
 
 let nextId = 1;
@@ -136,5 +147,42 @@ describe('parseDeckList', () => {
   it('lee la lista que comparte la app, con la impresión exacta, e ignora los títulos', () => {
     const text = deckText('Faraones', [{ printing: anubis4, quantity: 2 }]);
     expect(parseDeckList(text, printings)).toEqual({ items: [{ printing: anubis4, quantity: 2 }], unknown: [] });
+  });
+});
+
+describe('costCurve / typeCounts / deckCover', () => {
+  const oro = card({ name: 'Oro', type: 'Oro', cost: 0 });
+  const aliado = card({ name: 'Anubis', type: 'Aliado', cost: 2 });
+  const caro = card({ name: 'Ra', type: 'Aliado', cost: 9 });
+  const talisman = card({ name: 'Cetro', type: 'Talismán', cost: 1 });
+  const sinCoste = card({ name: 'Rara', type: 'Arma', cost: null });
+  const items = [
+    { printing: oro, quantity: 15 },
+    { printing: aliado, quantity: 3 },
+    { printing: caro, quantity: 1 },
+    { printing: talisman, quantity: 2 },
+    { printing: sinCoste, quantity: 1 },
+  ];
+
+  it('cuenta copias por coste sin el Oro, con 6+ y las que no tienen coste aparte', () => {
+    const { buckets, noCost } = costCurve(items);
+    expect(buckets.map((b) => b.count)).toEqual([0, 2, 3, 0, 0, 0, 1]);
+    expect(buckets[6].label).toBe('6+');
+    expect(noCost).toBe(1);
+  });
+
+  it('cuenta copias por tipo en el orden de la lista', () => {
+    expect(typeCounts(items)).toEqual([
+      { type: 'Oro', count: 15 },
+      { type: 'Aliado', count: 4 },
+      { type: 'Talismán', count: 2 },
+      { type: 'Arma', count: 1 },
+    ]);
+  });
+
+  it('la portada solo vale si la carta sigue en el mazo', () => {
+    expect(deckCover(aliado.id, items)).toBe(aliado);
+    expect(deckCover(999999, items)).toBeNull();
+    expect(deckCover(null, items)).toBeNull();
   });
 });
