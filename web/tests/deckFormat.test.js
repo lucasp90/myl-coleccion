@@ -127,9 +127,13 @@ describe('web/deckFormat', () => {
 
     // Helpers de UI
     assert.deepEqual(basicGoldsInDeck([{ p: gold, quantity: 3 }, { p: cofradia, quantity: 1 }]), [gold]);
-    const errs = [{ code: 'banned', message: 'Prohibida', cardKey: 'PB|espada real', printingId: cofradia.id }];
+    const errs = [
+      { code: 'banned', message: 'Prohibida', cardKey: 'PB|espada real', printingId: cofradia.id },
+      { code: 'too_many_copies', message: 'Arma homónima excedida', cardKey: 'PB|oro basico' },
+    ];
     assert.deepEqual(errorsForItem(cofradia, errs), ['Prohibida']);
     assert.deepEqual(errorsForItem(elReto, errs), []);
+    assert.deepEqual(errorsForItem(gold, errs), []);
     assert.deepEqual(
       nextFormatPatch({ race: 'Caballero', initial_gold_printing_id: gold.id }, null, [pbEdicion]),
       { format_id: null, race: null, initial_gold_printing_id: null },

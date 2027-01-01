@@ -297,7 +297,11 @@ export function basicGoldsInDeck(items: DeckItem[]): Printing[] {
 export function errorsForItem(printing: Printing, errors: DeckValidationError[]): string[] {
   const key = deckKey(printing);
   return errors
-    .filter((e) => (e.printingId != null ? e.printingId === printing.id : e.cardKey === key))
+    .filter((e) => {
+      if (e.printingId != null) return e.printingId === printing.id;
+      if (printing.basicGold && e.code === 'too_many_copies') return false;
+      return e.cardKey === key;
+    })
     .map((e) => e.message);
 }
 

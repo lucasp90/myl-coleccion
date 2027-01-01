@@ -325,6 +325,7 @@ describe('validateDeck', () => {
     const errs = [
       { code: 'banned' as const, message: 'Prohibida por impresión', cardKey: 'PB|oro especial', printingId: g2.id },
       { code: 'too_many_copies' as const, message: 'Demasiadas copias', cardKey: 'PB|sir lancelot' },
+      { code: 'too_many_copies' as const, message: 'Cimitarra arma excedida', cardKey: 'PB|oro' },
     ];
     expect(errorsForItem(g2, errs)).toEqual(['Prohibida por impresión']);
     expect(errorsForItem(ally, errs)).toEqual(['Demasiadas copias']);

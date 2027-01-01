@@ -231,7 +231,11 @@ export function basicGoldsInDeck(items) {
 export function errorsForItem(p, errors) {
   const key = deckKey(p);
   return errors
-    .filter((e) => (e.printingId != null ? e.printingId === p.id : e.cardKey === key))
+    .filter((e) => {
+      if (e.printingId != null) return e.printingId === p.id;
+      if (p.basicGold && e.code === 'too_many_copies') return false;
+      return e.cardKey === key;
+    })
     .map((e) => e.message);
 }
 
