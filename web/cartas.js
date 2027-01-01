@@ -124,6 +124,7 @@ function syncNewProduct() {
 function setBusy(busy, label = 'Guardar') {
   state.saving = busy;
   $('#save').disabled = busy;
+  $('#file').disabled = busy;
   $('#cancel').disabled = busy;
   $('#save').textContent = label;
 }
