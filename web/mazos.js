@@ -4,6 +4,9 @@ import {
   DECK_SIZE, costCurve, deckCount, deckCover, deckKey, deckMissing, deckStatus, deckText, groupByType, parseDeckList,
   printingRef, searchPrintings, statusLabel, typeCounts,
 } from './deck.js';
+import {
+  basicGoldsInDeck, errorsForItem, isPrintingLegalInFormat, nextFormatPatch, validateDeck,
+} from './deckFormat.js';
 
 const $ = (s) => document.querySelector(s);
 const state = { catalog: null, printings: [], sb: null, user: null, decks: [], owned: [], deck: null, items: [] };
@@ -38,8 +41,10 @@ const toItems = (cards) => cards
   .map((c) => ({ p: state.catalog.printings.get(c.printing_id), quantity: c.quantity }))
   .filter((i) => i.p);
 
+const DECK_COLS = 'id, name, updated_at, cover_printing_id, format_id, race, initial_gold_printing_id';
+
 async function loadDecks() {
-  state.decks = check(await state.sb.from('decks').select('id, name, updated_at, cover_printing_id, deck_cards(printing_id, quantity)')
+  state.decks = check(await state.sb.from('decks').select(`${DECK_COLS}, deck_cards(printing_id, quantity)`)
     .eq('owner', state.user.id).order('updated_at', { ascending: false }));
 }
 
@@ -172,12 +177,114 @@ function row(p, extra) {
   return li;
 }
 
+function activeFormat() {
+  return state.catalog?.formats?.find((f) => f.id === state.deck?.format_id) ?? null;
+}
+
+function activeValidation() {
+  const format = activeFormat();
+  if (!format || !state.deck) return null;
+  const banlist = state.catalog.banlists?.[format.banlistId];
+  return validateDeck(
+    { items: state.items, race: state.deck.race ?? null, initialGoldPrintingId: state.deck.initial_gold_printing_id ?? null },
+    format,
+    banlist,
+    { reworks: state.catalog.reworks ?? {}, sagasByCardKey: state.catalog.sagasByCardKey ?? new Map() },
+  );
+}
+
+function renderFormatBar(validation) {
+  const formats = state.catalog?.formats ?? [];
+  $('#format-bar').hidden = !formats.length;
+  if (!formats.length) return;
+
+  const format = activeFormat();
+  const fmtSel = $('#deck-format');
+  fmtSel.replaceChildren(
+    new Option('Sin formato', ''),
+    ...formats.map((f) => new Option(f.name, f.id)),
+  );
+  fmtSel.value = format?.id ?? '';
+
+  const raceSel = $('#deck-race');
+  raceSel.hidden = !format;
+  if (format) {
+    raceSel.replaceChildren(
+      new Option('Elegir raza…', ''),
+      ...format.races.map((r) => new Option(r, r)),
+    );
+    raceSel.value = state.deck.race ?? '';
+  }
+
+  const goldSel = $('#deck-initial-gold');
+  goldSel.hidden = !format;
+  if (format) {
+    const golds = basicGoldsInDeck(state.items);
+    goldSel.replaceChildren(
+      new Option(golds.length ? 'Oro Inicial…' : 'Sin Oro básico en el mazo', ''),
+      ...golds.map((g) => new Option(`${g.name}${g.edition?.title ? ` (${g.edition.title})` : ''}`, String(g.id))),
+    );
+    goldSel.value = state.deck.initial_gold_printing_id ? String(state.deck.initial_gold_printing_id) : '';
+  }
+
+  const badge = $('#deck-legality');
+  const errList = $('#deck-errors');
+  $('#legal-only-wrap').hidden = !format;
+  if (!format || !validation) {
+    badge.hidden = true;
+    errList.hidden = true;
+    return;
+  }
+  badge.hidden = false;
+  if (validation.legal) {
+    badge.className = 'pill ok';
+    badge.textContent = `✓ Legal · ${validation.stats.allies} Aliados`;
+    errList.hidden = true;
+  } else {
+    badge.className = 'pill bad';
+    badge.textContent = `${validation.errors.length} ${validation.errors.length === 1 ? 'pendiente' : 'pendientes'} · ${validation.stats.allies}/${format.minAllies} Aliados`;
+    errList.hidden = false;
+    errList.replaceChildren(...validation.errors.map((e) => {
+      const li = document.createElement('li');
+      li.textContent = e.message;
+      return li;
+    }));
+  }
+}
+
+async function setFormat(patch) {
+  const deck = state.deck;
+  const before = {
+    format_id: deck.format_id ?? null,
+    race: deck.race ?? null,
+    initial_gold_printing_id: deck.initial_gold_printing_id ?? null,
+  };
+  Object.assign(deck, patch);
+  renderDeck();
+  renderResults();
+  const save = queue.then(async () => check(await state.sb.from('decks')
+    .update({ ...patch, updated_at: new Date().toISOString() }).eq('id', deck.id)));
+  queue = save.catch(() => {});
+  try {
+    await save;
+  } catch (e) {
+    Object.assign(deck, before);
+    if (state.deck === deck) {
+      renderDeck();
+      renderResults();
+    }
+    fail(e);
+  }
+}
+
 function renderDeck() {
   const status = deckStatus(state.items, state.owned);
   const count = deckCount(state.items);
   const missing = deckMissing(status);
+  const validation = activeValidation();
   $('#deck-count').textContent = `${count}/${DECK_SIZE}${count ? ` · ${missing ? `faltan ${missing}` : '✓ lo tenés'}` : ''}`;
   $('#stats').textContent = state.deck.name;
+  renderFormatBar(validation);
   updatePaste();
   const coverId = deckCover(state.deck.cover_printing_id, state.items)?.id;
   $('#overview').replaceChildren(overviewEl(state.deck.name, state.items, coverId));
@@ -192,9 +299,24 @@ function renderDeck() {
     h.textContent = `${g.type} (${g.count})`;
     return [h, ...g.items.map((i) => {
       const s = status.get(deckKey(i.p));
+      const cardErrors = validation ? errorsForItem(i.p, validation.errors) : [];
+      const infoNodes = [];
+      if (state.deck.initial_gold_printing_id === i.p.id) {
+        const tag = document.createElement('span');
+        tag.className = 'ok';
+        tag.textContent = '★ Oro Inicial';
+        infoNodes.push(tag);
+      }
       const label = document.createElement('span');
       label.className = s.missing ? 'missing' : 'ok';
       label.textContent = statusLabel(s);
+      infoNodes.push(label);
+      for (const msg of cardErrors) {
+        const err = document.createElement('span');
+        err.className = 'card-error';
+        err.textContent = msg;
+        infoNodes.push(err);
+      }
       const stepper = document.createElement('div');
       stepper.className = 'stepper';
       const minus = document.createElement('button');
@@ -213,7 +335,7 @@ function renderDeck() {
       star.textContent = isCover ? '★' : '☆';
       star.title = isCover ? 'Quitar portada' : 'Usar como portada';
       star.onclick = () => setCover(isCover ? null : i.p.id);
-      return row(i.p, { info: [label], after: [star, stepper] });
+      return row(i.p, { info: infoNodes, after: [star, stepper] });
     })];
   }));
 }
@@ -287,7 +409,14 @@ function ownedLabel(p) {
 }
 
 function renderResults() {
-  const found = searchPrintings(state.printings, $('#search').value);
+  const format = activeFormat();
+  const banlist = format ? state.catalog.banlists?.[format.banlistId] : undefined;
+  const rules = { reworks: state.catalog?.reworks ?? {}, sagasByCardKey: state.catalog?.sagasByCardKey ?? new Map() };
+  const legalOnly = format && $('#legal-only')?.checked;
+  const pool = legalOnly
+    ? state.printings.filter((p) => isPrintingLegalInFormat(p, format, banlist, state.deck?.race ?? null, rules))
+    : state.printings;
+  const found = searchPrintings(pool, $('#search').value);
   const inDeck = new Map(state.items.map((i) => [i.p.id, i.quantity]));
   $('#results').replaceChildren(...found.map((p) => {
     const add = document.createElement('button');
@@ -451,7 +580,7 @@ function bind() {
     const name = $('#new-name').value.trim();
     if (!name) return;
     try {
-      const d = check(await state.sb.from('decks').insert({ name }).select('id, name, updated_at, cover_printing_id').single());
+      const d = check(await state.sb.from('decks').insert({ name }).select(DECK_COLS).single());
       state.decks.unshift({ ...d, deck_cards: [] });
       $('#new-name').value = '';
       openDeck(d.id);
@@ -493,6 +622,18 @@ function bind() {
     $('#add-paste').hidden = b.dataset.add !== 'paste';
   }));
   $('#search').addEventListener('input', renderResults);
+  $('#legal-only').addEventListener('change', renderResults);
+  $('#deck-format').addEventListener('change', () => {
+    const nextId = $('#deck-format').value || null;
+    setFormat(nextFormatPatch(state.deck, nextId, state.catalog.formats ?? []));
+  });
+  $('#deck-race').addEventListener('change', () => {
+    setFormat({ race: $('#deck-race').value || null });
+  });
+  $('#deck-initial-gold').addEventListener('change', () => {
+    const val = $('#deck-initial-gold').value;
+    setFormat({ initial_gold_printing_id: val ? Number(val) : null });
+  });
   $('#paste').addEventListener('input', updatePaste);
   $('#paste-add').onclick = () => {
     if (addCopies(updatePaste())) {

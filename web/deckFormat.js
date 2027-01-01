@@ -58,6 +58,7 @@ function isInEditionPool(p, format, banlist, deckRace, rules) {
 export function isPrintingLegalInFormat(p, format, banlist, deckRace, rules) {
   if (p.rarity === 'Ficha') return false;
   if (p.edition?.block !== format.block) return false;
+  if (banlist?.bannedPrintings?.includes(p.id)) return false;
   const key = deckKey(p);
   if (format.reworksReplaceOriginal) {
     const activeReworks = rules.reworks[key];
@@ -129,6 +130,15 @@ export function validateDeck(deck, format, banlist, rules) {
       errors.push({ code: 'wrong_block', message: `${p.name} no pertenece a ${format.block}.`, cardKey: key, printingId: p.id });
       continue;
     }
+    if (banlist?.bannedPrintings?.includes(p.id)) {
+      errors.push({
+        code: 'banned',
+        message: `${p.name} (${p.edition?.title ?? ''}) está prohibida en ${format.name}.`,
+        cardKey: key,
+        printingId: p.id,
+      });
+      continue;
+    }
     if (format.reworksReplaceOriginal) {
       const activeReworks = rules.reworks[key];
       if (activeReworks?.length && !activeReworks.includes(p.id)) {
@@ -196,5 +206,40 @@ export function validateDeck(deck, format, banlist, rules) {
     legal: errors.length === 0,
     errors,
     stats: { total, allies, initialGoldValid },
+  };
+}
+
+/** Oros sin habilidad presentes en el mazo, para ofrecer en el selector de Oro Inicial. */
+export function basicGoldsInDeck(items) {
+  const seen = new Set();
+  const out = [];
+  for (const item of items) {
+    if (item.p.basicGold && !seen.has(item.p.id)) {
+      seen.add(item.p.id);
+      out.push(item.p);
+    }
+  }
+  return out;
+}
+
+/** Errores de validación asociados a una fila concreta del mazo. */
+export function errorsForItem(p, errors) {
+  const key = deckKey(p);
+  return errors
+    .filter((e) => (e.printingId != null ? e.printingId === p.id : e.cardKey === key))
+    .map((e) => e.message);
+}
+
+/** Calcula el patch de formato al cambiar el formato activo, limpiando raza/Oro si dejan de aplicar. */
+export function nextFormatPatch(current, nextFormatId, formats) {
+  if (!nextFormatId) {
+    return { format_id: null, race: null, initial_gold_printing_id: null };
+  }
+  const format = formats.find((f) => f.id === nextFormatId);
+  const keepRace = format && current.race && format.races.includes(current.race) ? current.race : null;
+  return {
+    format_id: nextFormatId,
+    race: keepRace,
+    initial_gold_printing_id: current.initial_gold_printing_id ?? null,
   };
 }

@@ -100,6 +100,13 @@ button.link { background: none; border: none; padding: 0; color: var(--accent); 
 .deck-stats .types b { color: var(--accent); }
 .deck-cards .star { padding: 4px 8px; color: var(--muted); }
 .deck-cards .star.on { color: var(--accent); border-color: var(--accent); }
+.format-bar { flex-wrap: wrap; gap: 8px; }
+.format-bar select { background: var(--card); color: var(--text); border: 1px solid var(--border); border-radius: 8px; padding: 6px 10px; font: 14px/1.3 system-ui, sans-serif; }
+.pill.ok { color: #6fcf6f; border-color: #3a6b3a; }
+.pill.bad { color: #f08080; border-color: #7a3434; }
+.deck-errors { margin: 0 0 10px; padding: 8px 12px 8px 28px; border: 1px solid #7a3434; border-radius: 8px; background: #2c1717; color: var(--text); font-size: 13px; }
+.card-error { color: #f08080; font-size: 12px; }
+.legal-only { display: flex; align-items: center; gap: 6px; margin-top: 6px; color: var(--muted); font-size: 13px; }
 .export-frame .overview { margin-bottom: 12px; }
 
 /* Gestor de cartas */

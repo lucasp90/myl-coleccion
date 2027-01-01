@@ -41,6 +41,13 @@
         <button id="share-png">Imagen</button>
         <button id="delete" class="danger">Borrar</button>
       </div>
+      <div id="format-bar" class="toolbar format-bar" hidden>
+        <select id="deck-format" aria-label="Formato"></select>
+        <select id="deck-race" aria-label="Raza" hidden></select>
+        <select id="deck-initial-gold" aria-label="Oro Inicial" hidden></select>
+        <span id="deck-legality" class="pill" hidden></span>
+      </div>
+      <ul id="deck-errors" class="deck-errors" hidden></ul>
       <div class="deck-layout">
         <div class="panel add">
           <div class="tabs" role="tablist">
@@ -49,6 +56,7 @@
           </div>
           <div id="add-search">
             <input id="search" type="search" placeholder="Nombre de la carta…" />
+            <label id="legal-only-wrap" class="check legal-only" hidden><input id="legal-only" type="checkbox" checked /> Solo legales en este formato</label>
             <ul id="results" class="results"></ul>
           </div>
           <div id="add-paste" hidden>

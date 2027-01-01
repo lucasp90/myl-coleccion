@@ -2,7 +2,9 @@ import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
 
 import { expandCatalog } from '../catalog.js';
-import { isPrintingLegalInFormat, maxCopiesForCard, raceMatches, validateDeck } from '../deckFormat.js';
+import {
+  basicGoldsInDeck, errorsForItem, isPrintingLegalInFormat, maxCopiesForCard, nextFormatPatch, raceMatches, validateDeck,
+} from '../deckFormat.js';
 
 let nextId = 1;
 const card = (p = {}) => ({
@@ -113,6 +115,27 @@ describe('web/deckFormat', () => {
       emptyRules,
     );
     assert.equal(homonymOk.legal, true);
+
+    // bannedPrintings prohíbe solo esa impresión puntual
+    const cofradia = card({ name: 'Espada Real', edition: { id: 61, title: 'Cofradía', block: 'PB' }, type: 'Oro', race: '' });
+    const elReto = card({ name: 'Espada Real', edition: { id: 57, title: 'El Reto', block: 'PB' }, type: 'Oro', race: '' });
+    const ban = { ...pbBanlist, bannedPrintings: [cofradia.id] };
+    assert.equal(isPrintingLegalInFormat(cofradia, pbEdicion, ban, 'Caballero', emptyRules), false);
+    assert.equal(isPrintingLegalInFormat(elReto, pbEdicion, ban, 'Caballero', emptyRules), true);
+
+    // Helpers de UI
+    assert.deepEqual(basicGoldsInDeck([{ p: gold, quantity: 3 }, { p: cofradia, quantity: 1 }]), [gold]);
+    const errs = [{ code: 'banned', message: 'Prohibida', cardKey: 'PB|espada real', printingId: cofradia.id }];
+    assert.deepEqual(errorsForItem(cofradia, errs), ['Prohibida']);
+    assert.deepEqual(errorsForItem(elReto, errs), []);
+    assert.deepEqual(
+      nextFormatPatch({ race: 'Caballero', initial_gold_printing_id: gold.id }, null, [pbEdicion]),
+      { format_id: null, race: null, initial_gold_printing_id: null },
+    );
+    assert.deepEqual(
+      nextFormatPatch({ race: 'Caballero', initial_gold_printing_id: gold.id }, 'pb-racial-edicion', [pbEdicion]),
+      { format_id: 'pb-racial-edicion', race: 'Caballero', initial_gold_printing_id: gold.id },
+    );
   });
 
   it('expandCatalog expone unique, basicGold, formats, banlists, reworks y sagasByCardKey', () => {

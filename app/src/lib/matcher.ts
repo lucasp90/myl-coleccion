@@ -33,6 +33,7 @@ export type Banlist = {
   source: 'oficial';
   sourceUrl: string;
   limits: Record<string, 0 | 1 | 2>;
+  bannedPrintings?: number[];
   byRace?: Record<string, Record<string, 0 | 1 | 2>>;
   allowedExtra?: {
     global?: string[];
