@@ -43,10 +43,15 @@ function isInEditionPool(p, format, banlist, deckRace, rules) {
   if (isExtraAllowed(key, format, banlist, deckRace)) return true;
   const cardSagas = rules.sagasByCardKey.get(key);
 
-  if (format.mode === 'racial-edicion') {
-    const targetSaga = deckRace ? format.raceToSaga?.[deckRace] : undefined;
+  if (format.mode === 'racial-edicion' && deckRace) {
+    const targetSaga = format.raceToSaga?.[deckRace];
     if (!targetSaga) return false;
     return p.saga === targetSaga || Boolean(cardSagas?.has(targetSaga));
+  }
+  if (format.mode === 'racial-edicion' && !deckRace) {
+    const extra = banlist?.allowedExtra;
+    if (extra?.bySaga && Object.values(extra.bySaga).some((list) => list.includes(key))) return true;
+    if (extra?.byRace && Object.values(extra.byRace).some((list) => list.includes(key))) return true;
   }
 
   if (p.saga) return format.allowedSagas.includes(p.saga);

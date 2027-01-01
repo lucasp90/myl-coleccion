@@ -221,8 +221,10 @@ describe('validateDeck', () => {
     };
 
     expect(isPrintingLegalInFormat(helenicaTalisman, pbEdicion, pbBanlist, 'Caballero', rules)).toBe(false);
+    expect(isPrintingLegalInFormat(helenicaTalisman, pbEdicion, pbBanlist, null, rules)).toBe(true);
     expect(isPrintingLegalInFormat(cofradiaReprint, pbEdicion, pbBanlist, 'Caballero', rules)).toBe(true);
     expect(isPrintingLegalInFormat(extraCard, pbEdicion, pbBanlist, 'Caballero', rules)).toBe(true);
+    expect(isPrintingLegalInFormat(extraCard, pbEdicion, pbBanlist, null, rules)).toBe(true);
 
     const r = validateDeck(
       { ...deck, items: [{ printing: gold, quantity: 33 }, ...deck.items.slice(1), { printing: helenicaTalisman, quantity: 1 }] },

@@ -82,7 +82,9 @@ describe('web/deckFormat', () => {
     const rules = { reworks: { 'PB|tartaro': [newTartaro.id] }, sagasByCardKey: new Map() };
 
     assert.equal(isPrintingLegalInFormat(helenica, pbEdicion, pbBanlist, 'Caballero', rules), false);
+    assert.equal(isPrintingLegalInFormat(helenica, pbEdicion, pbBanlist, null, rules), true);
     assert.equal(isPrintingLegalInFormat(extra, pbEdicion, pbBanlist, 'Caballero', rules), true);
+    assert.equal(isPrintingLegalInFormat(extra, pbEdicion, pbBanlist, null, rules), true);
     assert.equal(maxCopiesForCard(card({ name: 'Taliesin', race: 'Faerie' }), pbEdicion, pbBanlist, 'Faerie'), 1);
     assert.equal(maxCopiesForCard(card({ name: 'Taliesin', race: 'Defensor', saga: 'Hijos de Daana' }), pbEdicion, pbBanlist, 'Defensor'), 3);
 
