@@ -33,8 +33,8 @@ const pbEdicion = {
   initialGold: { required: true, mustBeBasic: true, includedInDeckSize: true },
   reworksReplaceOriginal: true,
   allowedSagas: ['Espada Sagrada', 'Helénica', 'Hijos de Daana'],
-  races: ['Caballero', 'Faerie', 'Defensor'],
-  raceToSaga: { Caballero: 'Espada Sagrada', Faerie: 'Espada Sagrada', Defensor: 'Hijos de Daana' },
+  races: ['Caballero', 'Faerie', 'Héroe', 'Defensor'],
+  raceToSaga: { Caballero: 'Espada Sagrada', Faerie: 'Espada Sagrada', Héroe: 'Helénica', Defensor: 'Hijos de Daana' },
   banlistId: 'pb-ed-test',
 };
 
@@ -78,11 +78,13 @@ describe('web/deckFormat', () => {
     const oldTartaro = card({ name: 'Tártaro', type: 'Tótem', race: '' });
     const newTartaro = card({ name: 'Tártaro', type: 'Tótem', race: '', rarity: 'Reworks' });
     const helenica = card({ name: 'Rayo', type: 'Talismán', race: '', saga: 'Helénica' });
+    const ariadna = card({ name: 'Ariadna', type: 'Aliado', race: 'Caballero', saga: 'Helénica' });
     const extra = card({ name: 'Carta Extra', type: 'Talismán', race: '', saga: 'Halloween' });
     const rules = { reworks: { 'PB|tartaro': [newTartaro.id] }, sagasByCardKey: new Map() };
 
     assert.equal(isPrintingLegalInFormat(helenica, pbEdicion, pbBanlist, 'Caballero', rules), false);
     assert.equal(isPrintingLegalInFormat(helenica, pbEdicion, pbBanlist, null, rules), true);
+    assert.equal(isPrintingLegalInFormat(ariadna, pbEdicion, pbBanlist, null, rules), false);
     assert.equal(isPrintingLegalInFormat(extra, pbEdicion, pbBanlist, 'Caballero', rules), true);
     assert.equal(isPrintingLegalInFormat(extra, pbEdicion, pbBanlist, null, rules), true);
     assert.equal(maxCopiesForCard(card({ name: 'Taliesin', race: 'Faerie' }), pbEdicion, pbBanlist, 'Faerie'), 1);

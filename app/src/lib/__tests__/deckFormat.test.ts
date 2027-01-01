@@ -44,10 +44,11 @@ const pbEdicion: Format = {
   initialGold: { required: true, mustBeBasic: true, includedInDeckSize: true },
   reworksReplaceOriginal: true,
   allowedSagas: ['Espada Sagrada', 'Helénica', 'Hijos de Daana', 'Dominios de Ra'],
-  races: ['Caballero', 'Faerie', 'Defensor', 'Faraón'],
+  races: ['Caballero', 'Faerie', 'Héroe', 'Defensor', 'Faraón'],
   raceToSaga: {
     Caballero: 'Espada Sagrada',
     Faerie: 'Espada Sagrada',
+    Héroe: 'Helénica',
     Defensor: 'Hijos de Daana',
     Faraón: 'Dominios de Ra',
   },
@@ -213,6 +214,7 @@ describe('validateDeck', () => {
   it('valida pool de edición, reprints por sagasByCardKey y allowedExtra en Racial Edición', () => {
     const { gold, deck } = legalDeck();
     const helenicaTalisman = card({ name: 'Rayo', type: 'Talismán', race: '', saga: 'Helénica' });
+    const ariadna = card({ name: 'Ariadna', type: 'Aliado', race: 'Caballero', saga: 'Helénica' });
     const cofradiaReprint = card({ name: 'Plaga', type: 'Talismán', race: '', saga: 'Halloween' });
     const extraCard = card({ name: 'Carta Extra', type: 'Talismán', race: '', saga: 'Halloween' });
     const rules: CatalogRules = {
@@ -222,6 +224,7 @@ describe('validateDeck', () => {
 
     expect(isPrintingLegalInFormat(helenicaTalisman, pbEdicion, pbBanlist, 'Caballero', rules)).toBe(false);
     expect(isPrintingLegalInFormat(helenicaTalisman, pbEdicion, pbBanlist, null, rules)).toBe(true);
+    expect(isPrintingLegalInFormat(ariadna, pbEdicion, pbBanlist, null, rules)).toBe(false);
     expect(isPrintingLegalInFormat(cofradiaReprint, pbEdicion, pbBanlist, 'Caballero', rules)).toBe(true);
     expect(isPrintingLegalInFormat(extraCard, pbEdicion, pbBanlist, 'Caballero', rules)).toBe(true);
     expect(isPrintingLegalInFormat(extraCard, pbEdicion, pbBanlist, null, rules)).toBe(true);

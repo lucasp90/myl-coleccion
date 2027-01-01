@@ -100,15 +100,10 @@ function isInEditionPool(
   if (isExtraAllowed(key, format, banlist, deckRace)) return true;
   const cardSagas = rules.sagasByCardKey.get(key);
 
-  if (format.mode === 'racial-edicion' && deckRace) {
-    const targetSaga = format.raceToSaga?.[deckRace];
+  if (format.mode === 'racial-edicion') {
+    const targetSaga = deckRace ? format.raceToSaga?.[deckRace] : undefined;
     if (!targetSaga) return false;
     return printing.saga === targetSaga || Boolean(cardSagas?.has(targetSaga));
-  }
-  if (format.mode === 'racial-edicion' && !deckRace) {
-    const extra = banlist?.allowedExtra;
-    if (extra?.bySaga && Object.values(extra.bySaga).some((list) => list.includes(key))) return true;
-    if (extra?.byRace && Object.values(extra.byRace).some((list) => list.includes(key))) return true;
   }
 
   // Racial Libre: cualquier edición habilitada del bloque (si una promo no tiene saga cargada, pasa por bloque).
@@ -125,6 +120,9 @@ export function isPrintingLegalInFormat(
   deckRace: string | null,
   rules: CatalogRules,
 ): boolean {
+  if (!deckRace) {
+    return format.races.some((r) => isPrintingLegalInFormat(printing, format, banlist, r, rules));
+  }
   if (printing.rarity === 'Ficha') return false;
   if (printing.block !== format.block) return false;
   if (banlist?.bannedPrintings?.includes(printing.id)) return false;
