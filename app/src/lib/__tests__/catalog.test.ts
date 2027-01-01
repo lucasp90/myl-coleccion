@@ -1,6 +1,6 @@
 import type { CompactCatalog } from '../matcher';
 
-const mockDisk: { text: string | null } = { text: null };
+const mockDisk: { text: string | null; full: boolean } = { text: null, full: false };
 
 jest.mock('expo-constants', () => ({ __esModule: true, default: { expoConfig: { version: '0.32.0' } } }));
 jest.mock('../supabase', () => ({}));
@@ -14,6 +14,7 @@ jest.mock('expo-file-system', () => ({
       return mockDisk.text;
     }
     async write(text: string) {
+      if (mockDisk.full) throw new Error('Sin espacio');
       mockDisk.text = text;
     }
   },
@@ -44,6 +45,7 @@ const offline = () => {
 
 beforeEach(() => {
   mockDisk.text = null;
+  mockDisk.full = false;
   jest.spyOn(console, 'warn').mockImplementation(() => {});
 });
 
@@ -76,4 +78,20 @@ it('no vuelve a consultar enseguida', async () => {
   await app.refreshCatalog();
   await app.refreshCatalog();
   expect(global.fetch).toHaveBeenCalledTimes(1);
+});
+
+it('si no pudo guardar la copia, la vuelve a bajar y la guarda', async () => {
+  const now = jest.spyOn(Date, 'now').mockReturnValue(1_000_000_000);
+  online(withCard(-7, 'Carta de prueba'), '"b"');
+  mockDisk.full = true;
+  const app = openApp();
+  await app.refreshCatalog();
+  expect(app.getPrinting(-7)).toBeDefined();
+  expect(mockDisk.text).toBeNull();
+
+  mockDisk.full = false;
+  now.mockReturnValue(1_000_000_000 + 10 * 60_000);
+  await app.refreshCatalog();
+  expect(mockDisk.text).toContain('Carta de prueba');
+  now.mockRestore();
 });

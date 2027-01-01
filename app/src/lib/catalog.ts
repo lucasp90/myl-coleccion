@@ -47,12 +47,14 @@ export async function refreshCatalog(): Promise<void> {
     const next = await downloadCatalog(etag);
     checkedAt = Date.now();
     if (!next) return;
-    ({ matcher, etag } = next);
+    matcher = next.matcher;
     byId = null;
     version++;
     listeners.forEach((l) => l());
     const saved: SavedCatalog = { appVersion, etag: next.etag, catalog: next.catalog };
     await savedFile().write(JSON.stringify(saved));
+    // Recién con la copia guardada: si falla la escritura, la próxima consulta lo vuelve a bajar.
+    etag = next.etag;
   } catch (e) {
     console.warn('No se pudo actualizar el catálogo', e);
   } finally {
