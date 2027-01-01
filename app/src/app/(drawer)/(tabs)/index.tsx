@@ -6,7 +6,7 @@ import { Alert, Pressable, RefreshControl, ScrollView, StyleSheet, Text, View } 
 import { formatPrice } from '../../../components/CardDetail';
 import { personKey } from '../../../components/NewReservation';
 import { appVersion, releases, WhatsNew } from '../../../components/WhatsNew';
-import { getPrinting } from '../../../lib/catalog';
+import { getPrinting, useCatalogVersion } from '../../../lib/catalog';
 import type { Printing } from '../../../lib/matcher';
 import { usePending } from '../../../lib/pending';
 import { fetchCollection, fetchReservations, fetchTrades, fetchWishlist, type CollectionRow } from '../../../lib/supabase';
@@ -27,6 +27,8 @@ export default function HomeScreen() {
   const [deals, setDeals] = useState({ reserved: 0, people: 0, trades: 0 });
   const [loading, setLoading] = useState(false);
   const [showChangelog, setShowChangelog] = useState(false);
+
+  const catalogVersion = useCatalogVersion();
 
   const load = useCallback(async () => {
     setLoading(true);
@@ -59,7 +61,9 @@ export default function HomeScreen() {
   useFocusEffect(
     useCallback(() => {
       load();
-    }, [load]),
+      // Un catálogo nuevo puede traer cartas que ya están en la colección.
+      // eslint-disable-next-line react-hooks/exhaustive-deps
+    }, [load, catalogVersion]),
   );
 
   const stats = useMemo(() => {

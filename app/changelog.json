@@ -1,5 +1,13 @@
 [
   {
+    "version": "0.32.0",
+    "date": "2027-01-01",
+    "changes": [
+      "Las cartas nuevas y las correcciones del gestor llegan solas al abrir la app, sin instalar otra versión.",
+      "El catálogo queda guardado en el teléfono para buscar y escanear sin conexión."
+    ]
+  },
+  {
     "version": "0.31.0",
     "date": "2027-01-01",
     "changes": [

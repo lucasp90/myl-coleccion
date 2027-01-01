@@ -4,7 +4,7 @@ import { useCallback, useMemo, useState } from 'react';
 import { ActivityIndicator, Alert, FlatList, Pressable, StyleSheet, Text, TextInput, View } from 'react-native';
 
 import { CardRow } from '../../../components/CardRow';
-import { getMatcher } from '../../../lib/catalog';
+import { getMatcher, useCatalogVersion } from '../../../lib/catalog';
 import { usePending } from '../../../lib/pending';
 import { addToWishlist, fetchCollection, fetchWishlist, setWishlistQuantity } from '../../../lib/supabase';
 import { colors } from '../../../lib/theme';
@@ -12,7 +12,12 @@ import { colors } from '../../../lib/theme';
 export default function SearchScreen() {
   const [query, setQuery] = useState('');
   const { items, mode, add, save, saving } = usePending();
-  const results = useMemo(() => (query.trim().length >= 2 ? getMatcher().search(query, 100) : []), [query]);
+  const catalogVersion = useCatalogVersion();
+  const results = useMemo(
+    () => (query.trim().length >= 2 ? getMatcher().search(query, 100) : []),
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- catalogVersion: getMatcher() devuelve otro catálogo
+    [query, catalogVersion],
+  );
   const [owned, setOwned] = useState<Map<number, number>>(new Map());
   const pending = items.reduce((n, i) => n + i.quantity, 0);
   const pendingQty = useMemo(

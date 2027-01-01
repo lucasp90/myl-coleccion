@@ -30,5 +30,5 @@ Tipo `CompactCatalog` en `app/src/lib/matcher.ts`:
 ## Después de cambiar una carta
 
 - **Webs:** la muestran solas unos minutos después (se regenera `catalog.json` y GitHub lo cachea 5 minutos).
-- **App:** la incluye el próximo APK.
+- **App:** la baja al abrirse o al volver a primer plano, como mucho cada 5 minutos (desde la v0.32.0). Sin conexión usa la última copia.
 - **Colección:** el `id` de una carta no se cambia ni se borra. Una carta oculta deja de aparecer en búsquedas y escaneos, pero se sigue viendo si está en la colección o en un mazo.
