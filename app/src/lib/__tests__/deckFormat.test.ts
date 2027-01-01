@@ -264,6 +264,27 @@ describe('validateDeck', () => {
     expect(r.stats.allies).toBe(16);
   });
 
+  it('no cuenta un Oro sin habilidad homónimo contra el límite de copias de un Arma con el mismo nombre', () => {
+    const { deck } = legalDeck();
+    const goldCimitarra = card({ name: 'Cimitarra Dorada', type: 'Oro', race: '', rarity: 'Oro Básico', basicGold: true });
+    const weaponCimitarra = card({ name: 'Cimitarra Dorada', type: 'Arma', race: '', basicGold: false });
+    const r = validateDeck(
+      {
+        ...deck,
+        items: [
+          { printing: goldCimitarra, quantity: 32 },
+          { printing: weaponCimitarra, quantity: 2 },
+          ...deck.items.slice(1),
+        ],
+        initialGoldPrintingId: goldCimitarra.id,
+      },
+      pbEdicion,
+      pbBanlist,
+      emptyRules,
+    );
+    expect(r.legal).toBe(true);
+  });
+
   it('Matcher expande unique, basicGolds, reworks, formats, banlists y sagasByCardKey desde CompactCatalog', () => {
     const raw: CompactCatalog = {
       editions: [[19, 'Espada Sagrada', 2, null, 'PB']],

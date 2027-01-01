@@ -164,6 +164,7 @@ export function validateDeck(deck, format, banlist, rules) {
     }
 
     const limit = maxCopiesForCard(p, format, banlist, validRace ? deck.race : null);
+    if (p.basicGold && limit === Infinity) continue;
     const prev = byCard.get(key);
     byCard.set(key, {
       name: p.name,

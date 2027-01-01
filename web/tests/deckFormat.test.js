@@ -98,6 +98,21 @@ describe('web/deckFormat', () => {
     assert.ok(codes.includes('banned'));
     assert.ok(codes.includes('obsolete_version'));
     assert.ok(codes.includes('outside_pool'));
+
+    // Un Oro sin habilidad homónimo no cuenta contra el límite de copias de un Arma con el mismo nombre
+    const goldCimitarra = card({ name: 'Cimitarra Dorada', type: 'Oro', race: '', rarity: 'Oro Básico', basicGold: true });
+    const weaponCimitarra = card({ name: 'Cimitarra Dorada', type: 'Arma', race: '', basicGold: false });
+    const homonymOk = validateDeck(
+      {
+        ...deck,
+        items: [{ p: goldCimitarra, quantity: 32 }, { p: weaponCimitarra, quantity: 2 }, ...deck.items.slice(1)],
+        initialGoldPrintingId: goldCimitarra.id,
+      },
+      pbEdicion,
+      pbBanlist,
+      emptyRules,
+    );
+    assert.equal(homonymOk.legal, true);
   });
 
   it('expandCatalog expone unique, basicGold, formats, banlists, reworks y sagasByCardKey', () => {
