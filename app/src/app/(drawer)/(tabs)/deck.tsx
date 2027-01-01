@@ -6,11 +6,12 @@ import { Alert, BackHandler, Pressable, RefreshControl, SectionList, StyleSheet,
 import { CardPicker, type PickerOption } from '../../../components/CardPicker';
 import { CardRow, Stepper } from '../../../components/CardRow';
 import { DeckCover } from '../../../components/DeckCover';
+import { DeckFormatBar } from '../../../components/DeckFormatBar';
 import { DeckPaste } from '../../../components/DeckPaste';
 import { DeckScanner } from '../../../components/DeckScanner';
 import { DeckStats } from '../../../components/DeckStats';
 import { WantedShare } from '../../../components/WantedShare';
-import { getMatcher, getPrinting } from '../../../lib/catalog';
+import { getBanlist, getFormats, getMatcher, getPrinting } from '../../../lib/catalog';
 import {
   DECK_SIZE,
   deckCount,
@@ -24,8 +25,17 @@ import {
   type DeckItem,
   type OwnedRow,
 } from '../../../lib/deck';
+import { errorsForItem, isPrintingLegalInFormat, nextFormatPatch, validateDeck } from '../../../lib/deckFormat';
 import type { Printing } from '../../../lib/matcher';
-import { deleteDeck, fetchCollection, fetchDeck, renameDeck, setDeckCards, setDeckCover } from '../../../lib/supabase';
+import {
+  deleteDeck,
+  fetchCollection,
+  fetchDeck,
+  renameDeck,
+  setDeckCards,
+  setDeckCover,
+  setDeckFormat,
+} from '../../../lib/supabase';
 import { colors } from '../../../lib/theme';
 
 type Sheet = 'search' | 'scan' | 'paste' | 'share';
@@ -40,6 +50,9 @@ export default function DeckScreen() {
   const itemsRef = useRef<DeckItem[]>([]);
   const [owned, setOwned] = useState<OwnedRow[]>([]);
   const [cover, setCover] = useState<number | null>(null);
+  const [formatId, setFormatId] = useState<string | null>(null);
+  const [race, setRace] = useState<string | null>(null);
+  const [initialGoldId, setInitialGoldId] = useState<number | null>(null);
   /** La portada que ya se ve en la imagen para compartir. */
   const [sharedCover, setSharedCover] = useState<number | null>(null);
   const [loading, setLoading] = useState(false);
@@ -87,6 +100,9 @@ export default function DeckScreen() {
       setName('');
       setDraft('');
       setCover(null);
+      setFormatId(null);
+      setRace(null);
+      setInitialGoldId(null);
       setReady(false);
     }
     setLoading(true);
@@ -95,6 +111,9 @@ export default function DeckScreen() {
       setName(deck.name);
       setDraft(deck.name);
       setCover(deck.cover_printing_id);
+      setFormatId(deck.format_id ?? null);
+      setRace(deck.race ?? null);
+      setInitialGoldId(deck.initial_gold_printing_id ?? null);
       update(
         deck.deck_cards
           .map((c) => ({ printing: getPrinting(c.printing_id), quantity: c.quantity }))
@@ -122,6 +141,19 @@ export default function DeckScreen() {
   const count = deckCount(items);
   const status = useMemo(() => deckStatus(items, owned), [items, owned]);
   const missing = deckMissing(status);
+  const formats = getFormats();
+  const activeFormat = useMemo(() => formats.find((f) => f.id === formatId) ?? null, [formats, formatId]);
+  const activeBanlist = useMemo(() => (activeFormat ? getBanlist(activeFormat.banlistId) : undefined), [activeFormat]);
+  const validation = useMemo(() => {
+    if (!activeFormat) return null;
+    const m = getMatcher();
+    return validateDeck(
+      { items, race, initialGoldPrintingId: initialGoldId },
+      activeFormat,
+      activeBanlist,
+      { reworks: m.reworks, sagasByCardKey: m.sagasByCardKey },
+    );
+  }, [activeFormat, activeBanlist, items, race, initialGoldId]);
   const sections = useMemo(
     () => groupByType(items).map((g) => ({ title: `${g.type} (${g.count})`, data: g.items })),
     [items],
@@ -186,19 +218,49 @@ export default function DeckScreen() {
   }
 
   const search = useCallback(
-    (query: string): PickerOption[] =>
-      query.trim().length < 2
-        ? []
-        : getMatcher()
-            .search(query, 60)
-            .map((p) => {
-              const have = haveByKey.get(deckKey(p)) ?? 0;
-              return { printing: p, subtitle: have ? `Tenés ${have} sin ofrecer` : 'No la tenés' };
-            }),
-    [haveByKey],
+    (query: string): PickerOption[] => {
+      if (query.trim().length < 2) return [];
+      const m = getMatcher();
+      const rules = { reworks: m.reworks, sagasByCardKey: m.sagasByCardKey };
+      const limit = activeFormat ? m.printings.length : 60;
+      const raw = m.search(query, limit).map((p) => {
+        const have = haveByKey.get(deckKey(p)) ?? 0;
+        const ownedTxt = have ? `Tenés ${have} sin ofrecer` : 'No la tenés';
+        const legal = activeFormat ? isPrintingLegalInFormat(p, activeFormat, activeBanlist, race, rules) : true;
+        return {
+          printing: p,
+          legal,
+          subtitle: legal ? ownedTxt : `No legal en ${activeFormat?.name} · ${ownedTxt}`,
+        };
+      });
+      if (activeFormat) raw.sort((a, b) => Number(b.legal) - Number(a.legal));
+      return raw.slice(0, 60).map(({ printing, subtitle }) => ({ printing, subtitle }));
+    },
+    [haveByKey, activeFormat, activeBanlist, race],
   );
 
   const coverPrinting = deckCover(cover, items);
+
+  async function saveFormat(patch: {
+    format_id?: string | null;
+    race?: string | null;
+    initial_gold_printing_id?: number | null;
+  }) {
+    const prev = { format_id: formatId, race, initial_gold_printing_id: initialGoldId };
+    if ('format_id' in patch) setFormatId(patch.format_id ?? null);
+    if ('race' in patch) setRace(patch.race ?? null);
+    if ('initial_gold_printing_id' in patch) setInitialGoldId(patch.initial_gold_printing_id ?? null);
+    const save = queue.current.then(() => setDeckFormat(id, patch));
+    queue.current = save.catch(() => {});
+    try {
+      await save;
+    } catch (e) {
+      setFormatId(prev.format_id);
+      setRace(prev.race);
+      setInitialGoldId(prev.initial_gold_printing_id);
+      Alert.alert('No se pudo guardar el formato', (e as Error).message);
+    }
+  }
 
   async function saveCover(printingId: number | null) {
     const previous = cover;
@@ -215,12 +277,21 @@ export default function DeckScreen() {
 
   function chooseCover(printing: Printing) {
     const isCover = coverPrinting?.id === printing.id;
-    Alert.alert(printing.name, undefined, [
+    const isInitialGold = initialGoldId === printing.id;
+    const buttons: { text: string; style?: 'cancel' | 'destructive'; onPress?: () => void }[] = [
       { text: 'Cancelar', style: 'cancel' },
       isCover
         ? { text: 'Quitar portada', onPress: () => saveCover(null) }
         : { text: 'Usar como portada', onPress: () => saveCover(printing.id) },
-    ]);
+    ];
+    if (activeFormat && printing.basicGold) {
+      buttons.push(
+        isInitialGold
+          ? { text: 'Quitar Oro Inicial', onPress: () => saveFormat({ initial_gold_printing_id: null }) }
+          : { text: 'Usar como Oro Inicial', onPress: () => saveFormat({ initial_gold_printing_id: printing.id }) },
+      );
+    }
+    Alert.alert(printing.name, undefined, buttons);
   }
 
   async function rename() {
@@ -292,6 +363,20 @@ export default function DeckScreen() {
               ) : null}
             </Text>
             <Text style={styles.hint}>Cuentan las copias de cualquier versión del mismo bloque que no ofrecés.</Text>
+            <DeckFormatBar
+              formats={formats}
+              formatId={formatId}
+              race={race}
+              initialGoldId={initialGoldId}
+              items={items}
+              validation={validation}
+              disabled={!ready}
+              onSelectFormat={(nextId) =>
+                saveFormat(nextFormatPatch({ race, initial_gold_printing_id: initialGoldId }, nextId, formats))
+              }
+              onSelectRace={(nextRace) => saveFormat({ race: nextRace })}
+              onSelectInitialGold={(nextGold) => saveFormat({ initial_gold_printing_id: nextGold })}
+            />
             <View style={styles.actions}>
               <Action icon="search" label="Buscar" onPress={() => setSheet('search')} disabled={!ready} />
               <Action icon="scan" label="Escanear" onPress={() => setSheet('scan')} disabled={!ready} />
@@ -303,11 +388,17 @@ export default function DeckScreen() {
         renderSectionHeader={({ section }) => <Text style={styles.section}>{section.title}</Text>}
         renderItem={({ item }) => {
           const s = status.get(deckKey(item.printing));
+          const cardErrors = validation ? errorsForItem(item.printing, validation.errors) : [];
+          const parts = [
+            item.printing.id === initialGoldId ? 'Oro Inicial' : null,
+            s ? statusLabel(s) : null,
+            cardErrors[0] ?? null,
+          ].filter(Boolean);
           return (
             <CardRow
               printing={item.printing}
-              subtitle={s ? statusLabel(s) : undefined}
-              danger={Boolean(s?.missing)}
+              subtitle={parts.length ? parts.join(' · ') : undefined}
+              danger={Boolean(s?.missing) || cardErrors.length > 0}
               onLongPress={() => chooseCover(item.printing)}
               right={<Stepper value={item.quantity} onChange={(q) => changeQty(item.printing, q)} />}
             />

@@ -2,7 +2,9 @@ import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
 
 import { expandCatalog } from '../catalog.js';
-import { isPrintingLegalInFormat, maxCopiesForCard, raceMatches, validateDeck } from '../deckFormat.js';
+import {
+  basicGoldsInDeck, errorsForItem, isPrintingLegalInFormat, maxCopiesForCard, nextFormatPatch, raceMatches, validateDeck,
+} from '../deckFormat.js';
 
 let nextId = 1;
 const card = (p = {}) => ({
@@ -31,8 +33,8 @@ const pbEdicion = {
   initialGold: { required: true, mustBeBasic: true, includedInDeckSize: true },
   reworksReplaceOriginal: true,
   allowedSagas: ['Espada Sagrada', 'Helénica', 'Hijos de Daana'],
-  races: ['Caballero', 'Faerie', 'Defensor'],
-  raceToSaga: { Caballero: 'Espada Sagrada', Faerie: 'Espada Sagrada', Defensor: 'Hijos de Daana' },
+  races: ['Caballero', 'Faerie', 'Héroe', 'Defensor'],
+  raceToSaga: { Caballero: 'Espada Sagrada', Faerie: 'Espada Sagrada', Héroe: 'Helénica', Defensor: 'Hijos de Daana' },
   banlistId: 'pb-ed-test',
 };
 
@@ -76,11 +78,15 @@ describe('web/deckFormat', () => {
     const oldTartaro = card({ name: 'Tártaro', type: 'Tótem', race: '' });
     const newTartaro = card({ name: 'Tártaro', type: 'Tótem', race: '', rarity: 'Reworks' });
     const helenica = card({ name: 'Rayo', type: 'Talismán', race: '', saga: 'Helénica' });
+    const ariadna = card({ name: 'Ariadna', type: 'Aliado', race: 'Caballero', saga: 'Helénica' });
     const extra = card({ name: 'Carta Extra', type: 'Talismán', race: '', saga: 'Halloween' });
     const rules = { reworks: { 'PB|tartaro': [newTartaro.id] }, sagasByCardKey: new Map() };
 
     assert.equal(isPrintingLegalInFormat(helenica, pbEdicion, pbBanlist, 'Caballero', rules), false);
+    assert.equal(isPrintingLegalInFormat(helenica, pbEdicion, pbBanlist, null, rules), true);
+    assert.equal(isPrintingLegalInFormat(ariadna, pbEdicion, pbBanlist, null, rules), false);
     assert.equal(isPrintingLegalInFormat(extra, pbEdicion, pbBanlist, 'Caballero', rules), true);
+    assert.equal(isPrintingLegalInFormat(extra, pbEdicion, pbBanlist, null, rules), true);
     assert.equal(maxCopiesForCard(card({ name: 'Taliesin', race: 'Faerie' }), pbEdicion, pbBanlist, 'Faerie'), 1);
     assert.equal(maxCopiesForCard(card({ name: 'Taliesin', race: 'Defensor', saga: 'Hijos de Daana' }), pbEdicion, pbBanlist, 'Defensor'), 3);
 
@@ -113,6 +119,31 @@ describe('web/deckFormat', () => {
       emptyRules,
     );
     assert.equal(homonymOk.legal, true);
+
+    // bannedPrintings prohíbe solo esa impresión puntual
+    const cofradia = card({ name: 'Espada Real', edition: { id: 61, title: 'Cofradía', block: 'PB' }, type: 'Oro', race: '' });
+    const elReto = card({ name: 'Espada Real', edition: { id: 57, title: 'El Reto', block: 'PB' }, type: 'Oro', race: '' });
+    const ban = { ...pbBanlist, bannedPrintings: [cofradia.id] };
+    assert.equal(isPrintingLegalInFormat(cofradia, pbEdicion, ban, 'Caballero', emptyRules), false);
+    assert.equal(isPrintingLegalInFormat(elReto, pbEdicion, ban, 'Caballero', emptyRules), true);
+
+    // Helpers de UI
+    assert.deepEqual(basicGoldsInDeck([{ p: gold, quantity: 3 }, { p: cofradia, quantity: 1 }]), [gold]);
+    const errs = [
+      { code: 'banned', message: 'Prohibida', cardKey: 'PB|espada real', printingId: cofradia.id },
+      { code: 'too_many_copies', message: 'Arma homónima excedida', cardKey: 'PB|oro basico' },
+    ];
+    assert.deepEqual(errorsForItem(cofradia, errs), ['Prohibida']);
+    assert.deepEqual(errorsForItem(elReto, errs), []);
+    assert.deepEqual(errorsForItem(gold, errs), []);
+    assert.deepEqual(
+      nextFormatPatch({ race: 'Caballero', initial_gold_printing_id: gold.id }, null, [pbEdicion]),
+      { format_id: null, race: null, initial_gold_printing_id: null },
+    );
+    assert.deepEqual(
+      nextFormatPatch({ race: 'Caballero', initial_gold_printing_id: gold.id }, 'pb-racial-edicion', [pbEdicion]),
+      { format_id: 'pb-racial-edicion', race: 'Caballero', initial_gold_printing_id: gold.id },
+    );
   });
 
   it('expandCatalog expone unique, basicGold, formats, banlists, reworks y sagasByCardKey', () => {

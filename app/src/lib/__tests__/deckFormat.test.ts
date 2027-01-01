@@ -1,6 +1,9 @@
 import {
+  basicGoldsInDeck,
+  errorsForItem,
   isPrintingLegalInFormat,
   maxCopiesForCard,
+  nextFormatPatch,
   raceMatches,
   validateDeck,
   type CatalogRules,
@@ -41,10 +44,11 @@ const pbEdicion: Format = {
   initialGold: { required: true, mustBeBasic: true, includedInDeckSize: true },
   reworksReplaceOriginal: true,
   allowedSagas: ['Espada Sagrada', 'Helénica', 'Hijos de Daana', 'Dominios de Ra'],
-  races: ['Caballero', 'Faerie', 'Defensor', 'Faraón'],
+  races: ['Caballero', 'Faerie', 'Héroe', 'Defensor', 'Faraón'],
   raceToSaga: {
     Caballero: 'Espada Sagrada',
     Faerie: 'Espada Sagrada',
+    Héroe: 'Helénica',
     Defensor: 'Hijos de Daana',
     Faraón: 'Dominios de Ra',
   },
@@ -210,6 +214,7 @@ describe('validateDeck', () => {
   it('valida pool de edición, reprints por sagasByCardKey y allowedExtra en Racial Edición', () => {
     const { gold, deck } = legalDeck();
     const helenicaTalisman = card({ name: 'Rayo', type: 'Talismán', race: '', saga: 'Helénica' });
+    const ariadna = card({ name: 'Ariadna', type: 'Aliado', race: 'Caballero', saga: 'Helénica' });
     const cofradiaReprint = card({ name: 'Plaga', type: 'Talismán', race: '', saga: 'Halloween' });
     const extraCard = card({ name: 'Carta Extra', type: 'Talismán', race: '', saga: 'Halloween' });
     const rules: CatalogRules = {
@@ -218,8 +223,11 @@ describe('validateDeck', () => {
     };
 
     expect(isPrintingLegalInFormat(helenicaTalisman, pbEdicion, pbBanlist, 'Caballero', rules)).toBe(false);
+    expect(isPrintingLegalInFormat(helenicaTalisman, pbEdicion, pbBanlist, null, rules)).toBe(true);
+    expect(isPrintingLegalInFormat(ariadna, pbEdicion, pbBanlist, null, rules)).toBe(false);
     expect(isPrintingLegalInFormat(cofradiaReprint, pbEdicion, pbBanlist, 'Caballero', rules)).toBe(true);
     expect(isPrintingLegalInFormat(extraCard, pbEdicion, pbBanlist, 'Caballero', rules)).toBe(true);
+    expect(isPrintingLegalInFormat(extraCard, pbEdicion, pbBanlist, null, rules)).toBe(true);
 
     const r = validateDeck(
       { ...deck, items: [{ printing: gold, quantity: 33 }, ...deck.items.slice(1), { printing: helenicaTalisman, quantity: 1 }] },
@@ -283,6 +291,65 @@ describe('validateDeck', () => {
       emptyRules,
     );
     expect(r.legal).toBe(true);
+  });
+
+  it('prohíbe impresiones puntuales en bannedPrintings sin prohibir otras impresiones con el mismo nombre', () => {
+    const { gold, deck } = legalDeck();
+    const cofradia = card({ name: 'Espada Real', editionTitle: 'Cofradía', type: 'Oro', race: '', saga: 'Espada Sagrada' });
+    const elReto = card({ name: 'Espada Real', editionTitle: 'El Reto', type: 'Oro', race: '', saga: 'Espada Sagrada' });
+    const ban = { ...pbBanlist, bannedPrintings: [cofradia.id] };
+
+    expect(isPrintingLegalInFormat(cofradia, pbEdicion, ban, 'Caballero', emptyRules)).toBe(false);
+    expect(isPrintingLegalInFormat(elReto, pbEdicion, ban, 'Caballero', emptyRules)).toBe(true);
+
+    const bad = validateDeck(
+      { ...deck, items: [{ printing: gold, quantity: 33 }, ...deck.items.slice(1), { printing: cofradia, quantity: 1 }] },
+      pbEdicion,
+      ban,
+      emptyRules,
+    );
+    expect(bad.errors.map((e) => e.code)).toContain('banned');
+
+    const ok = validateDeck(
+      { ...deck, items: [{ printing: gold, quantity: 33 }, ...deck.items.slice(1), { printing: elReto, quantity: 1 }] },
+      pbEdicion,
+      ban,
+      emptyRules,
+    );
+    expect(ok.legal).toBe(true);
+  });
+
+  it('helpers de UI: basicGoldsInDeck, errorsForItem y nextFormatPatch', () => {
+    const g1 = card({ name: 'Oro', type: 'Oro', race: '', basicGold: true });
+    const g2 = card({ name: 'Oro Especial', type: 'Oro', race: '', basicGold: false });
+    const ally = card({ name: 'Sir Lancelot' });
+    expect(basicGoldsInDeck([{ printing: g1, quantity: 3 }, { printing: g2, quantity: 1 }, { printing: ally, quantity: 2 }])).toEqual([g1]);
+
+    const errs = [
+      { code: 'banned' as const, message: 'Prohibida por impresión', cardKey: 'PB|oro especial', printingId: g2.id },
+      { code: 'too_many_copies' as const, message: 'Demasiadas copias', cardKey: 'PB|sir lancelot' },
+      { code: 'too_many_copies' as const, message: 'Cimitarra arma excedida', cardKey: 'PB|oro' },
+    ];
+    expect(errorsForItem(g2, errs)).toEqual(['Prohibida por impresión']);
+    expect(errorsForItem(ally, errs)).toEqual(['Demasiadas copias']);
+    expect(errorsForItem(g1, errs)).toEqual([]);
+
+    const peFmt: Format = { ...pbEdicion, id: 'pe-racial-edicion', block: 'PE', races: ['Bárbaro', 'Eterno'] };
+    expect(nextFormatPatch({ race: 'Caballero', initial_gold_printing_id: g1.id }, null, [pbEdicion, peFmt])).toEqual({
+      format_id: null,
+      race: null,
+      initial_gold_printing_id: null,
+    });
+    expect(nextFormatPatch({ race: 'Caballero', initial_gold_printing_id: g1.id }, 'pe-racial-edicion', [pbEdicion, peFmt])).toEqual({
+      format_id: 'pe-racial-edicion',
+      race: null,
+      initial_gold_printing_id: g1.id,
+    });
+    expect(nextFormatPatch({ race: 'Caballero', initial_gold_printing_id: g1.id }, 'pb-racial-edicion', [pbEdicion, peFmt])).toEqual({
+      format_id: 'pb-racial-edicion',
+      race: 'Caballero',
+      initial_gold_printing_id: g1.id,
+    });
   });
 
   it('Matcher expande unique, basicGolds, reworks, formats, banlists y sagasByCardKey desde CompactCatalog', () => {
