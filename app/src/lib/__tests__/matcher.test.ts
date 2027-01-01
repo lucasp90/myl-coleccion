@@ -54,3 +54,13 @@ it('una carta sin textos no impide armar el índice', () => {
   });
   expect(matcher.search('anubis')).toMatchObject([{ id: 5, ability: '', flavour: '' }]);
 });
+
+it('ocultar una carta no cambia el total impreso con el que se reconocen las demás', () => {
+  const row = (id: number, number: string, name: string) => [id, 21, number, name, null, null, null, null, null, '', ''] as [number, number, string, string, null, null, null, null, null, string, string];
+  const matcher = new Matcher({
+    editions: [[21, 'Kemet', 11, null, 'PB']], races: {}, rarities: {}, types: {},
+    printings: [row(5, '1', 'Anubis')],
+    hidden: [row(6, '2', 'Falsa')],
+  });
+  expect(matcher.match(['1/12'])[0]?.printing.id).toBe(5);
+});
