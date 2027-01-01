@@ -14,7 +14,7 @@
 ## Flujo de datos
 
 1. Los datos se editan en `mitos-y-leyendas-cards/data/` (gestor o a mano) y `catalogo.yml` genera ahí `catalog.json` (ver [Catálogo](catalogo.md)).
-2. El APK incluye una copia, `app/assets/catalog.json`, que `release.yml` actualiza antes de compilar (`require` en `app/src/lib/catalog.ts`). El matcher del escáner y la búsqueda se arman con él al primer uso.
+2. El APK incluye una copia, `app/assets/catalog.json`, que `release.yml` actualiza antes de compilar (`require` en `app/src/lib/catalog.ts`). Al abrirse o volver a primer plano, `refreshCatalog()` baja el de `main` si cambió (ETag) y lo guarda en el teléfono; al instalar otra versión se descarta esa copia y se parte de la del APK. El matcher del escáner y la búsqueda se arman con él al primer uso.
 3. Al escanear o buscar, las cartas quedan en una lista de **pendientes** en memoria (`app/src/lib/pending.tsx`). Al guardar se llama a `add_to_collection` o `remove_from_collection` en Supabase.
 4. Al mergear a `main`, `pages.yml` publica `web/` en `https://lucasp90.github.io/myl-coleccion/`.
 5. La web simple y myl-binder bajan `catalog.json` de `main` de mitos-y-leyendas-cards por raw.githubusercontent.com (respaldo: la copia publicada en Pages) y leen `collection` y `wishlist` de Supabase con la clave anónima, filtrando por el `owner` configurado.

@@ -32,7 +32,7 @@ La regla de incluir tests unitarios en cada cambio está en `AGENTS.md`.
 
 La URL y la clave anónima de Supabase y la URL de la carpeta web van en el `env` del workflow.
 
-**Cuándo hace falta un APK nuevo:** cambios de código de la app, del catálogo (va dentro del bundle) o de módulos nativos. Cambios solo de Supabase o de las webs no lo necesitan, salvo que la app use algo nuevo.
+**Cuándo hace falta un APK nuevo:** cambios de código de la app o de módulos nativos. Cambios solo del catálogo, de Supabase o de las webs no lo necesitan, salvo que la app use algo nuevo.
 
 ## Web simple
 

@@ -32,9 +32,9 @@ flowchart LR
   R -- WebP --> APK & GP & NB
 ```
 
-- **El catálogo no vive en la base.** Su única fuente es mitos-y-leyendas-cards; el APK lleva una copia y las webs lo leen de ahí. Supabase solo guarda `printing_id` y cantidades.
+- **El catálogo no vive en la base.** Su única fuente es mitos-y-leyendas-cards; el APK lleva una copia que la app actualiza al abrirse, y las webs lo leen de ahí. Supabase solo guarda `printing_id` y cantidades.
 - **Una sola persona escribe.** La app inicia sesión con email y contraseña; la web lee de forma anónima lo que las políticas RLS dejan ver.
-- **Cambiar el catálogo requiere APK nuevo** para que el escáner y la búsqueda lo vean. Las webs lo toman solas unos minutos después.
+- **Cambiar el catálogo no requiere APK nuevo.** La app lo baja al abrirse y las webs lo leen al cargar; puede tardar unos minutos en publicarse.
 
 ## Repositorios
 
