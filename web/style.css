@@ -12,6 +12,7 @@ button { cursor: pointer; }
 button:hover { border-color: var(--accent); }
 button:disabled { opacity: .6; cursor: progress; }
 .share { background: #25d366; color: #0b2e17; border-color: #25d366; font-weight: 700; }
+select { max-width: 100%; }
 input[type=search] { flex: 1 1 200px; }
 .check { display: flex; gap: 6px; align-items: center; color: var(--muted); }
 .tabs button.active { background: var(--accent); color: var(--bg); border-color: var(--accent); }
@@ -107,7 +108,7 @@ button.link { background: none; border: none; padding: 0; color: var(--accent); 
 .more { text-align: center; }
 .editor { width: min(860px, 96vw); max-width: none; }
 .editor h2 { margin: 0 0 10px; color: var(--accent); font-size: 18px; }
-.editor-layout { display: grid; grid-template-columns: 220px 1fr; gap: 16px; align-items: start; }
+.editor-layout { display: grid; grid-template-columns: 220px minmax(0, 1fr); gap: 16px; align-items: start; }
 .editor-image { display: flex; flex-direction: column; gap: 8px; }
 .file { background: var(--card); border: 1px solid var(--border); border-radius: 8px; padding: 8px 10px; text-align: center; cursor: pointer; }
 .file:focus-within, .file:hover { border-color: var(--accent); }
@@ -116,4 +117,4 @@ button.link { background: none; border: none; padding: 0; color: var(--accent); 
 .fields .wide { grid-column: 1 / -1; margin: 0; }
 .fields label:not(.check) { display: flex; flex-direction: column; gap: 2px; color: var(--muted); font-size: 13px; }
 .fields input:not([type=checkbox]), .fields select, .fields textarea { width: 100%; background: var(--card); color: var(--text); border: 1px solid var(--border); border-radius: 8px; padding: 8px; font: 15px/1.4 system-ui, sans-serif; }
-@media (max-width: 640px) { .editor-layout { grid-template-columns: 1fr; } .editor-image .deck-cover { width: 150px; margin: 0 auto; } }
+@media (max-width: 640px) { .editor-layout { grid-template-columns: minmax(0, 1fr); } .editor-image .deck-cover { width: 150px; margin: 0 auto; } }
