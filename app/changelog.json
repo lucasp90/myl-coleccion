@@ -1,5 +1,14 @@
 [
   {
+    "version": "0.33.0",
+    "date": "2027-01-01",
+    "changes": [
+      "Mazos: elegí formato oficial (Primer Bloque y Primera Era, Racial Edición y Racial Libre), raza y Oro Inicial.",
+      "Validación de legalidad contra las banlists oficiales: 50 cartas incluyendo Oro Inicial sin habilidad, mínimo de 16 Aliados, Cartas Únicas, reworks vigentes, pool de edición y cartas prohibidas.",
+      "Cada carta muestra sus avisos de legalidad y el buscador prioriza las cartas legales para el formato y la raza elegidos."
+    ]
+  },
+  {
     "version": "0.32.0",
     "date": "2027-01-01",
     "changes": [
