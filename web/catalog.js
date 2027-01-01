@@ -28,23 +28,44 @@ export const loadCatalog = async () => expandCatalog(await fetchCatalog());
 export function expandCatalog(c) {
   const editions = new Map(c.editions.map(([id, title, , , block], order) => [id, { id, title, order, block: block ?? null }]));
   const sagas = new Map(Object.entries(c.sagas ?? {}).flatMap(([saga, ids]) => ids.map((id) => [id, saga])));
+  const uniqueIds = new Set(c.unique ?? []);
+  const basicGoldIds = new Set(c.basicGolds ?? []);
   const printings = new Map();
+  const sagasByCardKey = new Map();
+  const cardKey = (name) => norm(name).replace(/[^a-z0-9ñ]+/g, ' ').trim().replace(/ carta texturizada$/, '');
   const add = (p, hidden) => {
     const [id, ed, number, name, rarity, race, type, cost, damage, ability, flavour, image, key] = p;
+    const edition = editions.get(ed);
+    const saga = sagas.get(id) ?? '';
     printings.set(id, {
       id, number, name, hidden,
       damage: damage ?? null, ability: ability ?? '', flavour: flavour ?? '', file: `${ed}/${key ?? number}`,
-      edition: editions.get(ed),
-      saga: sagas.get(id) ?? '',
+      edition,
+      saga,
       rarity: c.rarities[rarity] ?? '', race: c.races[race] ?? '', type: c.types[type] ?? '', cost: cost ?? null,
       image: image ?? imageUrl(ed, number),
       thumb: thumbUrl(ed, key ?? number),
       thumbRaw: thumbRawUrl(ed, key ?? number),
+      unique: uniqueIds.has(id),
+      basicGold: basicGoldIds.has(id),
     });
+    if (!hidden && saga && edition?.block) {
+      const k = `${edition.block}|${cardKey(name)}`;
+      let set = sagasByCardKey.get(k);
+      if (!set) sagasByCardKey.set(k, (set = new Set()));
+      set.add(saga);
+    }
   };
   for (const p of c.printings) add(p, false);
   for (const p of c.hidden ?? []) add(p, true);
-  return { editions, printings };
+  return {
+    editions,
+    printings,
+    formats: c.formats ?? [],
+    banlists: c.banlists ?? {},
+    reworks: c.reworks ?? {},
+    sagasByCardKey,
+  };
 }
 
 /**
