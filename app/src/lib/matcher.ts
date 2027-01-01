@@ -8,6 +8,41 @@
  *  - la leyenda "JUEGO ORGANIZADO" / "EDICIÓN LIMITADA JO" de las promos, que no tienen número
  */
 
+export type Format = {
+  id: string;
+  name: string;
+  block: 'PB' | 'PE';
+  mode: 'racial-edicion' | 'racial-libre';
+  deckSize: number;
+  defaultMaxCopies: number;
+  maxCopiesByType?: Record<string, number>;
+  minAllies: number;
+  initialGold: { required: boolean; mustBeBasic: boolean; includedInDeckSize: boolean };
+  reworksReplaceOriginal: boolean;
+  allowedSagas: string[];
+  races: string[];
+  raceToSaga?: Record<string, string>;
+  banlistId: string;
+};
+
+export type Banlist = {
+  id: string;
+  formatId: string;
+  name: string;
+  effectiveFrom: string;
+  source: 'oficial';
+  sourceUrl: string;
+  limits: Record<string, 0 | 1 | 2>;
+  byRace?: Record<string, Record<string, 0 | 1 | 2>>;
+  allowedExtra?: {
+    global?: string[];
+    bySaga?: Record<string, string[]>;
+    byRace?: Record<string, string[]>;
+  };
+  unimported?: string[];
+  notes?: string[];
+};
+
 export type CompactCatalog = {
   editions: [id: number, title: string, cardCount: number, printedTotal: number | null, block: string | null][];
   races: Record<string, string>;
@@ -17,6 +52,14 @@ export type CompactCatalog = {
   totals?: Record<string, number>;
   /** Saga (Primer Bloque y Primera Era) → ids de impresión. */
   sagas?: Record<string, number[]>;
+  /** Ids de impresiones que son Carta Única (máximo 1 copia). */
+  unique?: number[];
+  /** Ids de impresiones de Oro sin habilidad (ilimitados, válidos como Oro Inicial). */
+  basicGolds?: number[];
+  /** `block|nombre` → ids de impresiones Rework vigentes (reemplazan a la versión anterior). */
+  reworks?: Record<string, number[]>;
+  formats?: Format[];
+  banlists?: Record<string, Banlist>;
   printings: [
     id: number,
     editionId: number,
@@ -57,6 +100,8 @@ export type Printing = {
   image: string;
   /** WebP de 360 px en el espejo (lucasp90/mitos-y-leyendas-cards); puede no existir todavía. */
   thumb: string;
+  unique: boolean;
+  basicGold: boolean;
 };
 
 export type Match = { printing: Printing; score: number };
@@ -148,6 +193,10 @@ function capOthers(results: Match[], preferred: (p: Printing) => boolean) {
 export class Matcher {
   readonly printings: Printing[];
   readonly hidden: Printing[];
+  readonly formats: Format[];
+  readonly banlists: Record<string, Banlist>;
+  readonly reworks: Record<string, number[]>;
+  readonly sagasByCardKey: Map<string, Set<string>>;
   private nameKeys: string[];
   private tokenSets: Set<string>[];
   private index = new Map<string, number[]>();
@@ -166,6 +215,11 @@ export class Matcher {
     for (const [id, total] of Object.entries(catalog.totals ?? {})) this.totals.set(Number(id), total);
     const sagas = new Map<number, string>();
     for (const [saga, ids] of Object.entries(catalog.sagas ?? {})) for (const id of ids) sagas.set(id, saga);
+    const uniqueIds = new Set(catalog.unique ?? []);
+    const basicGoldIds = new Set(catalog.basicGolds ?? []);
+    this.formats = catalog.formats ?? [];
+    this.banlists = catalog.banlists ?? {};
+    this.reworks = catalog.reworks ?? {};
     const expand = (p: CompactCatalog['printings'][number]): Printing => ({
       id: p[0],
       editionId: p[1],
@@ -183,9 +237,19 @@ export class Matcher {
       flavour: p[10] ?? '',
       image: p[11] ?? imageUrl(p[1], p[2]),
       thumb: thumbUrl(p[1], p[12] ?? p[2]),
+      unique: uniqueIds.has(p[0]),
+      basicGold: basicGoldIds.has(p[0]),
     });
     this.printings = catalog.printings.map(expand);
     this.hidden = (catalog.hidden ?? []).map(expand);
+    this.sagasByCardKey = new Map();
+    for (const p of this.printings) {
+      if (!p.saga || !p.block) continue;
+      const key = `${p.block}|${cardKey(p.name)}`;
+      let set = this.sagasByCardKey.get(key);
+      if (!set) this.sagasByCardKey.set(key, (set = new Set()));
+      set.add(p.saga);
+    }
     this.nameKeys = this.printings.map((p) => normalize(p.name));
     this.tokenSets = this.printings.map((p) => new Set([...tokens(p.name), ...tokens(p.ability), ...tokens(p.flavour)]));
     this.tokenSets.forEach((set, i) => {

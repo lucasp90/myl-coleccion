@@ -1,4 +1,4 @@
-import { setDeckCards, setDeckCover } from '../supabase';
+import { setDeckCards, setDeckCover, setDeckFormat } from '../supabase';
 
 const mockCalls: { table: string; op: string; args: unknown[] }[] = [];
 
@@ -46,5 +46,17 @@ describe('setDeckCards', () => {
       { table: 'decks', op: 'update', args: [{ cover_printing_id: null }] },
       { table: 'decks', op: 'eq', args: ['id', 7] },
     ]);
+  });
+
+  it('guarda formato, raza y Oro Inicial en decks actualizando updated_at', async () => {
+    await setDeckFormat(7, { format_id: 'pb-racial-edicion', race: 'Caballero', initial_gold_printing_id: 101 });
+    expect(mockCalls[0].table).toBe('decks');
+    expect(mockCalls[0].op).toBe('update');
+    expect(mockCalls[0].args[0]).toMatchObject({
+      format_id: 'pb-racial-edicion',
+      race: 'Caballero',
+      initial_gold_printing_id: 101,
+    });
+    expect(mockCalls[1]).toEqual({ table: 'decks', op: 'eq', args: ['id', 7] });
   });
 });

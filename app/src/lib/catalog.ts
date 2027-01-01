@@ -3,7 +3,7 @@ import { File, Paths } from 'expo-file-system';
 import { useSyncExternalStore } from 'react';
 
 import { downloadCatalog, parseSaved, type SavedCatalog } from './catalogUpdate';
-import { Matcher, normalize, type CompactCatalog, type Printing } from './matcher';
+import { Matcher, normalize, type Banlist, type CompactCatalog, type Format, type Printing } from './matcher';
 import { fetchCollection, type CollectionRow } from './supabase';
 
 const appVersion = Constants.expoConfig?.version ?? '';
@@ -76,6 +76,14 @@ export function useCatalogVersion(): number {
 export function getPrinting(id: number): Printing | undefined {
   if (!byId) byId = new Map([...getMatcher().printings, ...getMatcher().hidden].map((p) => [p.id, p]));
   return byId.get(id);
+}
+
+export function getFormats(): Format[] {
+  return getMatcher().formats;
+}
+
+export function getBanlist(id: string): Banlist | undefined {
+  return getMatcher().banlists[id];
 }
 
 /** Todas las impresiones (ediciones) de una carta con el mismo nombre. */

@@ -299,13 +299,19 @@ export type Deck = {
   name: string;
   updated_at: string;
   cover_printing_id: number | null;
+  format_id: string | null;
+  race: string | null;
+  initial_gold_printing_id: number | null;
   deck_cards: DeckCard[];
 };
+
+const DECK_SELECT =
+  'id, name, updated_at, cover_printing_id, format_id, race, initial_gold_printing_id, deck_cards(printing_id, quantity)';
 
 export async function fetchDecks(): Promise<Deck[]> {
   const { data, error } = await supabase
     .from('decks')
-    .select('id, name, updated_at, cover_printing_id, deck_cards(printing_id, quantity)')
+    .select(DECK_SELECT)
     .eq('owner', await ownerId())
     .order('updated_at', { ascending: false });
   if (error) throw error;
@@ -313,11 +319,7 @@ export async function fetchDecks(): Promise<Deck[]> {
 }
 
 export async function fetchDeck(id: number): Promise<Deck> {
-  const { data, error } = await supabase
-    .from('decks')
-    .select('id, name, updated_at, cover_printing_id, deck_cards(printing_id, quantity)')
-    .eq('id', id)
-    .single();
+  const { data, error } = await supabase.from('decks').select(DECK_SELECT).eq('id', id).single();
   if (error) throw error;
   return data;
 }
@@ -336,6 +338,18 @@ export async function renameDeck(id: number, name: string) {
 /** Elige la carta de portada (o ninguna, con `null`). */
 export async function setDeckCover(id: number, printingId: number | null) {
   const { error } = await supabase.from('decks').update({ cover_printing_id: printingId }).eq('id', id);
+  if (error) throw error;
+}
+
+/** Configura formato, raza y/o Oro Inicial del mazo. */
+export async function setDeckFormat(
+  id: number,
+  patch: { format_id?: string | null; race?: string | null; initial_gold_printing_id?: number | null },
+) {
+  const { error } = await supabase
+    .from('decks')
+    .update({ ...patch, updated_at: new Date().toISOString() })
+    .eq('id', id);
   if (error) throw error;
 }
 

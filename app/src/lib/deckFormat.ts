@@ -1,0 +1,265 @@
+import { deckCount, deckKey, type DeckItem } from './deck';
+import { normalize, type Banlist, type Format, type Printing } from './matcher';
+
+export type CatalogRules = {
+  reworks: Record<string, number[]>;
+  sagasByCardKey: Map<string, Set<string>>;
+};
+
+export type DeckInput = {
+  items: DeckItem[];
+  race: string | null;
+  initialGoldPrintingId: number | null;
+};
+
+export type DeckErrorCode =
+  | 'missing_race'
+  | 'invalid_race'
+  | 'deck_size'
+  | 'missing_initial_gold'
+  | 'initial_gold_not_in_deck'
+  | 'initial_gold_not_basic'
+  | 'not_playable'
+  | 'wrong_block'
+  | 'obsolete_version'
+  | 'wrong_race'
+  | 'min_allies'
+  | 'outside_pool'
+  | 'banned'
+  | 'too_many_copies';
+
+export type DeckValidationError = {
+  code: DeckErrorCode;
+  message: string;
+  cardKey?: string;
+  printingId?: number;
+};
+
+export type DeckValidationResult = {
+  legal: boolean;
+  errors: DeckValidationError[];
+  stats: {
+    total: number;
+    allies: number;
+    initialGoldValid: boolean;
+  };
+};
+
+/** Verdadero si la raza de la carta incluye `deckRace` (soporta multi-raza como "Caballero/Héroe" o "Campeón / Samurái"). */
+export function raceMatches(printingRace: string, deckRace: string): boolean {
+  const normCard = normalize(printingRace);
+  const normDeck = normalize(deckRace);
+  if (!normCard || !normDeck || normCard === 'sin raza') return false;
+  if (normCard === normDeck) return true;
+  return normCard.split(/[\s/]+/).includes(normDeck);
+}
+
+function isExtraAllowed(key: string, format: Format, banlist: Banlist | undefined, deckRace: string | null): boolean {
+  const extra = banlist?.allowedExtra;
+  if (!extra) return false;
+  if (extra.global?.includes(key)) return true;
+  if (deckRace) {
+    if (extra.byRace?.[deckRace]?.includes(key)) return true;
+    const saga = format.raceToSaga?.[deckRace];
+    if (saga && extra.bySaga?.[saga]?.includes(key)) return true;
+  }
+  return false;
+}
+
+/** Límite efectivo de copias para una impresión según formato, Carta Única, Oro sin habilidad y banlist. */
+export function maxCopiesForCard(
+  printing: Printing,
+  format: Format,
+  banlist: Banlist | undefined,
+  deckRace: string | null,
+): number {
+  const key = deckKey(printing);
+  const globalBan = banlist?.limits?.[key];
+  const raceBan = deckRace ? banlist?.byRace?.[deckRace]?.[key] : undefined;
+  const banLimit =
+    globalBan !== undefined && raceBan !== undefined
+      ? Math.min(globalBan, raceBan)
+      : (globalBan ?? raceBan);
+
+  if (printing.basicGold) return banLimit ?? Infinity;
+
+  const baseLimit = format.maxCopiesByType?.[printing.type] ?? format.defaultMaxCopies;
+  const uniqueCap = printing.unique ? 1 : Infinity;
+  return Math.min(baseLimit, uniqueCap, banLimit ?? Infinity);
+}
+
+function isInEditionPool(
+  printing: Printing,
+  format: Format,
+  banlist: Banlist | undefined,
+  deckRace: string | null,
+  rules: CatalogRules,
+): boolean {
+  if (printing.basicGold) return true;
+  const key = deckKey(printing);
+  if (isExtraAllowed(key, format, banlist, deckRace)) return true;
+  const cardSagas = rules.sagasByCardKey.get(key);
+
+  if (format.mode === 'racial-edicion') {
+    const targetSaga = deckRace ? format.raceToSaga?.[deckRace] : undefined;
+    if (!targetSaga) return false;
+    return printing.saga === targetSaga || Boolean(cardSagas?.has(targetSaga));
+  }
+
+  // Racial Libre: cualquier edición habilitada del bloque (si una promo no tiene saga cargada, pasa por bloque).
+  if (printing.saga) return format.allowedSagas.includes(printing.saga);
+  if (cardSagas?.size) return [...cardSagas].some((s) => format.allowedSagas.includes(s));
+  return true;
+}
+
+/** Indica si una impresión puntual puede entrar en el mazo (útil para filtrar el buscador de cartas). */
+export function isPrintingLegalInFormat(
+  printing: Printing,
+  format: Format,
+  banlist: Banlist | undefined,
+  deckRace: string | null,
+  rules: CatalogRules,
+): boolean {
+  if (printing.rarity === 'Ficha') return false;
+  if (printing.block !== format.block) return false;
+  const key = deckKey(printing);
+  if (format.reworksReplaceOriginal) {
+    const activeReworks = rules.reworks[key];
+    if (activeReworks?.length && !activeReworks.includes(printing.id)) return false;
+  }
+  if (printing.type === 'Aliado' && deckRace && !raceMatches(printing.race, deckRace)) return false;
+  if (maxCopiesForCard(printing, format, banlist, deckRace) <= 0) return false;
+  if (!isInEditionPool(printing, format, banlist, deckRace, rules)) return false;
+  return true;
+}
+
+/** Valida un mazo contra un formato oficial y su banlist. Devuelve errores por regla y carta. */
+export function validateDeck(
+  deck: DeckInput,
+  format: Format,
+  banlist: Banlist | undefined,
+  rules: CatalogRules,
+): DeckValidationResult {
+  const errors: DeckValidationError[] = [];
+  const total = deckCount(deck.items);
+  const validRace = Boolean(deck.race && format.races.includes(deck.race));
+
+  if (!deck.race) {
+    errors.push({ code: 'missing_race', message: 'Elegí una raza para validar el mazo.' });
+  } else if (!validRace) {
+    errors.push({ code: 'invalid_race', message: `La raza "${deck.race}" no pertenece a ${format.name}.` });
+  }
+
+  if (total !== format.deckSize) {
+    errors.push({ code: 'deck_size', message: `El mazo tiene ${total} cartas (debe tener exactamente ${format.deckSize}).` });
+  }
+
+  let initialGoldValid = !format.initialGold.required;
+  if (format.initialGold.required) {
+    if (deck.initialGoldPrintingId == null) {
+      errors.push({ code: 'missing_initial_gold', message: 'Elegí un Oro Inicial sin habilidad.' });
+    } else {
+      const goldItem = deck.items.find((i) => i.printing.id === deck.initialGoldPrintingId && i.quantity > 0);
+      if (!goldItem) {
+        errors.push({
+          code: 'initial_gold_not_in_deck',
+          message: 'El Oro Inicial elegido tiene que estar incluido en el mazo.',
+          printingId: deck.initialGoldPrintingId,
+        });
+      } else if (format.initialGold.mustBeBasic && !goldItem.printing.basicGold) {
+        errors.push({
+          code: 'initial_gold_not_basic',
+          message: `${goldItem.printing.name} no es un Oro sin habilidad.`,
+          cardKey: deckKey(goldItem.printing),
+          printingId: goldItem.printing.id,
+        });
+      } else {
+        initialGoldValid = true;
+      }
+    }
+  }
+
+  let allies = 0;
+  const byCard = new Map<string, { name: string; quantity: number; limit: number }>();
+
+  for (const item of deck.items) {
+    if (item.quantity <= 0) continue;
+    const p = item.printing;
+    const key = deckKey(p);
+
+    if (p.rarity === 'Ficha') {
+      errors.push({ code: 'not_playable', message: `${p.name} es una Ficha y no puede ir en el mazo.`, cardKey: key, printingId: p.id });
+      continue;
+    }
+    if (p.block !== format.block) {
+      errors.push({ code: 'wrong_block', message: `${p.name} no pertenece a ${format.block}.`, cardKey: key, printingId: p.id });
+      continue;
+    }
+    if (format.reworksReplaceOriginal) {
+      const activeReworks = rules.reworks[key];
+      if (activeReworks?.length && !activeReworks.includes(p.id)) {
+        errors.push({
+          code: 'obsolete_version',
+          message: `${p.name} tiene rework vigente; la versión anterior quedó obsoleta.`,
+          cardKey: key,
+          printingId: p.id,
+        });
+      }
+    }
+    if (p.type === 'Aliado') {
+      if (validRace && deck.race) {
+        if (raceMatches(p.race, deck.race)) allies += item.quantity;
+        else {
+          errors.push({
+            code: 'wrong_race',
+            message: `${p.name} (${p.race || 'Sin Raza'}) no es de raza ${deck.race}.`,
+            cardKey: key,
+            printingId: p.id,
+          });
+        }
+      }
+    }
+    if (validRace && !isInEditionPool(p, format, banlist, deck.race, rules)) {
+      const target = format.mode === 'racial-edicion' && deck.race ? format.raceToSaga?.[deck.race] : format.name;
+      errors.push({
+        code: 'outside_pool',
+        message: `${p.name} no pertenece al pool de ${target}.`,
+        cardKey: key,
+        printingId: p.id,
+      });
+    }
+
+    const limit = maxCopiesForCard(p, format, banlist, validRace ? deck.race : null);
+    const prev = byCard.get(key);
+    byCard.set(key, {
+      name: p.name,
+      quantity: (prev?.quantity ?? 0) + item.quantity,
+      limit: prev ? Math.min(prev.limit, limit) : limit,
+    });
+  }
+
+  if (validRace && allies < format.minAllies) {
+    errors.push({
+      code: 'min_allies',
+      message: `El mazo tiene ${allies} Aliados de raza ${deck.race} (mínimo ${format.minAllies}).`,
+    });
+  }
+
+  for (const [key, info] of byCard) {
+    if (info.limit <= 0) {
+      errors.push({ code: 'banned', message: `${info.name} está prohibida en ${format.name}.`, cardKey: key });
+    } else if (info.quantity > info.limit) {
+      errors.push({
+        code: 'too_many_copies',
+        message: `${info.name}: llevás ${info.quantity} copias (máximo ${info.limit}).`,
+        cardKey: key,
+      });
+    }
+  }
+
+  return {
+    legal: errors.length === 0,
+    errors,
+    stats: { total, allies, initialGoldValid },
+  };
+}
