@@ -46,9 +46,10 @@ describe('addCard', () => {
   it('rechaza la misma carta con el mismo número', () => assert.throws(() => addCard([isis], 7, { name: 'ísis', number: '2' }), /ya está/));
 
   it('los ids nuevos entran en int4 y no chocan con los importados', () => {
-    assert.equal(newCardId(() => 0), 1_500_000_000);
-    assert.ok(newCardId(() => 0.999999999) < 2 ** 31);
-    assert.notEqual(newCardId(), newCardId());
+    assert.equal(newCardId(new Set(), () => 0), 1_500_000_000);
+    assert.ok(newCardId(new Set(), () => 0.999999999) < 2 ** 31);
+    const values = [0, 0.5];
+    assert.equal(newCardId(new Set([1_500_000_000]), () => values.shift()), 1_800_000_000);
   });
 });
 

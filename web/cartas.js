@@ -249,7 +249,7 @@ async function save(event) {
   setBusy(true, 'Guardando…');
   try {
     const gh = repo();
-    const id = card?.id ?? newCardId();
+    const id = card?.id ?? newCardId(state.catalog.printings);
     const imageKey = image && uploadKey(id);
     const sha = image && await gh.uploadBlob(await toBase64(image));
     let product, saved;
