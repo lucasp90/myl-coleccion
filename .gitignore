@@ -1,6 +1,3 @@
-catalog/raw/
-catalog/dist/
-__pycache__/
 node_modules/
 .env
 .env.local

@@ -15,7 +15,7 @@ Todo cambio de comportamiento viene con tests unitarios en el mismo PR:
 | Parte | Dónde van los tests | Cómo correrlos |
 |---|---|---|
 | App (`app/`) | `__tests__/*.test.ts(x)` junto al archivo testeado | `cd app && npm test` (Jest con `jest-expo`) |
-| Catálogo (`catalog/`) | `catalog/tests/test_*.py` | `python3 -m unittest discover -s catalog/tests` |
+| Web (`web/`) | `web/tests/*.test.js` | `cd web && npm test` |
 
 Los tests no deben usar red ni Supabase: si el código hace pedidos, separá la lógica en funciones puras o mockeá `app/src/lib/supabase.ts` con `jest.mock`.
 

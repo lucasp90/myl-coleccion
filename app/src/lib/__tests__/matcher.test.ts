@@ -1,4 +1,4 @@
-import { cardKey, normalize, parseCollectorNumber } from '../matcher';
+import { cardKey, Matcher, normalize, parseCollectorNumber } from '../matcher';
 
 describe('normalize', () => {
   it('saca acentos (también el de la ñ), mayúsculas y signos', () => {
@@ -30,4 +30,37 @@ describe('parseCollectorNumber', () => {
   it('devuelve null si no hay número', () => {
     expect(parseCollectorNumber('Sin número')).toBeNull();
   });
+});
+
+describe('cartas ocultas', () => {
+  it('no se buscan, pero quedan disponibles con sus datos', () => {
+    const matcher = new Matcher({
+      editions: [[21, 'Dominios de Ra', 1, null, 'PB']],
+      races: {},
+      rarities: {},
+      types: { '1': 'Aliado' },
+      printings: [[5, 21, '1', 'Anubis', null, null, 1, null, null, '', '']],
+      hidden: [[6, 21, '2', 'Anubis falso', null, null, 1, null, null, '', '']],
+    });
+    expect(matcher.search('anubis').map((p) => p.id)).toEqual([5]);
+    expect(matcher.hidden).toMatchObject([{ id: 6, name: 'Anubis falso', editionTitle: 'Dominios de Ra', type: 'Aliado' }]);
+  });
+});
+
+it('una carta sin textos no impide armar el índice', () => {
+  const matcher = new Matcher({
+    editions: [[21, 'Dominios de Ra', 1, null, 'PB']], races: {}, rarities: {}, types: {},
+    printings: [[5, 21, '1', 'Anubis', null, null, null, null, null, null, null]],
+  });
+  expect(matcher.search('anubis')).toMatchObject([{ id: 5, ability: '', flavour: '' }]);
+});
+
+it('ocultar una carta no cambia el total impreso con el que se reconocen las demás', () => {
+  const row = (id: number, number: string, name: string) => [id, 21, number, name, null, null, null, null, null, '', ''] as [number, number, string, string, null, null, null, null, null, string, string];
+  const matcher = new Matcher({
+    editions: [[21, 'Kemet', 11, null, 'PB']], races: {}, rarities: {}, types: {},
+    printings: [row(5, '1', 'Anubis')],
+    hidden: [row(6, '2', 'Falsa')],
+  });
+  expect(matcher.match(['1/12'])[0]?.printing.id).toBe(5);
 });

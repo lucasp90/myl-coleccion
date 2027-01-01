@@ -5,7 +5,6 @@
 `.github/workflows/ci.yml` corre en cada PR y push a `main`:
 
 - **app:** `npm ci`, `npx tsc --noEmit`, `npx expo lint` y `npm test` dentro de `app/`.
-- **catalog:** `python -m unittest discover -s catalog/tests`.
 - **web:** `npm test` dentro de `web/`.
 
 `.github/workflows/migrations.yml` corre cuando un PR cambia `supabase/`: aplica todas las migraciones en una base Supabase vacía dentro del runner.
@@ -25,6 +24,7 @@ La regla de incluir tests unitarios en cada cambio está en `AGENTS.md`.
    ```
 4. `.github/workflows/release.yml`:
    - pone la versión del tag en `app.json` y `versionCode = número de corrida + 10`;
+   - `npm run catalog` baja el último `catalog.json` de mitos-y-leyendas-cards;
    - `npx expo prebuild --platform android` y `./gradlew assembleRelease` con Node 22 y Java 17;
    - firma con el keystore de los secrets `ANDROID_KEYSTORE_BASE64` (alias `myl`) y `ANDROID_KEYSTORE_PASSWORD`;
    - crea el release con las notas de `changelog.json` (o notas automáticas si no hay entrada) y sube `myl-coleccion.apk`.
@@ -34,9 +34,9 @@ La URL y la clave anónima de Supabase y la URL de la carpeta web van en el `env
 
 **Cuándo hace falta un APK nuevo:** cambios de código de la app, del catálogo (va dentro del bundle) o de módulos nativos. Cambios solo de Supabase o de las webs no lo necesitan, salvo que la app use algo nuevo.
 
-## Catálogo y web simple
+## Web simple
 
-`.github/workflows/pages.yml` publica `web/` y `catalog.json` en GitHub Pages cuando cambian `web/**` o `app/assets/catalog.json` en `main`. Se puede relanzar con **Run workflow**. A veces falla con `No artifacts named "github-pages"`: se arregla con **Re-run all jobs**.
+`.github/workflows/pages.yml` publica `web/` (con una copia de respaldo del catálogo) en GitHub Pages cuando cambian `web/**` o `app/assets/catalog.json` en `main`. Se puede relanzar con **Run workflow**. A veces falla con `No artifacts named "github-pages"`: se arregla con **Re-run all jobs**.
 
 En Settings → Pages, la fuente tiene que ser **GitHub Actions**; no hay que agregar el workflow sugerido de GitHub (`static.yml`), porque publica el repo crudo.
 
@@ -48,6 +48,6 @@ Netlify compila (`npm run build`, Node 20) y publica `dist/` en cada push a `mai
 
 `mitos-y-leyendas-cards/.github/workflows/mirror.yml` corre a los :17 de cada hora (también a mano con **Run workflow**):
 
-- `mirror/mirror.py` lee el catálogo publicado (bloques PB y PE) y baja hasta 400 imágenes por corrida, una cada 1,5 s, como WebP de 360 px en `webp/<edition_id>/<número>.webp`.
+- `mirror/mirror.py` lee `catalog.json` (bloques PB y PE) y baja hasta 400 imágenes por corrida, una cada 1,5 s, como WebP de 360 px en `webp/<edition_id>/<número>.webp`.
 - Las que fallan quedan en `mirror/failed.txt`.
 - `mirror/convert_local.py` convierte a WebP las imágenes originales de `cards/`, que no se modifican.

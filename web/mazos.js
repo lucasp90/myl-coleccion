@@ -511,7 +511,7 @@ async function main() {
   }
   const [catalog] = await Promise.all([loadCatalog(), supabase()]);
   state.catalog = catalog;
-  state.printings = [...catalog.printings.values()];
+  state.printings = [...catalog.printings.values()].filter((p) => !p.hidden);
   bind();
   const { data } = await state.sb.auth.getSession();
   if (data.session) await signedIn(data.session.user);

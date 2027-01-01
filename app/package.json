@@ -41,6 +41,7 @@
     "typescript": "~6.0.3"
   },
   "scripts": {
+    "catalog": "curl -fsSL https://raw.githubusercontent.com/lucasp90/mitos-y-leyendas-cards/main/catalog.json -o assets/catalog.json",
     "start": "expo start",
     "android": "expo start --android",
     "ios": "expo start --ios",

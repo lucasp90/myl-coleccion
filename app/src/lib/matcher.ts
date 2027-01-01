@@ -27,13 +27,15 @@ export type CompactCatalog = {
     type: number | null,
     cost: number | null,
     damage: number | null,
-    ability: string,
-    flavour: string,
+    ability: string | null,
+    flavour: string | null,
     /** Solo si no es la URL derivable de api.myl.cl; "" si no hay imagen. */
     image?: string,
     /** Número de api.myl.cl y del espejo, cuando difiere del impreso. */
     key?: string,
   ][];
+  /** Cartas sacadas del catálogo: no se buscan ni se escanean, pero se ven si están en la colección o un mazo. */
+  hidden?: CompactCatalog['printings'];
 };
 
 export type Printing = {
@@ -145,6 +147,7 @@ function capOthers(results: Match[], preferred: (p: Printing) => boolean) {
 
 export class Matcher {
   readonly printings: Printing[];
+  readonly hidden: Printing[];
   private nameKeys: string[];
   private tokenSets: Set<string>[];
   private index = new Map<string, number[]>();
@@ -156,11 +159,14 @@ export class Matcher {
 
   constructor(catalog: CompactCatalog) {
     const editions = new Map(catalog.editions.map(([id, title, , , block]) => [id, { title, block }]));
-    catalog.editions.forEach(([id, , count, printed]) => this.editionCount.set(id, printed ?? count));
+    // Sin total impreso se usa la cantidad de cartas; ocultar una no cambia lo que dice el pie de las demás.
+    const hiddenCount = new Map<number, number>();
+    for (const [, edition] of catalog.hidden ?? []) hiddenCount.set(edition, (hiddenCount.get(edition) ?? 0) + 1);
+    catalog.editions.forEach(([id, , count, printed]) => this.editionCount.set(id, printed ?? count + (hiddenCount.get(id) ?? 0)));
     for (const [id, total] of Object.entries(catalog.totals ?? {})) this.totals.set(Number(id), total);
     const sagas = new Map<number, string>();
     for (const [saga, ids] of Object.entries(catalog.sagas ?? {})) for (const id of ids) sagas.set(id, saga);
-    this.printings = catalog.printings.map((p) => ({
+    const expand = (p: CompactCatalog['printings'][number]): Printing => ({
       id: p[0],
       editionId: p[1],
       editionTitle: editions.get(p[1])?.title ?? '',
@@ -173,11 +179,13 @@ export class Matcher {
       type: catalog.types[String(p[6])] ?? '',
       cost: p[7],
       damage: p[8],
-      ability: p[9],
-      flavour: p[10],
+      ability: p[9] ?? '',
+      flavour: p[10] ?? '',
       image: p[11] ?? imageUrl(p[1], p[2]),
       thumb: thumbUrl(p[1], p[12] ?? p[2]),
-    }));
+    });
+    this.printings = catalog.printings.map(expand);
+    this.hidden = (catalog.hidden ?? []).map(expand);
     this.nameKeys = this.printings.map((p) => normalize(p.name));
     this.tokenSets = this.printings.map((p) => new Set([...tokens(p.name), ...tokens(p.ability), ...tokens(p.flavour)]));
     this.tokenSets.forEach((set, i) => {
