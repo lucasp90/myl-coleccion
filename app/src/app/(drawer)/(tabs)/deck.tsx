@@ -222,7 +222,8 @@ export default function DeckScreen() {
       if (query.trim().length < 2) return [];
       const m = getMatcher();
       const rules = { reworks: m.reworks, sagasByCardKey: m.sagasByCardKey };
-      const raw = m.search(query, 60).map((p) => {
+      const limit = activeFormat ? m.printings.length : 60;
+      const raw = m.search(query, limit).map((p) => {
         const have = haveByKey.get(deckKey(p)) ?? 0;
         const ownedTxt = have ? `Tenés ${have} sin ofrecer` : 'No la tenés';
         const legal = activeFormat ? isPrintingLegalInFormat(p, activeFormat, activeBanlist, race, rules) : true;
@@ -233,7 +234,7 @@ export default function DeckScreen() {
         };
       });
       if (activeFormat) raw.sort((a, b) => Number(b.legal) - Number(a.legal));
-      return raw.map(({ printing, subtitle }) => ({ printing, subtitle }));
+      return raw.slice(0, 60).map(({ printing, subtitle }) => ({ printing, subtitle }));
     },
     [haveByKey, activeFormat, activeBanlist, race],
   );
