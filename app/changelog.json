@@ -1,5 +1,14 @@
 [
   {
+    "version": "0.34.0",
+    "date": "2027-01-01",
+    "changes": [
+      "Mazos: listado en tarjetas horizontales de una por fila con formato, raza, estado de legalidad y progreso.",
+      "Nuevo flujo para crear mazos aparte: elegí primero el formato, después la raza y pasá directo al armado.",
+      "Al construir un mazo con formato se muestran de entrada las cartas legales, con filtros por tipo, texto y Solo las que tengo."
+    ]
+  },
+  {
     "version": "0.33.0",
     "date": "2027-01-01",
     "changes": [
