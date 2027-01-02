@@ -1,4 +1,4 @@
-import { createDeck, setDeckCards, setDeckCover, setDeckFormat } from '../supabase';
+import { createDeck, setDeckCards, setDeckCover, setDeckFormat } from '../data';
 
 const mockCalls: { table: string; op: string; args: unknown[] }[] = [];
 
@@ -62,8 +62,8 @@ describe('setDeckCards', () => {
   });
 
   it('createDeck inserta nombre y opcionalmente format_id y race', async () => {
-    const id = await createDeck('Faraón · PB Edición', { format_id: 'pb-racial-edicion', race: 'Faraón' });
-    expect(id).toBe(42);
+    const deck = await createDeck('Faraón · PB Edición', { format_id: 'pb-racial-edicion', race: 'Faraón' });
+    expect(deck).toEqual({ id: 42, deck_cards: [] });
     expect(mockCalls[0]).toEqual({
       table: 'decks',
       op: 'insert',

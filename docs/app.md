@@ -81,7 +81,8 @@ Un mazo es una lista de hasta 50 cartas (`DECK_SIZE`) y no toca la colección. L
 |---|---|
 | `lib/session.tsx` | Sesión de Supabase (persistida en AsyncStorage). |
 | `lib/pending.tsx` | Cartas escaneadas o buscadas sin guardar, y el modo agregar/quitar. Están en memoria: si se cierra la app, se pierden. |
-| `lib/supabase.ts` | Todas las lecturas y escrituras (tablas y RPC, ver [Modelo de datos](modelo-de-datos.md)). |
+| `lib/data.ts` | Lecturas, escrituras y sesión: expone las funciones de `shared/data.js` (ver [Modelo de datos](modelo-de-datos.md)). Las pantallas importan solo este archivo. |
+| `lib/supabase.ts` | Crea el cliente de Supabase (sesión en AsyncStorage). Solo lo usa `lib/data.ts`. |
 | `lib/catalog.ts` | Carga `assets/catalog.json`, `getPrinting()` y `otherPrintings()`. |
 | `lib/lot.ts` | Lotes por raza: aliados de esa raza exacta más armas, tótems y talismanes de sus sagas, solo copias ofrecidas y no reservadas. |
 | `lib/tradeck.ts` | Link de búsqueda en Tradeck (solo enlace, sin scraping). |

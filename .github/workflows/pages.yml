@@ -3,7 +3,7 @@ name: Deploy web to GitHub Pages
 on:
   push:
     branches: [main]
-    paths: ['web/**', 'app/assets/catalog.json', '.github/workflows/pages.yml']
+    paths: ['web/**', 'shared/**', 'app/assets/catalog.json', '.github/workflows/pages.yml']
   workflow_dispatch:
 
 permissions:

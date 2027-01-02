@@ -19,7 +19,7 @@ import {
   updateRow,
   type CollectionRow,
   type Reservation,
-} from '../../../lib/supabase';
+} from '../../../lib/data';
 import { colors } from '../../../lib/theme';
 
 type Entry = CollectionRow & { printing: Printing };

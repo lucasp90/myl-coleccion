@@ -42,7 +42,7 @@ import {
   setDeckCards,
   setDeckCover,
   setDeckFormat,
-} from '../../../lib/supabase';
+} from '../../../lib/data';
 import { colors } from '../../../lib/theme';
 
 type Sheet = 'search' | 'scan' | 'paste' | 'share';

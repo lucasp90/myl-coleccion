@@ -3,7 +3,7 @@ import { router } from 'expo-router';
 import { useState } from 'react';
 import { ActivityIndicator, Alert, Pressable, StyleSheet, Text, TextInput, View } from 'react-native';
 
-import { supabase, supabaseConfigured } from '../lib/supabase';
+import { dataConfigured, signIn as dataSignIn } from '../lib/data';
 import { colors } from '../lib/theme';
 
 export default function Login() {
@@ -14,16 +14,20 @@ export default function Login() {
 
   async function signIn() {
     setBusy(true);
-    const { error } = await supabase.auth.signInWithPassword({ email: email.trim(), password });
-    setBusy(false);
-    if (error) Alert.alert('No se pudo ingresar', error.message);
-    else router.replace('/');
+    try {
+      await dataSignIn(email, password);
+      router.replace('/');
+    } catch (e) {
+      Alert.alert('No se pudo ingresar', (e as Error).message);
+    } finally {
+      setBusy(false);
+    }
   }
 
   return (
     <View style={styles.container}>
       <Text style={styles.title}>MyL Colección</Text>
-      {!supabaseConfigured && (
+      {!dataConfigured && (
         <Text style={styles.warn}>Falta configurar Supabase (EXPO_PUBLIC_SUPABASE_URL / ANON_KEY).</Text>
       )}
       <TextInput

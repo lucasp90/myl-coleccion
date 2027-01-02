@@ -2,7 +2,7 @@ import { createContext, useCallback, useContext, useMemo, useRef, useState, type
 
 import { getPrinting } from './catalog';
 import type { Printing } from './matcher';
-import { addToCollection, removeFromCollection } from './supabase';
+import { addToCollection, removeFromCollection } from './data';
 
 export type PendingItem = {
   key: string;

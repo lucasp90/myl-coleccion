@@ -6,7 +6,7 @@ import { CardRow, Stepper } from '../../../components/CardRow';
 import { WantedShare } from '../../../components/WantedShare';
 import { getPrinting } from '../../../lib/catalog';
 import type { Printing } from '../../../lib/matcher';
-import { fetchCollection, fetchWishlist, setWishlistQuantity, type WishlistRow } from '../../../lib/supabase';
+import { fetchCollection, fetchWishlist, setWishlistQuantity, type WishlistRow } from '../../../lib/data';
 import { colors } from '../../../lib/theme';
 import { tradeckUrl } from '../../../lib/tradeck';
 

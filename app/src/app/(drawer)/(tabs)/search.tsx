@@ -6,7 +6,7 @@ import { ActivityIndicator, Alert, FlatList, Pressable, StyleSheet, Text, TextIn
 import { CardRow } from '../../../components/CardRow';
 import { getMatcher, useCatalogVersion } from '../../../lib/catalog';
 import { usePending } from '../../../lib/pending';
-import { addToWishlist, fetchCollection, fetchWishlist, setWishlistQuantity } from '../../../lib/supabase';
+import { addToWishlist, fetchCollection, fetchWishlist, setWishlistQuantity } from '../../../lib/data';
 import { colors } from '../../../lib/theme';
 
 export default function SearchScreen() {

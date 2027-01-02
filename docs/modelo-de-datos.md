@@ -100,7 +100,7 @@ Triggers: `reservations_sync_reserved` recalcula `collection.reserved` y `reserv
 
 ## Cliente
 
-`app/src/lib/supabase.ts` concentra todas las consultas de la app (tipos `CollectionRow`, `Reservation`, `Trade`, `TradeItem`, `WishlistRow`). La sesión se guarda en AsyncStorage y el token se refresca mientras la app está activa.
+`shared/data.js` concentra todas las consultas y la sesión, y lo usan la app y la web simple (tipos `CollectionRow`, `Reservation`, `Trade`, `TradeItem`, `WishlistRow`, `Deck` en JSDoc). Recibe un cliente de Supabase ya creado: la app lo crea en `app/src/lib/supabase.ts`, con la sesión en AsyncStorage y el token refrescándose mientras la app está activa, y lo expone en `app/src/lib/data.ts`; la web lo importa desde `web/shared`, que es un enlace a `../shared`. Para cambiar de fuente de datos, por ejemplo a una API propia, alcanza con reescribir `shared/data.js` con las mismas funciones. myl-binder tiene sus propias consultas.
 
 ## Agregar una migración
 

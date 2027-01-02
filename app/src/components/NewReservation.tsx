@@ -3,7 +3,7 @@ import { ActivityIndicator, Alert, FlatList, Modal, Pressable, StyleSheet, Text,
 
 import { fetchEntries, type Entry } from '../lib/catalog';
 import { normalize } from '../lib/matcher';
-import { reserve } from '../lib/supabase';
+import { reserve } from '../lib/data';
 import { colors } from '../lib/theme';
 import { CardRow, Stepper } from './CardRow';
 

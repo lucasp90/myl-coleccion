@@ -26,7 +26,7 @@ import {
   updateTrade,
   type Reservation,
   type Trade,
-} from '../lib/supabase';
+} from '../lib/data';
 import { colors } from '../lib/theme';
 import { formatPrice, parsePrice } from './CardDetail';
 import { CardPicker, type PickerOption } from './CardPicker';

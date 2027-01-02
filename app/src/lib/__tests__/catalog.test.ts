@@ -3,7 +3,7 @@ import type { CompactCatalog } from '../matcher';
 const mockDisk: { text: string | null; full: boolean } = { text: null, full: false };
 
 jest.mock('expo-constants', () => ({ __esModule: true, default: { expoConfig: { version: '0.32.0' } } }));
-jest.mock('../supabase', () => ({}));
+jest.mock('../data', () => ({}));
 jest.mock('expo-file-system', () => ({
   Paths: { document: '' },
   File: class {
