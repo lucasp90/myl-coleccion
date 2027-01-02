@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 
-import { basicGoldsInDeck, type DeckValidationResult } from '../lib/deckFormat';
+import { basicGoldsInDeck, shortFormatName, type DeckValidationResult } from '../lib/deckFormat';
 import type { DeckItem } from '../lib/deck';
 import type { Format, Printing } from '../lib/matcher';
 import { colors } from '../lib/theme';
@@ -17,13 +17,6 @@ type Props = {
   onSelectFormat: (formatId: string | null) => void;
   onSelectRace: (race: string | null) => void;
   onSelectInitialGold: (printingId: number | null) => void;
-};
-
-const SHORT_FORMAT_NAME: Record<string, string> = {
-  'pb-racial-edicion': 'PB Edición',
-  'pb-racial-libre': 'PB Libre',
-  'pe-racial-edicion': 'PE Edición',
-  'pe-racial-libre': 'PE Libre',
 };
 
 const MAX_COLLAPSED_ERRORS = 4;
@@ -61,7 +54,7 @@ export function DeckFormatBar({
         {formats.map((f) => (
           <Chip
             key={f.id}
-            label={SHORT_FORMAT_NAME[f.id] ?? f.name}
+            label={shortFormatName(f)}
             active={formatId === f.id}
             disabled={disabled}
             onPress={() => onSelectFormat(f.id)}

@@ -320,3 +320,78 @@ export function nextFormatPatch(
     initial_gold_printing_id: current.initial_gold_printing_id,
   };
 }
+
+const SHORT_FORMAT_NAMES: Record<string, string> = {
+  'pb-racial-edicion': 'PB Edición',
+  'pb-racial-libre': 'PB Libre',
+  'pe-racial-edicion': 'PE Edición',
+  'pe-racial-libre': 'PE Libre',
+};
+
+/** Etiqueta corta de un formato para chips, tarjetas y nombres sugeridos. */
+export function shortFormatName(format: Pick<Format, 'id' | 'name'>): string {
+  return SHORT_FORMAT_NAMES[format.id] ?? format.name;
+}
+
+/** Nombre por defecto al crear un mazo desde el flujo Formato → Raza. */
+export function defaultDeckName(format: Pick<Format, 'id' | 'name'> | null, race: string | null): string {
+  if (race && format) return `${race} · ${shortFormatName(format)}`;
+  if (format) return shortFormatName(format);
+  return 'Mazo nuevo';
+}
+
+const POOL_TYPE_ORDER = ['Aliado', 'Talismán', 'Arma', 'Tótem', 'Oro'];
+
+function poolTypeRank(type: string): number {
+  const i = POOL_TYPE_ORDER.indexOf(type);
+  return i === -1 ? POOL_TYPE_ORDER.length : i;
+}
+
+/** Impresiones legales para construir un mazo de un formato y raza dados, ordenadas por tipo, coste y nombre. */
+export function legalPoolPrintings(
+  printings: Printing[],
+  format: Format,
+  banlist: Banlist | undefined,
+  deckRace: string | null,
+  rules: CatalogRules,
+): Printing[] {
+  return printings
+    .filter((p) => isPrintingLegalInFormat(p, format, banlist, deckRace, rules))
+    .sort((a, b) => {
+      const tr = poolTypeRank(a.type) - poolTypeRank(b.type);
+      if (tr !== 0) return tr;
+      const ca = a.cost ?? 99;
+      const cb = b.cost ?? 99;
+      if (ca !== cb) return ca - cb;
+      return a.name.localeCompare(b.name, 'es');
+    });
+}
+
+export type PoolFilterOptions = {
+  type?: string | null;
+  query?: string;
+  ownedOnly?: boolean;
+  haveByKey?: Map<string, number>;
+};
+
+/** Filtra un pool de cartas legales por tipo, texto (nombre/edición/número) y opcionalmente solo las que tenés. */
+export function filterPoolPrintings(pool: Printing[], opts: PoolFilterOptions): Printing[] {
+  const raw = opts.query ?? '';
+  const versions = (raw.match(/\d+\.\d+|\b\d,\d\b/g) ?? []).map((v) => ` ${normalize(v)} `);
+  const tokens = normalize(raw.replace(/\d+\.\d+|\b\d,\d\b/g, ' '))
+    .split(' ')
+    .filter(Boolean);
+  return pool.filter((p) => {
+    if (opts.type && p.type !== opts.type) return false;
+    if (opts.ownedOnly && !(opts.haveByKey?.get(deckKey(p)) ?? 0)) return false;
+    if (versions.length) {
+      const title = ` ${normalize(p.editionTitle)} `;
+      if (!versions.every((v) => title.includes(v))) return false;
+    }
+    if (tokens.length) {
+      const haystack = normalize(`${p.name} ${p.editionTitle} ${p.number}`);
+      if (!tokens.every((t) => haystack.includes(t))) return false;
+    }
+    return true;
+  });
+}

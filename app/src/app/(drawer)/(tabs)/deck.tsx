@@ -1,7 +1,7 @@
 import Ionicons from '@expo/vector-icons/Ionicons';
 import { router, useFocusEffect, useLocalSearchParams, useNavigation } from 'expo-router';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import { Alert, BackHandler, Pressable, RefreshControl, SectionList, StyleSheet, Text, TextInput, View } from 'react-native';
+import { Alert, BackHandler, Pressable, RefreshControl, ScrollView, SectionList, StyleSheet, Text, TextInput, View } from 'react-native';
 
 import { CardPicker, type PickerOption } from '../../../components/CardPicker';
 import { CardRow, Stepper } from '../../../components/CardRow';
@@ -25,7 +25,14 @@ import {
   type DeckItem,
   type OwnedRow,
 } from '../../../lib/deck';
-import { errorsForItem, isPrintingLegalInFormat, nextFormatPatch, validateDeck } from '../../../lib/deckFormat';
+import {
+  errorsForItem,
+  filterPoolPrintings,
+  legalPoolPrintings,
+  nextFormatPatch,
+  shortFormatName,
+  validateDeck,
+} from '../../../lib/deckFormat';
 import type { Printing } from '../../../lib/matcher';
 import {
   deleteDeck,
@@ -40,8 +47,10 @@ import { colors } from '../../../lib/theme';
 
 type Sheet = 'search' | 'scan' | 'paste' | 'share';
 
+const POOL_TYPES = ['Aliado', 'Talismán', 'Arma', 'Tótem', 'Oro'] as const;
+
 export default function DeckScreen() {
-  const { id: idParam } = useLocalSearchParams<{ id: string }>();
+  const { id: idParam, build } = useLocalSearchParams<{ id: string; build?: string }>();
   const id = Number(idParam);
   const navigation = useNavigation();
   const [name, setName] = useState('');
@@ -53,12 +62,16 @@ export default function DeckScreen() {
   const [formatId, setFormatId] = useState<string | null>(null);
   const [race, setRace] = useState<string | null>(null);
   const [initialGoldId, setInitialGoldId] = useState<number | null>(null);
+  const [poolType, setPoolType] = useState<string | null>(null);
+  const [ownedOnly, setOwnedOnly] = useState(false);
   /** La portada que ya se ve en la imagen para compartir. */
   const [sharedCover, setSharedCover] = useState<number | null>(null);
   const [loading, setLoading] = useState(false);
   const [sheet, setSheet] = useState<Sheet | null>(null);
   /** Mazo mostrado: al abrir otro, no se ve el anterior mientras carga. */
   const loaded = useRef<number | null>(null);
+  /** Evita reabrir el selector al refrescar si vino desde "Crear y elegir cartas". */
+  const autoOpenedFor = useRef<number | null>(null);
   /** El mazo de `id` ya cargó: antes no se puede agregar, porque se pisarían las cantidades guardadas. */
   const [ready, setReady] = useState(false);
   /** Guardados de a uno, en orden: el último cambio es el que queda. */
@@ -103,6 +116,8 @@ export default function DeckScreen() {
       setFormatId(null);
       setRace(null);
       setInitialGoldId(null);
+      setPoolType(null);
+      setOwnedOnly(false);
       setReady(false);
     }
     setLoading(true);
@@ -137,6 +152,13 @@ export default function DeckScreen() {
       load();
     }, [load]),
   );
+
+  useEffect(() => {
+    if (ready && build === '1' && id && autoOpenedFor.current !== id) {
+      autoOpenedFor.current = id;
+      setSheet('search');
+    }
+  }, [ready, build, id]);
 
   const count = deckCount(items);
   const status = useMemo(() => deckStatus(items, owned), [items, owned]);
@@ -217,26 +239,40 @@ export default function DeckScreen() {
     apply([{ printing, quantity }]).catch((e) => Alert.alert('No se pudo actualizar', (e as Error).message));
   }
 
+  const legalPool = useMemo(() => {
+    if (!activeFormat) return null;
+    const m = getMatcher();
+    return legalPoolPrintings(m.printings, activeFormat, activeBanlist, race, {
+      reworks: m.reworks,
+      sagasByCardKey: m.sagasByCardKey,
+    });
+  }, [activeFormat, activeBanlist, race]);
+
   const search = useCallback(
     (query: string): PickerOption[] => {
+      if (activeFormat && legalPool) {
+        const filtered = filterPoolPrintings(legalPool, {
+          type: poolType,
+          query,
+          ownedOnly,
+          haveByKey,
+        });
+        return filtered.map((p) => {
+          const have = haveByKey.get(deckKey(p)) ?? 0;
+          const ownedTxt = have ? `Tenés ${have} sin ofrecer` : 'No la tenés';
+          const costTxt = p.cost != null ? `Coste ${p.cost} · ` : '';
+          return { printing: p, subtitle: `${costTxt}${ownedTxt}` };
+        });
+      }
       if (query.trim().length < 2) return [];
       const m = getMatcher();
-      const rules = { reworks: m.reworks, sagasByCardKey: m.sagasByCardKey };
-      const limit = activeFormat ? m.printings.length : 60;
-      const raw = m.search(query, limit).map((p) => {
+      return m.search(query, 60).map((p) => {
         const have = haveByKey.get(deckKey(p)) ?? 0;
         const ownedTxt = have ? `Tenés ${have} sin ofrecer` : 'No la tenés';
-        const legal = activeFormat ? isPrintingLegalInFormat(p, activeFormat, activeBanlist, race, rules) : true;
-        return {
-          printing: p,
-          legal,
-          subtitle: legal ? ownedTxt : `No legal en ${activeFormat?.name} · ${ownedTxt}`,
-        };
+        return { printing: p, subtitle: ownedTxt };
       });
-      if (activeFormat) raw.sort((a, b) => Number(b.legal) - Number(a.legal));
-      return raw.slice(0, 60).map(({ printing, subtitle }) => ({ printing, subtitle }));
     },
-    [haveByKey, activeFormat, activeBanlist, race],
+    [haveByKey, activeFormat, legalPool, poolType, ownedOnly],
   );
 
   const coverPrinting = deckCover(cover, items);
@@ -378,7 +414,7 @@ export default function DeckScreen() {
               onSelectInitialGold={(nextGold) => saveFormat({ initial_gold_printing_id: nextGold })}
             />
             <View style={styles.actions}>
-              <Action icon="search" label="Buscar" onPress={() => setSheet('search')} disabled={!ready} />
+              <Action icon="albums-outline" label={activeFormat ? 'Cartas' : 'Buscar'} onPress={() => setSheet('search')} disabled={!ready} />
               <Action icon="scan" label="Escanear" onPress={() => setSheet('scan')} disabled={!ready} />
               <Action icon="clipboard-outline" label="Pegar" onPress={() => setSheet('paste')} disabled={!ready} />
               <Action icon="share-social-outline" label="Compartir" onPress={() => setSheet('share')} disabled={!count} />
@@ -417,9 +453,45 @@ export default function DeckScreen() {
       />
       {sheet === 'search' ? (
         <CardPicker
-          title={`Agregar a ${name || 'el mazo'}`}
-          placeholder="Nombre, producto o número"
+          title={
+            activeFormat
+              ? `Cartas legales · ${shortFormatName(activeFormat)}${race ? ` (${race})` : ''}`
+              : `Agregar a ${name || 'el mazo'}`
+          }
+          placeholder={activeFormat ? 'Filtrar por nombre, producto o número…' : 'Nombre, producto o número'}
           search={search}
+          autoFocus={!activeFormat}
+          header={
+            activeFormat && legalPool ? (
+              <View style={styles.poolBar}>
+                <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={styles.poolChips}>
+                  <Pressable
+                    onPress={() => setPoolType(null)}
+                    style={[styles.poolChip, !poolType && styles.poolChipActive]}
+                  >
+                    <Text style={[styles.poolChipTxt, !poolType && styles.poolChipTxtActive]}>
+                      Todas ({legalPool.length})
+                    </Text>
+                  </Pressable>
+                  {POOL_TYPES.map((t) => (
+                    <Pressable
+                      key={t}
+                      onPress={() => setPoolType(poolType === t ? null : t)}
+                      style={[styles.poolChip, poolType === t && styles.poolChipActive]}
+                    >
+                      <Text style={[styles.poolChipTxt, poolType === t && styles.poolChipTxtActive]}>{t}</Text>
+                    </Pressable>
+                  ))}
+                  <Pressable
+                    onPress={() => setOwnedOnly((v) => !v)}
+                    style={[styles.poolChip, ownedOnly && styles.poolChipActive]}
+                  >
+                    <Text style={[styles.poolChipTxt, ownedOnly && styles.poolChipTxtActive]}>Solo las que tengo</Text>
+                  </Pressable>
+                </ScrollView>
+              </View>
+            ) : undefined
+          }
           onPick={(printing, quantity) => addCopies([{ printing, quantity }])}
           onClose={() => setSheet(null)}
         />
@@ -515,4 +587,17 @@ const styles = StyleSheet.create({
   empty: { color: colors.muted, textAlign: 'center', marginTop: 24, paddingHorizontal: 24 },
   delete: { alignSelf: 'center', marginTop: 24, padding: 8 },
   deleteTxt: { color: colors.danger, fontSize: 15 },
+  poolBar: { gap: 4 },
+  poolChips: { gap: 6, paddingVertical: 2 },
+  poolChip: {
+    paddingHorizontal: 10,
+    paddingVertical: 5,
+    borderRadius: 999,
+    borderWidth: 1,
+    borderColor: colors.border,
+    backgroundColor: colors.card,
+  },
+  poolChipActive: { borderColor: colors.accent, backgroundColor: '#362717' },
+  poolChipTxt: { color: colors.text, fontSize: 12 },
+  poolChipTxtActive: { color: colors.accent, fontWeight: '700' },
 });

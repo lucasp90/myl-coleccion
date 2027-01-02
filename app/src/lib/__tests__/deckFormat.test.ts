@@ -1,10 +1,14 @@
 import {
   basicGoldsInDeck,
+  defaultDeckName,
   errorsForItem,
+  filterPoolPrintings,
   isPrintingLegalInFormat,
+  legalPoolPrintings,
   maxCopiesForCard,
   nextFormatPatch,
   raceMatches,
+  shortFormatName,
   validateDeck,
   type CatalogRules,
 } from '../deckFormat';
@@ -376,5 +380,37 @@ describe('validateDeck', () => {
     expect(m.banlists['pb-ed-test'].limits['PB|felipe ii']).toBe(0);
     expect(m.reworks['PB|sir lancelot']).toEqual([100]);
     expect(m.sagasByCardKey.get('PB|sir lancelot')?.has('Espada Sagrada')).toBe(true);
+  });
+
+  it('defaultDeckName, shortFormatName, legalPoolPrintings y filterPoolPrintings', () => {
+    expect(shortFormatName(pbEdicion)).toBe('PB Edición');
+    expect(defaultDeckName(pbEdicion, 'Caballero')).toBe('Caballero · PB Edición');
+    expect(defaultDeckName(pbEdicion, null)).toBe('PB Edición');
+    expect(defaultDeckName(null, null)).toBe('Mazo nuevo');
+
+    const allyCost2 = card({ name: 'Sir Bedivere', type: 'Aliado', race: 'Caballero', cost: 2 });
+    const allyCost1 = card({ name: 'Sir Percivale', type: 'Aliado', race: 'Caballero', cost: 1 });
+    const wrongRace = card({ name: 'Ramsés II', type: 'Aliado', race: 'Faraón', saga: 'Dominios de Ra', cost: 2 });
+    const talisman = card({ name: 'Exilio', type: 'Talismán', race: '', cost: 3 });
+    const banned = card({ name: 'Felipe II', type: 'Aliado', race: 'Caballero', cost: 2 });
+    const gold = card({ name: 'Oro Básico', type: 'Oro', race: '', basicGold: true, cost: null });
+
+    const pool = legalPoolPrintings(
+      [gold, talisman, allyCost2, wrongRace, banned, allyCost1],
+      pbEdicion,
+      pbBanlist,
+      'Caballero',
+      emptyRules,
+    );
+    expect(pool.map((p) => p.name)).toEqual(['Sir Percivale', 'Sir Bedivere', 'Exilio', 'Oro Básico']);
+
+    expect(filterPoolPrintings(pool, { type: 'Aliado' }).map((p) => p.name)).toEqual(['Sir Percivale', 'Sir Bedivere']);
+    expect(filterPoolPrintings(pool, { query: 'bedi' }).map((p) => p.name)).toEqual(['Sir Bedivere']);
+    const have = new Map([['PB|exilio', 2]]);
+    expect(filterPoolPrintings(pool, { ownedOnly: true, haveByKey: have }).map((p) => p.name)).toEqual(['Exilio']);
+
+    const v20 = card({ name: 'Alejo', editionTitle: 'Leyendas 2.0', number: '005' });
+    const cruzadas = card({ name: 'Alejo', editionTitle: 'Cruzadas', number: '020' });
+    expect(filterPoolPrintings([v20, cruzadas], { query: 'Alejo 2.0' }).map((p) => p.id)).toEqual([v20.id]);
   });
 });

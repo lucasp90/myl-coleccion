@@ -324,8 +324,14 @@ export async function fetchDeck(id: number): Promise<Deck> {
   return data;
 }
 
-export async function createDeck(name: string): Promise<number> {
-  const { data, error } = await supabase.from('decks').insert({ name }).select('id').single();
+export async function createDeck(
+  name: string,
+  config?: { format_id?: string | null; race?: string | null },
+): Promise<number> {
+  const row: { name: string; format_id?: string | null; race?: string | null } = { name };
+  if (config?.format_id) row.format_id = config.format_id;
+  if (config?.race) row.race = config.race;
+  const { data, error } = await supabase.from('decks').insert(row).select('id').single();
   if (error) throw error;
   return data.id;
 }

@@ -78,10 +78,33 @@ button.link { background: none; border: none; padding: 0; color: var(--accent); 
 .deck-cards .card-row { padding: 4px 0; border-bottom: 1px solid var(--border); }
 
 /* Mazos: portada, estadísticas y tarjetas del listado */
-.deck-tiles { list-style: none; padding: 0 16px; margin: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 12px; }
-.deck-tiles > li.muted { grid-column: 1 / -1; }
-.deck-tiles button { width: 100%; height: 100%; display: flex; flex-direction: column; gap: 6px; padding: 8px; text-align: left; }
-.deck-tiles button b { min-height: 2.6em; }
+.deck-tiles { list-style: none; padding: 0 16px; margin: 0; display: flex; flex-direction: column; gap: 10px; max-width: 780px; }
+.deck-tiles button { width: 100%; display: flex; flex-direction: row; align-items: center; gap: 14px; padding: 10px 12px; text-align: left; border-radius: 12px; }
+.deck-tiles .deck-cover { width: 58px; }
+.deck-tiles .deck-card-body { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 4px; }
+.deck-tiles .deck-card-body b { font-size: 16px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.deck-tiles .deck-card-tags { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
+.deck-tiles .format-pill { background: #362717; color: var(--accent); padding: 2px 8px; border-radius: 999px; font-size: 12px; font-weight: 600; }
+.deck-tiles .legal-pill { padding: 2px 8px; border-radius: 999px; font-size: 11px; font-weight: 700; }
+.deck-tiles .legal-pill.ok { color: #6fcf6f; background: #192a19; }
+.deck-tiles .legal-pill.bad { color: #f08080; background: #2c1717; }
+.deck-tiles .deck-card-chev { color: var(--muted); font-size: 18px; }
+.wizard-dialog { width: min(520px, 94vw); background: var(--bg); color: var(--text); border: 1px solid var(--border); border-radius: 14px; padding: 16px; }
+.wizard-dialog::backdrop { background: #000a; }
+.wizard-dialog h2 { margin: 8px 0 4px; font-size: 20px; }
+.wizard-head { display: flex; align-items: center; gap: 8px; }
+.wizard-options { display: flex; flex-direction: column; gap: 8px; margin-top: 10px; }
+.wizard-option { display: flex; flex-direction: column; gap: 2px; text-align: left; padding: 12px; border-radius: 10px; }
+.wizard-option small { color: var(--muted); }
+.wizard-races { display: grid; grid-template-columns: repeat(auto-fill, minmax(135px, 1fr)); gap: 8px; margin: 10px 0; }
+.wizard-race { display: flex; flex-direction: column; gap: 2px; text-align: left; padding: 10px; border-radius: 10px; }
+.wizard-race.active { border-color: var(--accent); background: #362717; color: var(--accent); }
+.wizard-race small { color: var(--muted); font-size: 11px; }
+.wizard-name { display: flex; flex-direction: column; gap: 4px; margin-top: 10px; font-size: 13px; color: var(--muted); }
+.wizard-name input { background: var(--card); color: var(--text); border: 1px solid var(--border); border-radius: 8px; padding: 8px 10px; font-size: 15px; }
+.wizard-actions { display: flex; justify-content: flex-end; margin-top: 12px; }
+.pool-filters { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin-top: 6px; }
+.pool-filters select { background: var(--card); color: var(--text); border: 1px solid var(--border); border-radius: 8px; padding: 5px 8px; font: 13px/1.3 system-ui, sans-serif; }
 .deck-cover { aspect-ratio: 512 / 735; width: 100%; border-radius: 8px; overflow: hidden; background: var(--border); flex: none; }
 .deck-cover img { width: 100%; height: 100%; object-fit: cover; display: block; }
 .deck-cover .noimg { display: flex; align-items: center; justify-content: center; height: 100%; padding: 6px; text-align: center; font-size: 12px; color: var(--muted); }
