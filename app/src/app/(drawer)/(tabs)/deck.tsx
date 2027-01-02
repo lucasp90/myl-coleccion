@@ -255,7 +255,7 @@ export default function DeckScreen() {
           ownedOnly,
           haveByKey,
         });
-        return filtered.slice(0, 120).map((p) => {
+        return filtered.map((p) => {
           const have = haveByKey.get(deckKey(p)) ?? 0;
           const ownedTxt = have ? `Tenés ${have} sin ofrecer` : 'No la tenés';
           const costTxt = p.cost != null ? `Coste ${p.cost} · ` : '';

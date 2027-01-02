@@ -10,7 +10,8 @@ import {
 } from './deckFormat.js';
 
 const $ = (s) => document.querySelector(s);
-const state = { catalog: null, printings: [], sb: null, user: null, decks: [], owned: [], deck: null, items: [] };
+const POOL_PAGE = 120;
+const state = { catalog: null, printings: [], sb: null, user: null, decks: [], owned: [], deck: null, items: [], poolLimit: POOL_PAGE };
 /** Guardados de a uno, en orden: el último cambio es el que queda. */
 let queue = Promise.resolve();
 
@@ -571,33 +572,49 @@ function haveByKeyMap() {
   return map;
 }
 
-function renderResults() {
+function renderResults(resetLimit = false) {
+  if (resetLimit) state.poolLimit = POOL_PAGE;
   const format = activeFormat();
   const banlist = format ? state.catalog.banlists?.[format.banlistId] : undefined;
   const rules = { reworks: state.catalog?.reworks ?? {}, sagasByCardKey: state.catalog?.sagasByCardKey ?? new Map() };
   const legalOnly = Boolean(format && $('#legal-only')?.checked);
   $('#pool-filters').hidden = !legalOnly;
-  let found;
+  let allFound;
   if (legalOnly) {
     const pool = legalPoolPrintings(state.printings, format, banlist, state.deck?.race ?? null, rules);
-    found = filterPoolPrintings(pool, {
+    allFound = filterPoolPrintings(pool, {
       type: $('#pool-type').value || null,
       query: $('#search').value,
       ownedOnly: $('#pool-owned').checked,
       haveByKey: haveByKeyMap(),
-    }).slice(0, 120);
+    });
   } else {
-    found = searchPrintings(state.printings, $('#search').value);
+    allFound = searchPrintings(state.printings, $('#search').value);
   }
+  const found = legalOnly ? allFound.slice(0, state.poolLimit) : allFound;
   const inDeck = new Map(state.items.map((i) => [i.p.id, i.quantity]));
-  $('#results').replaceChildren(...found.map((p) => {
+  const rows = found.map((p) => {
     const add = document.createElement('button');
     add.textContent = inDeck.has(p.id) ? `+ (${inDeck.get(p.id)})` : '+';
     add.onclick = () => addCopies([{ p, quantity: 1 }]);
     const li = document.createElement('li');
     li.append(row(p, { info: [ownedLabel(p)], after: [add] }));
     return li;
-  }));
+  });
+  if (legalOnly && allFound.length > found.length) {
+    const moreLi = document.createElement('li');
+    moreLi.className = 'more';
+    const moreBtn = document.createElement('button');
+    moreBtn.type = 'button';
+    moreBtn.textContent = `Ver más (quedan ${allFound.length - found.length})`;
+    moreBtn.onclick = () => {
+      state.poolLimit += POOL_PAGE;
+      renderResults(false);
+    };
+    moreLi.append(moreBtn);
+    rows.push(moreLi);
+  }
+  $('#results').replaceChildren(...rows);
 }
 
 function updatePaste() {
@@ -781,10 +798,10 @@ function bind() {
     $('#add-search').hidden = b.dataset.add !== 'search';
     $('#add-paste').hidden = b.dataset.add !== 'paste';
   }));
-  $('#search').addEventListener('input', renderResults);
-  $('#legal-only').addEventListener('change', renderResults);
-  $('#pool-type').addEventListener('change', renderResults);
-  $('#pool-owned').addEventListener('change', renderResults);
+  $('#search').addEventListener('input', () => renderResults(true));
+  $('#legal-only').addEventListener('change', () => renderResults(true));
+  $('#pool-type').addEventListener('change', () => renderResults(true));
+  $('#pool-owned').addEventListener('change', () => renderResults(true));
   $('#deck-format').addEventListener('change', () => {
     const nextId = $('#deck-format').value || null;
     setFormat(nextFormatPatch(state.deck, nextId, state.catalog.formats ?? []));
