@@ -1,5 +1,6 @@
 import {
   basicGoldsInDeck,
+  copiesLeft,
   defaultDeckName,
   errorsForItem,
   filterPoolPrintings,
@@ -412,5 +413,33 @@ describe('validateDeck', () => {
     const v20 = card({ name: 'Alejo', editionTitle: 'Leyendas 2.0', number: '005' });
     const cruzadas = card({ name: 'Alejo', editionTitle: 'Cruzadas', number: '020' });
     expect(filterPoolPrintings([v20, cruzadas], { query: 'Alejo 2.0' }).map((p) => p.id)).toEqual([v20.id]);
+  });
+
+  it('copiesLeft agota todas las impresiones de una carta limitada por banlist (Jeroglíficos a 1)', () => {
+    const banlist: Banlist = { ...pbBanlist, limits: { ...pbBanlist.limits, 'PB|jeroglificos': 1 } } as Banlist;
+    const ra = card({ name: 'Jeroglíficos', type: 'Oro', race: '', saga: 'Dominios de Ra', editionTitle: 'Dominios de Ra' });
+    const reprint = card({ name: 'Jeroglíficos', type: 'Oro', race: '', saga: 'Dominios de Ra', editionTitle: 'Kit Faraón' });
+    expect(copiesLeft(reprint, [], pbEdicion, banlist, 'Faraón')).toBe(1);
+    expect(copiesLeft(reprint, [{ printing: ra, quantity: 1 }], pbEdicion, banlist, 'Faraón')).toBe(0);
+    const lancelot = card();
+    expect(copiesLeft(lancelot, [{ printing: card(), quantity: 2 }], pbEdicion, banlist, 'Caballero')).toBe(1);
+    expect(copiesLeft(lancelot, [{ printing: lancelot, quantity: 4 }], pbEdicion, banlist, 'Caballero')).toBe(0);
+    const gold = card({ name: 'Oro', type: 'Oro', race: '', basicGold: true });
+    expect(copiesLeft(gold, [{ printing: gold, quantity: 20 }], pbEdicion, banlist, 'Caballero')).toBe(Infinity);
+  });
+
+  it('copiesLeft usa el mismo criterio que validateDeck: Carta Única, Oros ilimitados e impresiones prohibidas', () => {
+    const unique = card({ name: 'Excalibur', type: 'Arma', race: '', unique: true });
+    const reprint = card({ name: 'Excalibur', type: 'Arma', race: '' });
+    expect(copiesLeft(reprint, [{ printing: unique, quantity: 1 }], pbEdicion, pbBanlist, 'Caballero')).toBe(0);
+
+    const basic = card({ name: 'Oro', type: 'Oro', race: '', basicGold: true });
+    const withAbility = card({ name: 'Oro', type: 'Oro', race: '' });
+    expect(copiesLeft(withAbility, [{ printing: basic, quantity: 10 }], pbEdicion, pbBanlist, 'Caballero')).toBe(3);
+
+    const banned = card({ name: 'Percival' });
+    const legal = card({ name: 'Percival' });
+    const banlist = { ...pbBanlist, bannedPrintings: [banned.id] } as Banlist;
+    expect(copiesLeft(legal, [{ printing: banned, quantity: 3 }], pbEdicion, banlist, 'Caballero')).toBe(3);
   });
 });

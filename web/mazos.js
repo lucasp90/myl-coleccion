@@ -6,7 +6,7 @@ import {
   printingRef, searchPrintings, statusLabel, typeCounts,
 } from './deck.js';
 import {
-  basicGoldsInDeck, defaultDeckName, errorsForItem, filterPoolPrintings, legalPoolPrintings,
+  basicGoldsInDeck, copiesLeft, defaultDeckName, errorsForItem, filterPoolPrintings, legalPoolPrintings, maxCopiesForCard,
   nextFormatPatch, shortFormatName, validateDeck,
 } from './deckFormat.js';
 
@@ -580,12 +580,21 @@ function renderResults(resetLimit = false) {
   }
   const found = legalOnly ? allFound.slice(0, state.poolLimit) : allFound;
   const inDeck = new Map(state.items.map((i) => [i.p.id, i.quantity]));
+  const race = state.deck?.race ?? null;
   const rows = found.map((p) => {
     const add = document.createElement('button');
     add.textContent = inDeck.has(p.id) ? `+ (${inDeck.get(p.id)})` : '+';
     add.onclick = () => addCopies([{ p, quantity: 1 }]);
     const li = document.createElement('li');
-    li.append(row(p, { info: [ownedLabel(p)], after: [add] }));
+    const info = [ownedLabel(p)];
+    if (format && copiesLeft(p, state.items, format, banlist, race) <= 0) {
+      add.disabled = true;
+      li.className = 'maxed';
+      const max = document.createElement('span');
+      max.textContent = `Ya tiene el máximo (${maxCopiesForCard(p, format, banlist, race)}) en el mazo`;
+      info.push(max);
+    }
+    li.append(row(p, { info, after: [add] }));
     return li;
   });
   if (legalOnly && allFound.length > found.length) {

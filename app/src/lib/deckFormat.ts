@@ -88,6 +88,31 @@ export function maxCopiesForCard(
   return Math.min(baseLimit, uniqueCap, banLimit ?? Infinity);
 }
 
+/** Copias que todavía se pueden sumar de una carta, contando todas sus impresiones ya incluidas en el mazo. */
+export function copiesLeft(
+  printing: Printing,
+  items: DeckItem[],
+  format: Format,
+  banlist: Banlist | undefined,
+  deckRace: string | null,
+): number {
+  const key = deckKey(printing);
+  let limit = maxCopiesForCard(printing, format, banlist, deckRace);
+  if (printing.basicGold && limit === Infinity) return Infinity;
+  let used = 0;
+  // Mismo criterio que validateDeck: no cuentan Fichas, impresiones prohibidas ni Oros sin habilidad ilimitados.
+  for (const i of items) {
+    const p = i.printing;
+    if (i.quantity <= 0 || deckKey(p) !== key || p.rarity === 'Ficha') continue;
+    if (banlist?.bannedPrintings?.includes(p.id)) continue;
+    const itemLimit = maxCopiesForCard(p, format, banlist, deckRace);
+    if (p.basicGold && itemLimit === Infinity) continue;
+    used += i.quantity;
+    limit = Math.min(limit, itemLimit);
+  }
+  return Math.max(0, limit - used);
+}
+
 function isInEditionPool(
   printing: Printing,
   format: Format,

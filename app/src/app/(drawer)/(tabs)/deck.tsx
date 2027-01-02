@@ -26,9 +26,11 @@ import {
   type OwnedRow,
 } from '../../../lib/deck';
 import {
+  copiesLeft,
   errorsForItem,
   filterPoolPrintings,
   legalPoolPrintings,
+  maxCopiesForCard,
   nextFormatPatch,
   shortFormatName,
   validateDeck,
@@ -261,7 +263,12 @@ export default function DeckScreen() {
           const have = haveByKey.get(deckKey(p)) ?? 0;
           const ownedTxt = have ? `Tenés ${have} sin ofrecer` : 'No la tenés';
           const costTxt = p.cost != null ? `Coste ${p.cost} · ` : '';
-          return { printing: p, subtitle: `${costTxt}${ownedTxt}` };
+          const left = copiesLeft(p, items, activeFormat, activeBanlist, race);
+          if (left <= 0) {
+            const max = maxCopiesForCard(p, activeFormat, activeBanlist, race);
+            return { printing: p, subtitle: `Ya tiene el máximo (${max}) en el mazo`, max: 0 };
+          }
+          return { printing: p, subtitle: `${costTxt}${ownedTxt}`, max: left };
         });
       }
       if (query.trim().length < 2) return [];
@@ -272,7 +279,7 @@ export default function DeckScreen() {
         return { printing: p, subtitle: ownedTxt };
       });
     },
-    [haveByKey, activeFormat, legalPool, poolType, ownedOnly],
+    [haveByKey, activeFormat, activeBanlist, race, items, legalPool, poolType, ownedOnly],
   );
 
   const coverPrinting = deckCover(cover, items);

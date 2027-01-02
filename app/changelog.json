@@ -1,5 +1,12 @@
 [
   {
+    "version": "0.35.0",
+    "date": "2027-01-02",
+    "changes": [
+      "Mazos: las cartas que ya llegaron a su máximo de copias en el mazo (por banlist, Carta Única o el límite del formato) aparecen grisadas y no se pueden volver a elegir, contando todas sus versiones."
+    ]
+  },
+  {
     "version": "0.34.0",
     "date": "2027-01-01",
     "changes": [
