@@ -23,13 +23,39 @@
     </form>
 
     <section id="deck-list" hidden>
-      <form id="new-deck" class="toolbar">
-        <input id="new-name" placeholder="Nombre del mazo nuevo" required />
-        <button type="submit" class="primary">Crear mazo</button>
-      </form>
-      <p class="muted hint">Los mazos son listas: no cambian tu colección. Cada carta cuenta las copias de cualquier versión del mismo bloque que no ofrecés.</p>
+      <div class="toolbar">
+        <p class="muted hint">Los mazos son listas: no cambian tu colección.</p>
+        <span class="spacer"></span>
+        <button id="open-new-deck" type="button" class="primary">+ Nuevo mazo</button>
+      </div>
       <ul id="decks" class="deck-tiles"></ul>
     </section>
+
+    <dialog id="new-deck-dialog" class="wizard-dialog">
+      <div class="wizard-head">
+        <button id="wizard-back" type="button" hidden>← Formato</button>
+        <span id="wizard-step" class="muted">Paso 1 de 2</span>
+        <span class="spacer"></span>
+        <button id="wizard-close" type="button" aria-label="Cerrar">✕</button>
+      </div>
+      <div id="wizard-format-step">
+        <h2>Elegí el formato</h2>
+        <p class="muted">Primero definí las reglas; después elegís la raza y las cartas.</p>
+        <div id="wizard-formats" class="wizard-options"></div>
+      </div>
+      <div id="wizard-race-step" hidden>
+        <h2 id="wizard-race-title">Elegí la raza</h2>
+        <p id="wizard-race-sub" class="muted"></p>
+        <div id="wizard-races" class="wizard-races"></div>
+        <label class="wizard-name">
+          <span>Nombre del mazo</span>
+          <input id="wizard-name" placeholder="Ej. Faraón · PB Edición" />
+        </label>
+        <div class="wizard-actions">
+          <button id="wizard-submit" type="button" class="primary" disabled>Crear y elegir cartas</button>
+        </div>
+      </div>
+    </dialog>
 
     <section id="deck" hidden>
       <div class="toolbar">
@@ -55,7 +81,18 @@
             <button data-add="paste">Pegar lista</button>
           </div>
           <div id="add-search">
-            <input id="search" type="search" placeholder="Nombre de la carta…" />
+            <input id="search" type="search" placeholder="Filtrar por nombre, producto o número…" />
+            <div id="pool-filters" class="pool-filters" hidden>
+              <select id="pool-type" aria-label="Tipo">
+                <option value="">Todos los tipos</option>
+                <option value="Aliado">Aliado</option>
+                <option value="Talismán">Talismán</option>
+                <option value="Arma">Arma</option>
+                <option value="Tótem">Tótem</option>
+                <option value="Oro">Oro</option>
+              </select>
+              <label class="check"><input id="pool-owned" type="checkbox" /> Solo las que tengo</label>
+            </div>
             <label id="legal-only-wrap" class="check legal-only" hidden><input id="legal-only" type="checkbox" checked /> Solo legales en este formato</label>
             <ul id="results" class="results"></ul>
           </div>

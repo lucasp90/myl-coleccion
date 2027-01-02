@@ -5,7 +5,8 @@ import {
   printingRef, searchPrintings, statusLabel, typeCounts,
 } from './deck.js';
 import {
-  basicGoldsInDeck, errorsForItem, isPrintingLegalInFormat, nextFormatPatch, validateDeck,
+  basicGoldsInDeck, defaultDeckName, errorsForItem, filterPoolPrintings, legalPoolPrintings,
+  nextFormatPatch, shortFormatName, validateDeck,
 } from './deckFormat.js';
 
 const $ = (s) => document.querySelector(s);
@@ -118,22 +119,175 @@ function overviewEl(name, items, coverId) {
 function renderList() {
   show('deck-list');
   $('#stats').textContent = `${state.decks.length} ${state.decks.length === 1 ? 'mazo' : 'mazos'}`;
+  const formats = state.catalog?.formats ?? [];
+  const rules = { reworks: state.catalog?.reworks ?? {}, sagasByCardKey: state.catalog?.sagasByCardKey ?? new Map() };
   $('#decks').replaceChildren(...state.decks.map((d) => {
     const items = toItems(d.deck_cards);
     const missing = deckMissing(deckStatus(items, state.owned));
+    const format = d.format_id ? formats.find((f) => f.id === d.format_id) ?? null : null;
+    const validation = format
+      ? validateDeck(
+        { items, race: d.race ?? null, initialGoldPrintingId: d.initial_gold_printing_id ?? null },
+        format,
+        state.catalog.banlists?.[format.banlistId],
+        rules,
+      )
+      : null;
+
     const li = document.createElement('li');
     const b = document.createElement('button');
+    const body = document.createElement('div');
+    body.className = 'deck-card-body';
     const name = document.createElement('b');
     name.textContent = d.name;
+    body.append(name);
+
+    if (format) {
+      const tags = document.createElement('div');
+      tags.className = 'deck-card-tags';
+      const fmtTag = document.createElement('span');
+      fmtTag.className = 'format-pill';
+      fmtTag.textContent = `${shortFormatName(format)}${d.race ? ` · ${d.race}` : ''}`;
+      tags.append(fmtTag);
+      if (validation) {
+        const legTag = document.createElement('span');
+        legTag.className = `legal-pill ${validation.legal ? 'ok' : 'bad'}`;
+        legTag.textContent = validation.legal
+          ? '✓ Legal'
+          : `${validation.errors.length} ${validation.errors.length === 1 ? 'pendiente' : 'pendientes'}`;
+        tags.append(legTag);
+      }
+      body.append(tags);
+    }
+
     const info = document.createElement('span');
     info.className = missing ? 'missing' : 'ok';
-    info.textContent = `${deckCount(items)}/${DECK_SIZE}${items.length ? ` · ${missing ? `faltan ${missing}` : '✓ completo'}` : ''}`;
-    b.append(coverEl(deckCover(d.cover_printing_id, items), d.name), name, info);
+    info.textContent = `${deckCount(items)}/${DECK_SIZE} cartas${items.length ? ` · ${missing ? `faltan ${missing}` : '✓ tenés todas'}` : ''}`;
+    body.append(info);
+
+    const chev = document.createElement('span');
+    chev.className = 'deck-card-chev';
+    chev.textContent = '›';
+    b.append(coverEl(deckCover(d.cover_printing_id, items), d.name), body, chev);
     b.onclick = () => openDeck(d.id);
     li.append(b);
     return li;
   }));
-  if (!state.decks.length) $('#decks').innerHTML = '<li class="muted">Todavía no tenés mazos.</li>';
+  if (!state.decks.length) $('#decks').innerHTML = '<li class="muted">Todavía no tenés mazos. Tocá "+ Nuevo mazo" para armar uno.</li>';
+}
+
+function openNewDeckWizard() {
+  const dialog = $('#new-deck-dialog');
+  const formats = state.catalog?.formats ?? [];
+  let selectedFormat = null;
+  let selectedRace = null;
+
+  function showFormatStep() {
+    $('#wizard-format-step').hidden = false;
+    $('#wizard-race-step').hidden = true;
+    $('#wizard-back').hidden = true;
+    $('#wizard-step').textContent = 'Paso 1 de 2';
+    const buttons = formats.map((f) => {
+      const btn = document.createElement('button');
+      btn.type = 'button';
+      btn.className = 'wizard-option';
+      const title = document.createElement('b');
+      title.textContent = shortFormatName(f);
+      const sub = document.createElement('small');
+      sub.textContent = `${f.name} · ${f.deckSize} cartas · mín. ${f.minAllies} Aliados`;
+      btn.append(title, sub);
+      btn.onclick = () => {
+        selectedFormat = f;
+        selectedRace = null;
+        showRaceStep();
+      };
+      return btn;
+    });
+    const free = document.createElement('button');
+    free.type = 'button';
+    free.className = 'wizard-option';
+    free.innerHTML = '<b>Sin formato</b><small>Lista libre sin validación de banlist ni raza</small>';
+    free.onclick = () => {
+      selectedFormat = null;
+      selectedRace = null;
+      showRaceStep();
+    };
+    $('#wizard-formats').replaceChildren(...buttons, free);
+  }
+
+  function updateSubmit() {
+    const nameInput = $('#wizard-name');
+    const suggested = defaultDeckName(selectedFormat, selectedRace);
+    nameInput.placeholder = selectedFormat ? suggested : 'Ej. Faraón control';
+    const canSubmit = selectedFormat ? Boolean(selectedRace) : Boolean(nameInput.value.trim());
+    $('#wizard-submit').disabled = !canSubmit;
+    $('#wizard-submit').textContent = selectedFormat ? 'Crear y elegir cartas' : 'Crear mazo';
+  }
+
+  function showRaceStep() {
+    $('#wizard-format-step').hidden = true;
+    $('#wizard-race-step').hidden = false;
+    $('#wizard-back').hidden = !formats.length;
+    $('#wizard-step').textContent = formats.length ? 'Paso 2 de 2' : 'Nuevo mazo';
+    $('#wizard-race-title').textContent = selectedFormat ? 'Elegí la raza' : 'Nombre del mazo';
+    $('#wizard-race-sub').textContent = selectedFormat
+      ? `${shortFormatName(selectedFormat)} · Al crear vas a ver las cartas legales de esta raza.`
+      : 'Mazo sin formato ni restricciones de raza.';
+    const raceBox = $('#wizard-races');
+    if (selectedFormat) {
+      raceBox.hidden = false;
+      raceBox.replaceChildren(...selectedFormat.races.map((r) => {
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = `wizard-race${selectedRace === r ? ' active' : ''}`;
+        const label = document.createElement('b');
+        label.textContent = r;
+        btn.append(label);
+        const saga = selectedFormat.raceToSaga?.[r];
+        if (saga) {
+          const small = document.createElement('small');
+          small.textContent = saga;
+          btn.append(small);
+        }
+        btn.onclick = () => {
+          selectedRace = r;
+          raceBox.querySelectorAll('.wizard-race').forEach((x) => x.classList.toggle('active', x === btn));
+          updateSubmit();
+        };
+        return btn;
+      }));
+    } else {
+      raceBox.hidden = true;
+      raceBox.replaceChildren();
+    }
+    updateSubmit();
+  }
+
+  $('#wizard-name').value = '';
+  $('#wizard-back').onclick = showFormatStep;
+  $('#wizard-close').onclick = () => dialog.close();
+  $('#wizard-name').oninput = updateSubmit;
+  $('#wizard-submit').onclick = async () => {
+    const finalName = $('#wizard-name').value.trim() || defaultDeckName(selectedFormat, selectedRace);
+    if (!finalName) return;
+    $('#wizard-submit').disabled = true;
+    try {
+      const row = { name: finalName };
+      if (selectedFormat) row.format_id = selectedFormat.id;
+      if (selectedFormat && selectedRace) row.race = selectedRace;
+      const d = check(await state.sb.from('decks').insert(row).select(DECK_COLS).single());
+      state.decks.unshift({ ...d, deck_cards: [] });
+      dialog.close();
+      openDeck(d.id);
+    } catch (e) {
+      fail(e);
+      updateSubmit();
+    }
+  };
+
+  if (formats.length) showFormatStep();
+  else showRaceStep();
+  dialog.showModal();
 }
 
 // ---- Mazo ----
@@ -408,15 +562,33 @@ function ownedLabel(p) {
   return span;
 }
 
+function haveByKeyMap() {
+  const map = new Map();
+  for (const r of state.owned) {
+    const key = deckKey(r.p);
+    map.set(key, (map.get(key) ?? 0) + Math.max(0, r.quantity - r.for_trade));
+  }
+  return map;
+}
+
 function renderResults() {
   const format = activeFormat();
   const banlist = format ? state.catalog.banlists?.[format.banlistId] : undefined;
   const rules = { reworks: state.catalog?.reworks ?? {}, sagasByCardKey: state.catalog?.sagasByCardKey ?? new Map() };
-  const legalOnly = format && $('#legal-only')?.checked;
-  const pool = legalOnly
-    ? state.printings.filter((p) => isPrintingLegalInFormat(p, format, banlist, state.deck?.race ?? null, rules))
-    : state.printings;
-  const found = searchPrintings(pool, $('#search').value);
+  const legalOnly = Boolean(format && $('#legal-only')?.checked);
+  $('#pool-filters').hidden = !legalOnly;
+  let found;
+  if (legalOnly) {
+    const pool = legalPoolPrintings(state.printings, format, banlist, state.deck?.race ?? null, rules);
+    found = filterPoolPrintings(pool, {
+      type: $('#pool-type').value || null,
+      query: $('#search').value,
+      ownedOnly: $('#pool-owned').checked,
+      haveByKey: haveByKeyMap(),
+    }).slice(0, 120);
+  } else {
+    found = searchPrintings(state.printings, $('#search').value);
+  }
   const inDeck = new Map(state.items.map((i) => [i.p.id, i.quantity]));
   $('#results').replaceChildren(...found.map((p) => {
     const add = document.createElement('button');
@@ -575,19 +747,7 @@ function bind() {
     await state.sb.auth.signOut();
     location.href = location.pathname;
   };
-  $('#new-deck').onsubmit = async (ev) => {
-    ev.preventDefault();
-    const name = $('#new-name').value.trim();
-    if (!name) return;
-    try {
-      const d = check(await state.sb.from('decks').insert({ name }).select(DECK_COLS).single());
-      state.decks.unshift({ ...d, deck_cards: [] });
-      $('#new-name').value = '';
-      openDeck(d.id);
-    } catch (e) {
-      fail(e);
-    }
-  };
+  $('#open-new-deck').onclick = openNewDeckWizard;
   $('#back').onclick = closeDeck;
   $('#deck-name').onchange = async () => {
     const name = $('#deck-name').value.trim();
@@ -623,6 +783,8 @@ function bind() {
   }));
   $('#search').addEventListener('input', renderResults);
   $('#legal-only').addEventListener('change', renderResults);
+  $('#pool-type').addEventListener('change', renderResults);
+  $('#pool-owned').addEventListener('change', renderResults);
   $('#deck-format').addEventListener('change', () => {
     const nextId = $('#deck-format').value || null;
     setFormat(nextFormatPatch(state.deck, nextId, state.catalog.formats ?? []));

@@ -3,7 +3,8 @@ import { describe, it } from 'node:test';
 
 import { expandCatalog } from '../catalog.js';
 import {
-  basicGoldsInDeck, errorsForItem, isPrintingLegalInFormat, maxCopiesForCard, nextFormatPatch, raceMatches, validateDeck,
+  basicGoldsInDeck, defaultDeckName, errorsForItem, filterPoolPrintings, isPrintingLegalInFormat,
+  legalPoolPrintings, maxCopiesForCard, nextFormatPatch, raceMatches, shortFormatName, validateDeck,
 } from '../deckFormat.js';
 
 let nextId = 1;
@@ -168,5 +169,26 @@ describe('web/deckFormat', () => {
     assert.equal(c.formats.length, 1);
     assert.equal(c.banlists['pb-ed-test'].limits['PB|felipe ii'], 0);
     assert.ok(c.sagasByCardKey.get('PB|sir lancelot').has('Espada Sagrada'));
+  });
+
+  it('defaultDeckName, shortFormatName, legalPoolPrintings y filterPoolPrintings', () => {
+    assert.equal(shortFormatName(pbEdicion), 'PB Edición');
+    assert.equal(defaultDeckName(pbEdicion, 'Caballero'), 'Caballero · PB Edición');
+    assert.equal(defaultDeckName(null, null), 'Mazo nuevo');
+
+    const ally2 = card({ name: 'Sir Bedivere', type: 'Aliado', race: 'Caballero', cost: 2 });
+    const ally1 = card({ name: 'Sir Percivale', type: 'Aliado', race: 'Caballero', cost: 1 });
+    const other = card({ name: 'Ramsés II', type: 'Aliado', race: 'Faraón', saga: 'Dominios de Ra', cost: 2 });
+    const talisman = card({ name: 'Exilio', type: 'Talismán', race: '', cost: 3 });
+    const gold = card({ name: 'Oro Básico', type: 'Oro', race: '', basicGold: true, cost: null });
+
+    const pool = legalPoolPrintings([gold, talisman, ally2, other, ally1], pbEdicion, pbBanlist, 'Caballero', emptyRules);
+    assert.deepEqual(pool.map((p) => p.name), ['Sir Percivale', 'Sir Bedivere', 'Exilio', 'Oro Básico']);
+    assert.deepEqual(filterPoolPrintings(pool, { type: 'Aliado' }).map((p) => p.name), ['Sir Percivale', 'Sir Bedivere']);
+    assert.deepEqual(filterPoolPrintings(pool, { query: 'exi' }).map((p) => p.name), ['Exilio']);
+    assert.deepEqual(
+      filterPoolPrintings(pool, { ownedOnly: true, haveByKey: new Map([['PB|exilio', 1]]) }).map((p) => p.name),
+      ['Exilio'],
+    );
   });
 });

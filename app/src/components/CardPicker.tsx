@@ -14,6 +14,10 @@ type Props = {
   placeholder: string;
   /** Opciones para el texto buscado. */
   search: (query: string) => PickerOption[];
+  /** Contenido opcional debajo del buscador (p. ej. filtros por tipo del formato). */
+  header?: React.ReactNode;
+  /** Si el teclado se abre automáticamente al abrir el picker (default true). */
+  autoFocus?: boolean;
   /** Mientras se cargan las opciones (p. ej. la colección). */
   loading?: boolean;
   onPick: (printing: Printing, quantity: number) => Promise<void>;
@@ -21,7 +25,7 @@ type Props = {
 };
 
 /** Buscar una carta y agregar N copias; se pueden agregar varias antes de cerrar. */
-export function CardPicker({ title, placeholder, search, loading, onPick, onClose }: Props) {
+export function CardPicker({ title, placeholder, search, header, autoFocus = true, loading, onPick, onClose }: Props) {
   const [query, setQuery] = useState('');
   const [quantity, setQuantity] = useState(1);
   const [added, setAdded] = useState<Added[]>([]);
@@ -68,8 +72,9 @@ export function CardPicker({ title, placeholder, search, loading, onPick, onClos
             placeholderTextColor={colors.muted}
             value={query}
             onChangeText={setQuery}
-            autoFocus
+            autoFocus={autoFocus}
           />
+          {header}
           {added.length ? (
             <View style={styles.added}>
               {pending ? <ActivityIndicator size="small" color={colors.accent} /> : null}

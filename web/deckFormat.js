@@ -250,3 +250,59 @@ export function nextFormatPatch(current, nextFormatId, formats) {
     initial_gold_printing_id: current.initial_gold_printing_id ?? null,
   };
 }
+
+const SHORT_FORMAT_NAMES = {
+  'pb-racial-edicion': 'PB Edición',
+  'pb-racial-libre': 'PB Libre',
+  'pe-racial-edicion': 'PE Edición',
+  'pe-racial-libre': 'PE Libre',
+};
+
+/** Etiqueta corta de un formato para tarjetas y nombres sugeridos. */
+export function shortFormatName(format) {
+  return SHORT_FORMAT_NAMES[format.id] ?? format.name;
+}
+
+/** Nombre por defecto al crear un mazo desde el flujo Formato → Raza. */
+export function defaultDeckName(format, race) {
+  if (race && format) return `${race} · ${shortFormatName(format)}`;
+  if (format) return shortFormatName(format);
+  return 'Mazo nuevo';
+}
+
+const POOL_TYPE_ORDER = ['Aliado', 'Talismán', 'Arma', 'Tótem', 'Oro'];
+
+function poolTypeRank(type) {
+  const i = POOL_TYPE_ORDER.indexOf(type);
+  return i === -1 ? POOL_TYPE_ORDER.length : i;
+}
+
+/** Impresiones legales para construir un mazo de un formato y raza dados, ordenadas por tipo, coste y nombre. */
+export function legalPoolPrintings(printings, format, banlist, deckRace, rules) {
+  return printings
+    .filter((p) => isPrintingLegalInFormat(p, format, banlist, deckRace, rules))
+    .sort((a, b) => {
+      const tr = poolTypeRank(a.type) - poolTypeRank(b.type);
+      if (tr !== 0) return tr;
+      const ca = a.cost ?? 99;
+      const cb = b.cost ?? 99;
+      if (ca !== cb) return ca - cb;
+      return a.name.localeCompare(b.name, 'es');
+    });
+}
+
+/** Filtra un pool de cartas legales por tipo, texto (nombre/edición/número) y opcionalmente solo las que tenés. */
+export function filterPoolPrintings(pool, opts = {}) {
+  const tokens = normalize(opts.query ?? '')
+    .split(' ')
+    .filter(Boolean);
+  return pool.filter((p) => {
+    if (opts.type && p.type !== opts.type) return false;
+    if (opts.ownedOnly && !(opts.haveByKey?.get(deckKey(p)) ?? 0)) return false;
+    if (tokens.length) {
+      const haystack = normalize(`${p.name} ${p.edition?.title ?? ''} ${p.number ?? ''}`);
+      if (!tokens.every((t) => haystack.includes(t))) return false;
+    }
+    return true;
+  });
+}

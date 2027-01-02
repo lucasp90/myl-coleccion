@@ -1,4 +1,4 @@
-import { setDeckCards, setDeckCover, setDeckFormat } from '../supabase';
+import { createDeck, setDeckCards, setDeckCover, setDeckFormat } from '../supabase';
 
 const mockCalls: { table: string; op: string; args: unknown[] }[] = [];
 
@@ -8,13 +8,14 @@ jest.mock('@supabase/supabase-js', () => ({
     auth: { startAutoRefresh: jest.fn(), stopAutoRefresh: jest.fn() },
     from: (table: string) => {
       const chain: Record<string, (...args: unknown[]) => unknown> = {};
-      for (const op of ['upsert', 'delete', 'update', 'eq', 'in']) {
+      for (const op of ['insert', 'select', 'single', 'upsert', 'delete', 'update', 'eq', 'in']) {
         chain[op] = (...args: unknown[]) => {
           mockCalls.push({ table, op, args });
           return chain;
         };
       }
-      (chain as { then?: unknown }).then = (resolve: (v: { error: null }) => void) => resolve({ error: null });
+      (chain as { then?: unknown }).then = (resolve: (v: { data: { id: number }; error: null }) => void) =>
+        resolve({ data: { id: 42 }, error: null });
       return chain;
     },
   }),
@@ -58,5 +59,15 @@ describe('setDeckCards', () => {
       initial_gold_printing_id: 101,
     });
     expect(mockCalls[1]).toEqual({ table: 'decks', op: 'eq', args: ['id', 7] });
+  });
+
+  it('createDeck inserta nombre y opcionalmente format_id y race', async () => {
+    const id = await createDeck('Faraón · PB Edición', { format_id: 'pb-racial-edicion', race: 'Faraón' });
+    expect(id).toBe(42);
+    expect(mockCalls[0]).toEqual({
+      table: 'decks',
+      op: 'insert',
+      args: [{ name: 'Faraón · PB Edición', format_id: 'pb-racial-edicion', race: 'Faraón' }],
+    });
   });
 });
