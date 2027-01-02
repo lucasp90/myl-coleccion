@@ -3,7 +3,7 @@ import { cardImage, loadCatalog } from './catalog.js';
 import { createData } from './shared/data.js';
 import {
   DECK_SIZE, costCurve, deckCount, deckCover, deckKey, deckMissing, deckStatus, deckText, groupByType, parseDeckList,
-  printingRef, searchPrintings, statusLabel, typeCounts,
+  inDeckLabel, printingRef, searchPrintings, statusLabel, typeCounts,
 } from './deck.js';
 import {
   basicGoldsInDeck, copiesLeft, defaultDeckName, errorsForItem, filterPoolPrintings, legalPoolPrintings, maxCopiesForCard,
@@ -587,6 +587,12 @@ function renderResults(resetLimit = false) {
     add.onclick = () => addCopies([{ p, quantity: 1 }]);
     const li = document.createElement('li');
     const info = [ownedLabel(p)];
+    const inDeckTxt = inDeckLabel(p, state.items);
+    if (inDeckTxt) {
+      const span = document.createElement('span');
+      span.textContent = inDeckTxt;
+      info.push(span);
+    }
     if (format && copiesLeft(p, state.items, format, banlist, race) <= 0) {
       add.disabled = true;
       li.className = 'maxed';

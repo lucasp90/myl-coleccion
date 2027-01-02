@@ -21,6 +21,7 @@ import {
   deckStatus,
   deckText,
   groupByType,
+  inDeckLabel,
   statusLabel,
   type DeckItem,
   type OwnedRow,
@@ -268,7 +269,8 @@ export default function DeckScreen() {
             const max = maxCopiesForCard(p, activeFormat, activeBanlist, race);
             return { printing: p, subtitle: `Ya tiene el máximo (${max}) en el mazo`, max: 0 };
           }
-          return { printing: p, subtitle: `${costTxt}${ownedTxt}`, max: left };
+          const inDeck = inDeckLabel(p, items);
+          return { printing: p, subtitle: [`${costTxt}${ownedTxt}`, inDeck].filter(Boolean).join(' · '), max: left };
         });
       }
       if (query.trim().length < 2) return [];
@@ -276,7 +278,7 @@ export default function DeckScreen() {
       return m.search(query, 60).map((p) => {
         const have = haveByKey.get(deckKey(p)) ?? 0;
         const ownedTxt = have ? `Tenés ${have} sin ofrecer` : 'No la tenés';
-        return { printing: p, subtitle: ownedTxt };
+        return { printing: p, subtitle: [ownedTxt, inDeckLabel(p, items)].filter(Boolean).join(' · ') };
       });
     },
     [haveByKey, activeFormat, activeBanlist, race, items, legalPool, poolType, ownedOnly],

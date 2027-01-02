@@ -1,5 +1,12 @@
 [
   {
+    "version": "0.36.0",
+    "date": "2027-01-02",
+    "changes": [
+      "Mazos: el buscador muestra cuántas copias de cada carta ya tiene el mazo, en cualquier versión, antes de agregarla."
+    ]
+  },
+  {
     "version": "0.35.0",
     "date": "2027-01-02",
     "changes": [
