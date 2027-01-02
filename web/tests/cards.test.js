@@ -87,3 +87,13 @@ it('filterCards combina filtros, sin imagen y ocultas', () => {
   assert.deepEqual(ids({ status: 'ocultas' }), [3]);
   assert.deepEqual(ids({ status: 'sin-imagen' }, new Set(['21/12'])), [2]);
 });
+
+it('filterCards encuentra cartas Halloween admitidas tanto por Halloween como por su edición racial', () => {
+  const ed = { id: 145, block: 'PB' };
+  const cards = [
+    { id: 1, name: 'Fenex', number: '1', type: 'Aliado', saga: 'Halloween', sagas: ['Halloween', 'Espada Sagrada'], edition: ed, file: '145/1' },
+    { id: 2, name: 'Renfield', number: '2', type: 'Aliado', saga: 'Halloween', sagas: ['Halloween'], edition: ed, file: '145/2' },
+  ];
+  assert.deepEqual(filterCards(cards, { saga: 'Halloween' }).map((c) => c.id), [1, 2]);
+  assert.deepEqual(filterCards(cards, { saga: 'Espada Sagrada' }).map((c) => c.id), [1]);
+});

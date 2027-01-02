@@ -8,7 +8,7 @@ import { LotBuilder } from '../../../components/LotBuilder';
 import { PriceDialog } from '../../../components/PriceDialog';
 import { PrintingPicker } from '../../../components/PrintingPicker';
 import { getPrinting } from '../../../lib/catalog';
-import { normalize, type Printing } from '../../../lib/matcher';
+import { normalize, printingSagas, type Printing } from '../../../lib/matcher';
 import {
   changePrinting,
   deleteRow,
@@ -127,7 +127,7 @@ export default function CollectionScreen() {
     const q = normalize(filter);
     const filtered = rows.filter(
       (r) =>
-        (!q || normalize(`${r.printing.name} ${r.printing.editionTitle} ${r.printing.saga ?? ''}`).includes(q)) &&
+        (!q || normalize(`${r.printing.name} ${r.printing.editionTitle} ${printingSagas(r.printing).join(' ')}`).includes(q)) &&
         (only !== 'unpriced' || r.price == null),
     );
     if (sort === 'name') return filtered;

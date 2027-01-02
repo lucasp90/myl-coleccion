@@ -1,4 +1,6 @@
 export const norm = (s) => s.toLowerCase().normalize('NFKD').replace(/[\u0300-\u036f]/g, '');
+export const printingSagas = (p) => (p.sagas?.length ? p.sagas : p.saga ? [p.saga] : []);
+export const matchesSaga = (p, saga) => !saga || printingSagas(p).includes(saga);
 const imageUrl = (ed, num) => `https://api.myl.cl/static/cards/${ed}/${num}.png`;
 // WebP de 360 px en el espejo; mientras no esté copiada se usa la original.
 const thumbUrl = (ed, num) => `https://cdn.jsdelivr.net/gh/lucasp90/mitos-y-leyendas-cards@main/webp/${ed}/${num}.webp`;
@@ -58,6 +60,24 @@ export function expandCatalog(c) {
   };
   for (const p of c.printings) add(p, false);
   for (const p of c.hidden ?? []) add(p, true);
+  const extraSagasByCardKey = new Map();
+  for (const b of Object.values(c.banlists ?? {})) {
+    for (const [saga, keys] of Object.entries(b.allowedExtra?.bySaga ?? {})) {
+      for (const k of keys) {
+        let set = extraSagasByCardKey.get(k);
+        if (!set) extraSagasByCardKey.set(k, (set = new Set()));
+        set.add(saga);
+      }
+    }
+  }
+  for (const p of printings.values()) {
+    if (!p.saga) p.sagas = [];
+    else if (p.saga !== 'Halloween' || !p.edition?.block) p.sagas = [p.saga];
+    else {
+      const k = `${p.edition.block}|${cardKey(p.name)}`;
+      p.sagas = [...new Set([p.saga, ...(sagasByCardKey.get(k) ?? []), ...(extraSagasByCardKey.get(k) ?? [])])];
+    }
+  }
   return {
     editions,
     printings,
