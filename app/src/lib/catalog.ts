@@ -4,7 +4,7 @@ import { useSyncExternalStore } from 'react';
 
 import { downloadCatalog, parseSaved, type SavedCatalog } from './catalogUpdate';
 import { Matcher, normalize, type Banlist, type CompactCatalog, type Format, type Printing } from './matcher';
-import { fetchCollection, type CollectionRow } from './supabase';
+import { fetchCollection, type CollectionRow } from './data';
 
 const appVersion = Constants.expoConfig?.version ?? '';
 const CHECK_EVERY_MS = 5 * 60_000;

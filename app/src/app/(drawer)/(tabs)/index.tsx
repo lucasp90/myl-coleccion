@@ -9,7 +9,7 @@ import { appVersion, releases, WhatsNew } from '../../../components/WhatsNew';
 import { getPrinting, useCatalogVersion } from '../../../lib/catalog';
 import type { Printing } from '../../../lib/matcher';
 import { usePending } from '../../../lib/pending';
-import { fetchCollection, fetchReservations, fetchTrades, fetchWishlist, type CollectionRow } from '../../../lib/supabase';
+import { fetchCollection, fetchReservations, fetchTrades, fetchWishlist, type CollectionRow } from '../../../lib/data';
 import { colors } from '../../../lib/theme';
 
 type Entry = CollectionRow & { printing: Printing };

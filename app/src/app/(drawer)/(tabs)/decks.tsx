@@ -8,7 +8,7 @@ import { NewDeckModal, type NewDeckConfig } from '../../../components/NewDeckMod
 import { getBanlist, getFormats, getMatcher, getPrinting } from '../../../lib/catalog';
 import { DECK_SIZE, deckCount, deckCover, deckMissing, deckStatus, type DeckItem, type OwnedRow } from '../../../lib/deck';
 import { shortFormatName, validateDeck } from '../../../lib/deckFormat';
-import { createDeck, fetchCollection, fetchDecks, type Deck } from '../../../lib/supabase';
+import { createDeck, fetchCollection, fetchDecks, type Deck } from '../../../lib/data';
 import { colors } from '../../../lib/theme';
 
 function toItems(deck: Deck): DeckItem[] {
@@ -60,7 +60,7 @@ export default function DecksScreen() {
   async function handleCreate(config: NewDeckConfig) {
     setCreating(true);
     try {
-      const id = await createDeck(config.name, { format_id: config.formatId, race: config.race });
+      const { id } = await createDeck(config.name, { format_id: config.formatId, race: config.race });
       setWizardOpen(false);
       open(id, true);
     } catch (e) {

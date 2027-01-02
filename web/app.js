@@ -1,5 +1,6 @@
 import { config } from './config.js';
 import { cardImage as thumbImage, loadCatalog, norm } from './catalog.js';
+import { createData } from './shared/data.js';
 
 const PER_PAGE = 9;
 const $ = (s) => document.querySelector(s);
@@ -7,28 +8,18 @@ const state = { entries: [], filtered: [], page: 0, view: 'binder', source: 'col
 
 const price = (e) => (e.price != null ? `$ ${Number(e.price).toLocaleString('es-AR')}` : '');
 
-let client;
-async function supabaseClient() {
-  if (!client) {
+let data;
+async function dataSource() {
+  if (!data) {
     const { createClient } = await import('https://esm.sh/@supabase/supabase-js@2');
-    client = createClient(config.supabaseUrl, config.supabaseAnonKey);
+    data = createData(createClient(config.supabaseUrl, config.supabaseAnonKey));
   }
-  return client;
+  return data;
 }
 
 async function loadRows(catalog, table, columns) {
   if (!config.supabaseUrl || !config.supabaseAnonKey) return demoCollection(catalog, table === 'wishlist' ? 15 : 60);
-  const sb = await supabaseClient();
-  const rows = [];
-  for (let from = 0; ; from += 1000) {
-    let q = sb.from(table).select(columns).gt('quantity', 0).range(from, from + 999);
-    if (config.ownerId) q = q.eq('owner', config.ownerId);
-    const { data, error } = await q;
-    if (error) throw error;
-    rows.push(...data);
-    if (data.length < 1000) break;
-  }
-  return rows;
+  return (await dataSource()).fetchPublicRows(table, columns, config.ownerId);
 }
 
 function demoCollection(catalog, count) {

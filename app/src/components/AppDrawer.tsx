@@ -4,7 +4,7 @@ import { DrawerContentScrollView, type DrawerContentComponentProps } from 'expo-
 import { useState, type ComponentProps } from 'react';
 import { Alert, Linking, Pressable, StyleSheet, Text, View } from 'react-native';
 
-import { supabase } from '../lib/supabase';
+import { signOut as dataSignOut } from '../lib/data';
 import { useSession } from '../lib/session';
 import { colors } from '../lib/theme';
 import { appVersion, releases, WhatsNew } from './WhatsNew';
@@ -33,7 +33,7 @@ export function AppDrawer({ navigation }: DrawerContentComponentProps) {
   const signOut = () =>
     Alert.alert('Cerrar sesión', '¿Querés salir de tu cuenta?', [
       { text: 'Cancelar', style: 'cancel' },
-      { text: 'Salir', style: 'destructive', onPress: () => supabase.auth.signOut() },
+      { text: 'Salir', style: 'destructive', onPress: () => dataSignOut() },
     ]);
 
   return (

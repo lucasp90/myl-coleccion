@@ -1,7 +1,6 @@
-import type { Session } from '@supabase/supabase-js';
 import { createContext, useContext, useEffect, useState, type ReactNode } from 'react';
 
-import { supabase } from './supabase';
+import { getSession, onSessionChange, type Session } from './data';
 
 const Ctx = createContext<{ session: Session | null; loading: boolean }>({ session: null, loading: true });
 
@@ -10,12 +9,11 @@ export function SessionProvider({ children }: { children: ReactNode }) {
   const [loading, setLoading] = useState(true);
 
   useEffect(() => {
-    supabase.auth.getSession().then(({ data }) => {
-      setSession(data.session);
+    getSession().then((s) => {
+      setSession(s);
       setLoading(false);
     });
-    const { data } = supabase.auth.onAuthStateChange((_event, s) => setSession(s));
-    return () => data.subscription.unsubscribe();
+    return onSessionChange(setSession);
   }, []);
 
   return <Ctx.Provider value={{ session, loading }}>{children}</Ctx.Provider>;

@@ -3,7 +3,7 @@ import { useCallback, useMemo, useRef, useState } from 'react';
 import { Alert, Pressable, RefreshControl, SectionList, StyleSheet, Text, View } from 'react-native';
 
 import { fetchEntries, type Entry } from '../lib/catalog';
-import { fetchReservations, fetchTrades, type Reservation, type Trade } from '../lib/supabase';
+import { fetchReservations, fetchTrades, type Reservation, type Trade } from '../lib/data';
 import { colors } from '../lib/theme';
 import { formatPrice } from './CardDetail';
 import { personKey } from './NewReservation';

@@ -1,5 +1,6 @@
 import { config } from './config.js';
 import { cardImage, loadCatalog } from './catalog.js';
+import { createData } from './shared/data.js';
 import {
   DECK_SIZE, costCurve, deckCount, deckCover, deckKey, deckMissing, deckStatus, deckText, groupByType, parseDeckList,
   printingRef, searchPrintings, statusLabel, typeCounts,
@@ -11,31 +12,17 @@ import {
 
 const $ = (s) => document.querySelector(s);
 const POOL_PAGE = 120;
-const state = { catalog: null, printings: [], sb: null, user: null, decks: [], owned: [], deck: null, items: [], poolLimit: POOL_PAGE };
+const state = { catalog: null, printings: [], data: null, user: null, decks: [], owned: [], deck: null, items: [], poolLimit: POOL_PAGE };
 /** Guardados de a uno, en orden: el último cambio es el que queda. */
 let queue = Promise.resolve();
 
-async function supabase() {
-  if (!state.sb) {
-    const { createClient } = await import('https://esm.sh/@supabase/supabase-js@2');
-    state.sb = createClient(config.supabaseUrl, config.supabaseAnonKey);
-  }
-  return state.sb;
+async function connect() {
+  const { createClient } = await import('https://esm.sh/@supabase/supabase-js@2');
+  state.data = createData(createClient(config.supabaseUrl, config.supabaseAnonKey));
 }
 
-const check = ({ data, error }) => {
-  if (error) throw error;
-  return data;
-};
-
 async function loadOwned() {
-  const rows = [];
-  for (let from = 0; ; from += 1000) {
-    const data = check(await state.sb.from('collection').select('printing_id, quantity, for_trade')
-      .eq('owner', state.user.id).gt('quantity', 0).range(from, from + 999));
-    rows.push(...data);
-    if (data.length < 1000) break;
-  }
+  const rows = await state.data.fetchCollection();
   state.owned = rows.map((r) => ({ ...r, p: state.catalog.printings.get(r.printing_id) })).filter((r) => r.p);
 }
 
@@ -43,11 +30,8 @@ const toItems = (cards) => cards
   .map((c) => ({ p: state.catalog.printings.get(c.printing_id), quantity: c.quantity }))
   .filter((i) => i.p);
 
-const DECK_COLS = 'id, name, updated_at, cover_printing_id, format_id, race, initial_gold_printing_id';
-
 async function loadDecks() {
-  state.decks = check(await state.sb.from('decks').select(`${DECK_COLS}, deck_cards(printing_id, quantity)`)
-    .eq('owner', state.user.id).order('updated_at', { ascending: false }));
+  state.decks = await state.data.fetchDecks();
 }
 
 function show(section) {
@@ -275,11 +259,11 @@ function openNewDeckWizard() {
     if (!finalName) return;
     $('#wizard-submit').disabled = true;
     try {
-      const row = { name: finalName };
-      if (selectedFormat) row.format_id = selectedFormat.id;
-      if (selectedFormat && selectedRace) row.race = selectedRace;
-      const d = check(await state.sb.from('decks').insert(row).select(DECK_COLS).single());
-      state.decks.unshift({ ...d, deck_cards: [] });
+      const d = await state.data.createDeck(finalName, {
+        format_id: selectedFormat?.id,
+        race: selectedFormat ? selectedRace : null,
+      });
+      state.decks.unshift(d);
       dialog.close();
       openDeck(d.id);
     } catch (e) {
@@ -425,8 +409,7 @@ async function setFormat(patch) {
   Object.assign(deck, patch);
   renderDeck();
   renderResults();
-  const save = queue.then(async () => check(await state.sb.from('decks')
-    .update({ ...patch, updated_at: new Date().toISOString() }).eq('id', deck.id)));
+  const save = queue.then(() => state.data.setDeckFormat(deck.id, patch));
   queue = save.catch(() => {});
   try {
     await save;
@@ -508,7 +491,7 @@ async function setCover(printingId) {
   const before = deck.cover_printing_id;
   deck.cover_printing_id = printingId;
   renderDeck();
-  const save = queue.then(async () => check(await state.sb.from('decks').update({ cover_printing_id: printingId }).eq('id', deck.id)));
+  const save = queue.then(() => state.data.setDeckCover(deck.id, printingId));
   queue = save.catch(() => {});
   try {
     await save;
@@ -531,12 +514,8 @@ async function apply(changes) {
   state.items = [...byId.values()];
   renderDeck();
   renderResults();
-  const keep = changes.filter((c) => c.quantity > 0).map((c) => ({ deck_id: deckId, printing_id: c.p.id, quantity: c.quantity }));
-  const drop = changes.filter((c) => c.quantity <= 0).map((c) => c.p.id);
-  const save = queue.then(async () => {
-    if (keep.length) check(await state.sb.from('deck_cards').upsert(keep, { onConflict: 'deck_id,printing_id' }));
-    if (drop.length) check(await state.sb.from('deck_cards').delete().eq('deck_id', deckId).in('printing_id', drop));
-  });
+  const cards = changes.map((c) => ({ printing_id: c.p.id, quantity: c.quantity }));
+  const save = queue.then(() => state.data.setDeckCards(deckId, cards));
   queue = save.catch(() => {});
   try {
     await save;
@@ -759,8 +738,8 @@ function bind() {
     button.disabled = true;
     $('#login-error').hidden = true;
     try {
-      const { user } = check(await state.sb.auth.signInWithPassword({ email: $('#login-email').value.trim(), password: $('#login-password').value }));
-      await signedIn(user);
+      const session = await state.data.signIn($('#login-email').value, $('#login-password').value);
+      await signedIn(session.user);
     } catch (e) {
       $('#login-error').textContent = e.message === 'Invalid login credentials' ? 'Email o contraseña incorrectos.' : e.message;
       $('#login-error').hidden = false;
@@ -769,7 +748,7 @@ function bind() {
     }
   };
   $('#logout').onclick = async () => {
-    await state.sb.auth.signOut();
+    await state.data.signOut();
     location.href = location.pathname;
   };
   $('#open-new-deck').onclick = openNewDeckWizard;
@@ -781,7 +760,7 @@ function bind() {
       return;
     }
     try {
-      check(await state.sb.from('decks').update({ name, updated_at: new Date().toISOString() }).eq('id', state.deck.id));
+      await state.data.renameDeck(state.deck.id, name);
       state.deck.name = name;
       $('#stats').textContent = name;
     } catch (e) {
@@ -792,7 +771,7 @@ function bind() {
   $('#delete').onclick = async () => {
     if (!confirm(`¿Borrar el mazo "${state.deck.name}"? Tu colección no cambia.`)) return;
     try {
-      check(await state.sb.from('decks').delete().eq('id', state.deck.id));
+      await state.data.deleteDeck(state.deck.id);
       state.decks = state.decks.filter((d) => d.id !== state.deck.id);
       state.deck = null;
       history.replaceState(null, '', location.pathname);
@@ -837,12 +816,12 @@ async function main() {
     $('#stats').textContent = 'Configurá Supabase en config.js para usar los mazos.';
     return;
   }
-  const [catalog] = await Promise.all([loadCatalog(), supabase()]);
+  const [catalog] = await Promise.all([loadCatalog(), connect()]);
   state.catalog = catalog;
   state.printings = [...catalog.printings.values()].filter((p) => !p.hidden);
   bind();
-  const { data } = await state.sb.auth.getSession();
-  if (data.session) await signedIn(data.session.user);
+  const session = await state.data.getSession();
+  if (session) await signedIn(session.user);
   else {
     $('#stats').textContent = 'Entrá para ver tus mazos';
     show('login');

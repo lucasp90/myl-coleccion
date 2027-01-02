@@ -16,7 +16,8 @@ Todo cambio de comportamiento viene con tests unitarios en el mismo PR:
 |---|---|---|
 | App (`app/`) | `__tests__/*.test.ts(x)` junto al archivo testeado | `cd app && npm test` (Jest con `jest-expo`) |
 | Web (`web/`) | `web/tests/*.test.js` | `cd web && npm test` |
+| Acceso a datos (`shared/`) | `shared/tests/*.test.js` | `cd shared && npm test` |
 
-Los tests no deben usar red ni Supabase: si el código hace pedidos, separá la lógica en funciones puras o mockeá `app/src/lib/supabase.ts` con `jest.mock`.
+Los tests no deben usar red ni Supabase: si el código hace pedidos, separá la lógica en funciones puras o usá un cliente falso con `createData` (ver `shared/tests/data.test.js`). Las consultas nuevas van en `shared/data.js`, no en las pantallas.
 
 Antes de dar por terminado un cambio, corré los tests de la parte que tocaste. El CI corre los dos en cada PR y en cada push a `main`.

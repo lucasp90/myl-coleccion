@@ -4,7 +4,7 @@ import { Alert, Pressable, RefreshControl, SectionList, Share, StyleSheet, Text,
 
 import { getPrinting } from '../lib/catalog';
 import type { Printing } from '../lib/matcher';
-import { deliverReservation, fetchReservationsWithPrice, releaseReservation, type Reservation } from '../lib/supabase';
+import { deliverReservation, fetchReservationsWithPrice, releaseReservation, type Reservation } from '../lib/data';
 import { colors } from '../lib/theme';
 import { formatPrice } from './CardDetail';
 import { CardRow } from './CardRow';
