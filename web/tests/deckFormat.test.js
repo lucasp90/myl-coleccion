@@ -190,5 +190,9 @@ describe('web/deckFormat', () => {
       filterPoolPrintings(pool, { ownedOnly: true, haveByKey: new Map([['PB|exilio', 1]]) }).map((p) => p.name),
       ['Exilio'],
     );
+
+    const v20 = card({ name: 'Alejo', edition: { id: 20, title: 'Leyendas 2.0', block: 'PB' }, number: '005' });
+    const cruzadas = card({ name: 'Alejo', edition: { id: 21, title: 'Cruzadas', block: 'PB' }, number: '020' });
+    assert.deepEqual(filterPoolPrintings([v20, cruzadas], { query: 'Alejo 2.0' }).map((p) => p.id), [v20.id]);
   });
 });

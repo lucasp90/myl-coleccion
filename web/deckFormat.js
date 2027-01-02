@@ -293,12 +293,18 @@ export function legalPoolPrintings(printings, format, banlist, deckRace, rules) 
 
 /** Filtra un pool de cartas legales por tipo, texto (nombre/edición/número) y opcionalmente solo las que tenés. */
 export function filterPoolPrintings(pool, opts = {}) {
-  const tokens = normalize(opts.query ?? '')
+  const raw = opts.query ?? '';
+  const versions = (raw.match(/\d+\.\d+|\b\d,\d\b/g) ?? []).map((v) => ` ${normalize(v)} `);
+  const tokens = normalize(raw.replace(/\d+\.\d+|\b\d,\d\b/g, ' '))
     .split(' ')
     .filter(Boolean);
   return pool.filter((p) => {
     if (opts.type && p.type !== opts.type) return false;
     if (opts.ownedOnly && !(opts.haveByKey?.get(deckKey(p)) ?? 0)) return false;
+    if (versions.length) {
+      const title = ` ${normalize(p.edition?.title ?? '')} `;
+      if (!versions.every((v) => title.includes(v))) return false;
+    }
     if (tokens.length) {
       const haystack = normalize(`${p.name} ${p.edition?.title ?? ''} ${p.number ?? ''}`);
       if (!tokens.every((t) => haystack.includes(t))) return false;

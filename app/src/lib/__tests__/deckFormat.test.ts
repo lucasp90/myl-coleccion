@@ -408,5 +408,9 @@ describe('validateDeck', () => {
     expect(filterPoolPrintings(pool, { query: 'bedi' }).map((p) => p.name)).toEqual(['Sir Bedivere']);
     const have = new Map([['PB|exilio', 2]]);
     expect(filterPoolPrintings(pool, { ownedOnly: true, haveByKey: have }).map((p) => p.name)).toEqual(['Exilio']);
+
+    const v20 = card({ name: 'Alejo', editionTitle: 'Leyendas 2.0', number: '005' });
+    const cruzadas = card({ name: 'Alejo', editionTitle: 'Cruzadas', number: '020' });
+    expect(filterPoolPrintings([v20, cruzadas], { query: 'Alejo 2.0' }).map((p) => p.id)).toEqual([v20.id]);
   });
 });
