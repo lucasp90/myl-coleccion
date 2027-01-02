@@ -233,6 +233,17 @@ export default function DeckScreen() {
     [apply],
   );
 
+  /** Deja esa impresión con esa cantidad, sin pasar las 50 cartas. */
+  const setCopies = useCallback(
+    async (printing: Printing, quantity: number) => {
+      const current = itemsRef.current;
+      const now = current.find((i) => i.printing.id === printing.id)?.quantity ?? 0;
+      if (quantity > now && deckCount(current) >= DECK_SIZE) throw new Error(`El mazo ya tiene ${DECK_SIZE} cartas.`);
+      await apply([{ printing, quantity: Math.max(0, quantity) }]);
+    },
+    [apply],
+  );
+
   function changeQty(printing: Printing, quantity: number) {
     const current = itemsRef.current.find((i) => i.printing.id === printing.id)?.quantity ?? 0;
     if (quantity > current && count >= DECK_SIZE) {
@@ -253,6 +264,7 @@ export default function DeckScreen() {
 
   const search = useCallback(
     (query: string): PickerOption[] => {
+      const countById = new Map(items.map((i) => [i.printing.id, i.quantity]));
       if (activeFormat && legalPool) {
         const filtered = filterPoolPrintings(legalPool, {
           type: poolType,
@@ -267,10 +279,10 @@ export default function DeckScreen() {
           const left = copiesLeft(p, items, activeFormat, activeBanlist, race);
           if (left <= 0) {
             const max = maxCopiesForCard(p, activeFormat, activeBanlist, race);
-            return { printing: p, subtitle: `Ya tiene el máximo (${max}) en el mazo`, max: 0 };
+            return { printing: p, subtitle: `Ya tiene el máximo (${max}) en el mazo`, max: 0, count: countById.get(p.id) };
           }
           const inDeck = inDeckLabel(p, items);
-          return { printing: p, subtitle: [inDeck, `${costTxt}${ownedTxt}`].filter(Boolean).join(' · '), max: left };
+          return { printing: p, subtitle: [inDeck, `${costTxt}${ownedTxt}`].filter(Boolean).join(' · '), max: left, count: countById.get(p.id) };
         });
       }
       if (query.trim().length < 2) return [];
@@ -278,7 +290,11 @@ export default function DeckScreen() {
       return m.search(query, 60).map((p) => {
         const have = haveByKey.get(deckKey(p)) ?? 0;
         const ownedTxt = have ? `Tenés ${have} sin ofrecer` : 'No la tenés';
-        return { printing: p, subtitle: [inDeckLabel(p, items), ownedTxt].filter(Boolean).join(' · ') };
+        return {
+          printing: p,
+          subtitle: [inDeckLabel(p, items), ownedTxt].filter(Boolean).join(' · '),
+          count: countById.get(p.id),
+        };
       });
     },
     [haveByKey, activeFormat, activeBanlist, race, items, legalPool, poolType, ownedOnly],
@@ -501,7 +517,7 @@ export default function DeckScreen() {
               </View>
             ) : undefined
           }
-          onPick={(printing, quantity) => addCopies([{ printing, quantity }])}
+          onSetQuantity={setCopies}
           onClose={() => setSheet(null)}
         />
       ) : null}

@@ -8,8 +8,17 @@ import { CardRow, Stepper } from './CardRow';
 
 type Added = { id: number; label: string; status: 'saving' | 'ok' | 'error' };
 
-/** `max: 0` deja la opción grisada y sin poder elegirse (p. ej. ya está el máximo de copias en el mazo). */
-export type PickerOption = { printing: Printing; subtitle?: string; max?: number };
+/**
+ * `max`: copias que todavía se pueden sumar; `0` no deja sumar más (p. ej. ya está el máximo en el mazo).
+ * `count`: copias de esta impresión que ya están en la lista (con `onSetQuantity`).
+ */
+export type PickerOption = { printing: Printing; subtitle?: string; max?: number; count?: number };
+
+/** Grisada si no se puede sumar y no hay copias para sacar. */
+export function optionState(o: PickerOption) {
+  const canAdd = o.max !== 0;
+  return { canAdd, grayed: !canAdd && !(o.count ?? 0) };
+}
 
 type Props = {
   title: string;
@@ -22,12 +31,25 @@ type Props = {
   autoFocus?: boolean;
   /** Mientras se cargan las opciones (p. ej. la colección). */
   loading?: boolean;
-  onPick: (printing: Printing, quantity: number) => Promise<void>;
+  /** Tocar una carta suma "Copias por carta". */
+  onPick?: (printing: Printing, quantity: number) => Promise<void>;
+  /** Si está, cada carta tiene su −/+ con `count` en lugar de "Copias por carta". */
+  onSetQuantity?: (printing: Printing, quantity: number) => Promise<void>;
   onClose: () => void;
 };
 
 /** Buscar una carta y agregar N copias; se pueden agregar varias antes de cerrar. */
-export function CardPicker({ title, placeholder, search, header, autoFocus = true, loading, onPick, onClose }: Props) {
+export function CardPicker({
+  title,
+  placeholder,
+  search,
+  header,
+  autoFocus = true,
+  loading,
+  onPick,
+  onSetQuantity,
+  onClose,
+}: Props) {
   const insets = useSafeAreaInsets();
   const [query, setQuery] = useState('');
   const [quantity, setQuantity] = useState(1);
@@ -36,7 +58,16 @@ export function CardPicker({ title, placeholder, search, header, autoFocus = tru
   // De a una por vez, para que cada carta se guarde sobre lo que guardó la anterior.
   const queue = useRef(Promise.resolve());
   const nextId = useRef(0);
-  const pending = added.filter((a) => a.status === 'saving').length;
+  const [saving, setSaving] = useState(0);
+  const pending = added.filter((a) => a.status === 'saving').length + saving;
+
+  function setQuantityOf(o: PickerOption, q: number) {
+    if (!onSetQuantity || q < 0) return;
+    setSaving((n) => n + 1);
+    onSetQuantity(o.printing, q)
+      .catch((e) => Alert.alert('No se pudo actualizar', `${o.printing.name}: ${(e as Error).message}`))
+      .finally(() => setSaving((n) => n - 1));
+  }
 
   function pick(o: PickerOption) {
     const n = Math.min(quantity, o.max ?? quantity);
@@ -45,7 +76,7 @@ export function CardPicker({ title, placeholder, search, header, autoFocus = tru
     setAdded((list) => [...list, { id, label: `${o.printing.name} x${n}`, status: 'saving' }]);
     queue.current = queue.current.then(async () => {
       try {
-        await onPick(o.printing, n);
+        await onPick?.(o.printing, n);
         set('ok');
       } catch (e) {
         set('error');
@@ -65,10 +96,12 @@ export function CardPicker({ title, placeholder, search, header, autoFocus = tru
       <View style={styles.backdrop}>
         <View style={[styles.sheet, { paddingBottom: insets.bottom + 12 }]}>
           <Text style={styles.title}>{title}</Text>
-          <View style={styles.row}>
-            <Text style={styles.label}>Copias por carta</Text>
-            <Stepper value={quantity} onChange={(q) => setQuantity(Math.max(1, q))} />
-          </View>
+          {onSetQuantity ? null : (
+            <View style={styles.row}>
+              <Text style={styles.label}>Copias por carta</Text>
+              <Stepper value={quantity} onChange={(q) => setQuantity(Math.max(1, q))} />
+            </View>
+          )}
           <TextInput
             style={styles.input}
             placeholder={placeholder}
@@ -105,15 +138,32 @@ export function CardPicker({ title, placeholder, search, header, autoFocus = tru
                 <Text style={styles.empty}>Sin resultados.</Text>
               )
             }
-            renderItem={({ item }) =>
-              item.max === 0 ? (
-                <View style={styles.maxed}>
-                  <CardRow printing={item.printing} subtitle={item.subtitle} />
-                </View>
-              ) : (
-                <CardRow printing={item.printing} onPress={() => pick(item)} subtitle={item.subtitle} />
-              )
-            }
+            renderItem={({ item }) => {
+              const { canAdd, grayed } = optionState(item);
+              const row = (
+                <CardRow
+                  printing={item.printing}
+                  subtitle={item.subtitle}
+                  onPress={
+                    !canAdd
+                      ? undefined
+                      : onSetQuantity
+                        ? () => setQuantityOf(item, (item.count ?? 0) + 1)
+                        : () => pick(item)
+                  }
+                  right={
+                    onSetQuantity ? (
+                      <Stepper
+                        value={item.count ?? 0}
+                        canIncrease={canAdd}
+                        onChange={(q) => setQuantityOf(item, q)}
+                      />
+                    ) : undefined
+                  }
+                />
+              );
+              return grayed ? <View style={styles.maxed}>{row}</View> : row;
+            }}
           />
           <Pressable style={styles.close} onPress={onClose} disabled={pending > 0}>
             <Text style={[styles.closeTxt, pending > 0 && { color: colors.muted }]}>
