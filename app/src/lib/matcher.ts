@@ -89,6 +89,8 @@ export type Printing = {
   block: string | null;
   /** Saga: Espada Sagrada…Halloween en Primer Bloque, El Reto…Espíritu de Dragón en Primera Era. */
   saga: string | null;
+  /** Sagas por las que se encuentra esta impresión (incluye ediciones raciales donde entra una carta Halloween). */
+  sagas?: string[];
   number: string;
   name: string;
   rarity: string;
@@ -191,6 +193,15 @@ function capOthers(results: Match[], preferred: (p: Printing) => boolean) {
   }
 }
 
+export function printingSagas(p: Pick<Printing, 'saga' | 'sagas'>): string[] {
+  if (p.sagas?.length) return p.sagas;
+  return p.saga ? [p.saga] : [];
+}
+
+export function matchesSaga(p: Pick<Printing, 'saga' | 'sagas'>, saga: string): boolean {
+  return !saga || printingSagas(p).includes(saga);
+}
+
 export class Matcher {
   readonly printings: Printing[];
   readonly hidden: Printing[];
@@ -251,6 +262,26 @@ export class Matcher {
       if (!set) this.sagasByCardKey.set(key, (set = new Set()));
       set.add(p.saga);
     }
+    const extraSagasByCardKey = new Map<string, Set<string>>();
+    for (const b of Object.values(this.banlists)) {
+      for (const [saga, keys] of Object.entries(b.allowedExtra?.bySaga ?? {})) {
+        for (const key of keys) {
+          let set = extraSagasByCardKey.get(key);
+          if (!set) extraSagasByCardKey.set(key, (set = new Set()));
+          set.add(saga);
+        }
+      }
+    }
+    for (const p of [...this.printings, ...this.hidden]) {
+      if (!p.saga) {
+        p.sagas = [];
+      } else if (p.saga !== 'Halloween' || !p.block) {
+        p.sagas = [p.saga];
+      } else {
+        const key = `${p.block}|${cardKey(p.name)}`;
+        p.sagas = [...new Set([p.saga, ...(this.sagasByCardKey.get(key) ?? []), ...(extraSagasByCardKey.get(key) ?? [])])];
+      }
+    }
     this.nameKeys = this.printings.map((p) => normalize(p.name));
     this.tokenSets = this.printings.map((p) => new Set([...tokens(p.name), ...tokens(p.ability), ...tokens(p.flavour)]));
     this.tokenSets.forEach((set, i) => {
@@ -306,7 +337,7 @@ export class Matcher {
 
   /** 0 si alguna palabra no está; si no, más puntos cuanto más exacta es cada coincidencia. */
   private describes(i: number, query: string, versions: string[], words: string[]): number {
-    this.searchWords ??= this.printings.map((p) => normalize(`${p.name} ${p.editionTitle} ${p.saga ?? ''}`).split(' '));
+    this.searchWords ??= this.printings.map((p) => normalize(`${p.name} ${p.editionTitle} ${printingSagas(p).join(' ')}`).split(' '));
     const hay = this.searchWords[i];
     const p = this.printings[i];
     const title = normalize(p.editionTitle);
