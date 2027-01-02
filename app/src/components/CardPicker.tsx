@@ -1,5 +1,6 @@
 import { useMemo, useRef, useState } from 'react';
 import { ActivityIndicator, Alert, FlatList, Modal, Pressable, StyleSheet, Text, TextInput, View } from 'react-native';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import type { Printing } from '../lib/matcher';
 import { colors } from '../lib/theme';
@@ -27,6 +28,7 @@ type Props = {
 
 /** Buscar una carta y agregar N copias; se pueden agregar varias antes de cerrar. */
 export function CardPicker({ title, placeholder, search, header, autoFocus = true, loading, onPick, onClose }: Props) {
+  const insets = useSafeAreaInsets();
   const [query, setQuery] = useState('');
   const [quantity, setQuantity] = useState(1);
   const [added, setAdded] = useState<Added[]>([]);
@@ -61,7 +63,7 @@ export function CardPicker({ title, placeholder, search, header, autoFocus = tru
         if (pending === 0) onClose();
       }}>
       <View style={styles.backdrop}>
-        <View style={styles.sheet}>
+        <View style={[styles.sheet, { paddingBottom: insets.bottom + 12 }]}>
           <Text style={styles.title}>{title}</Text>
           <View style={styles.row}>
             <Text style={styles.label}>Copias por carta</Text>
