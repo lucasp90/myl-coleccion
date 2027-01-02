@@ -82,6 +82,7 @@ export default function TabLayout() {
           tabBarIcon: ({ color, size }) => <Ionicons name="layers" color={color as string} size={size} />,
         }}
       />
+      <Tabs.Screen name="cards" options={{ href: null, title: 'Mis cartas' }} />
       <Tabs.Screen name="deck" options={{ href: null, title: 'Mazo' }} />
     </Tabs>
   );

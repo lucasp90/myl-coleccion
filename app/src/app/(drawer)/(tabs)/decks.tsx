@@ -1,14 +1,16 @@
 import Ionicons from '@expo/vector-icons/Ionicons';
 import { router, useFocusEffect } from 'expo-router';
-import { useCallback, useState } from 'react';
+import { useCallback, useMemo, useState } from 'react';
 import { Alert, FlatList, Pressable, RefreshControl, StyleSheet, Text, View } from 'react-native';
 
+import { Bars, Section, Stat, StatRow } from '../../../components/Dashboard';
 import { DeckCover } from '../../../components/DeckCover';
 import { NewDeckModal, type NewDeckConfig } from '../../../components/NewDeckModal';
 import { getBanlist, getFormats, getMatcher, getPrinting } from '../../../lib/catalog';
 import { DECK_SIZE, deckCount, deckCover, deckMissing, deckStatus, type DeckItem, type OwnedRow } from '../../../lib/deck';
 import { shortFormatName, validateDeck } from '../../../lib/deckFormat';
 import { createDeck, fetchCollection, fetchDecks, type Deck } from '../../../lib/data';
+import { decksSummary } from '../../../lib/stats';
 import { colors } from '../../../lib/theme';
 
 function toItems(deck: Deck): DeckItem[] {
@@ -48,8 +50,37 @@ export default function DecksScreen() {
   );
 
   const formats = getFormats();
-  const matcher = getMatcher();
-  const rules = { reworks: matcher.reworks, sagasByCardKey: matcher.sagasByCardKey };
+
+  const entries = useMemo(() => {
+    const matcher = getMatcher();
+    const rules = { reworks: matcher.reworks, sagasByCardKey: matcher.sagasByCardKey };
+    return decks.map((deck) => {
+      const items = toItems(deck);
+      const format = deck.format_id ? formats.find((f) => f.id === deck.format_id) ?? null : null;
+      const validation = format
+        ? validateDeck(
+            { items, race: deck.race ?? null, initialGoldPrintingId: deck.initial_gold_printing_id ?? null },
+            format,
+            getBanlist(format.banlistId),
+            rules,
+          )
+        : null;
+      return { deck, items, format, validation };
+    });
+  }, [decks, formats]);
+
+  const summary = useMemo(
+    () =>
+      decksSummary(
+        entries.map((e) => ({
+          items: e.items,
+          format: e.format ? shortFormatName(e.format) : null,
+          legal: e.validation ? e.validation.legal : null,
+        })),
+        owned,
+      ),
+    [entries, owned],
+  );
 
   const open = (id: number, build?: boolean) =>
     router.navigate({
@@ -73,10 +104,31 @@ export default function DecksScreen() {
   return (
     <View style={styles.container}>
       <FlatList
-        data={decks}
-        keyExtractor={(d) => String(d.id)}
+        data={entries}
+        keyExtractor={(e) => String(e.deck.id)}
         contentContainerStyle={styles.list}
         refreshControl={<RefreshControl refreshing={loading} onRefresh={load} tintColor={colors.accent} />}
+        ListHeaderComponent={
+          entries.length ? (
+            <View style={styles.dashboard}>
+              <StatRow>
+                <Stat value={summary.decks} label={summary.decks === 1 ? 'mazo' : 'mazos'} />
+                <Stat value={summary.complete} label={summary.complete === 1 ? 'completo' : 'completos'} />
+                {summary.withFormat ? <Stat value={summary.legal} label={summary.legal === 1 ? 'legal' : 'legales'} /> : null}
+              </StatRow>
+              {summary.missing != null ? (
+                <Text style={[styles.missing, { color: summary.missing ? colors.danger : colors.ok }]}>
+                  {summary.missing
+                    ? `Te ${summary.missing === 1 ? 'falta 1 carta' : `faltan ${summary.missing} cartas`} para armarlos`
+                    : '✓ Tenés todas las cartas de tus mazos'}
+                </Text>
+              ) : null}
+              <Section title="Por formato">
+                <Bars rows={summary.formats} />
+              </Section>
+            </View>
+          ) : undefined
+        }
         ListEmptyComponent={
           loading ? undefined : (
             <View style={styles.emptyBox}>
@@ -88,19 +140,9 @@ export default function DecksScreen() {
             </View>
           )
         }
-        renderItem={({ item }) => {
-          const items = toItems(item);
+        renderItem={({ item: { deck: item, items, format, validation } }) => {
           const count = deckCount(items);
           const missing = owned ? deckMissing(deckStatus(items, owned)) : 0;
-          const format = item.format_id ? formats.find((f) => f.id === item.format_id) ?? null : null;
-          const validation = format
-            ? validateDeck(
-                { items, race: item.race ?? null, initialGoldPrintingId: item.initial_gold_printing_id ?? null },
-                format,
-                getBanlist(format.banlistId),
-                rules,
-              )
-            : null;
           return (
             <Pressable style={({ pressed }) => [styles.card, pressed && { opacity: 0.75 }]} onPress={() => open(item.id)}>
               <DeckCover printing={deckCover(item.cover_printing_id, items)} name={item.name} style={styles.cover} />
@@ -165,6 +207,8 @@ export default function DecksScreen() {
 const styles = StyleSheet.create({
   container: { flex: 1, backgroundColor: colors.bg },
   list: { padding: 10, gap: 10, paddingBottom: 88 },
+  dashboard: { gap: 10, marginBottom: 4 },
+  missing: { textAlign: 'center', fontWeight: '600' },
   card: {
     flexDirection: 'row',
     alignItems: 'center',

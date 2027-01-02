@@ -13,11 +13,11 @@ const WEB_URL = process.env.EXPO_PUBLIC_WEB_URL;
 
 type Icon = ComponentProps<typeof Ionicons>['name'];
 
-const SCREENS: { href: Href & string; label: string; icon: Icon }[] = [
-  { href: '/collection', label: 'Mi colección', icon: 'albums' },
+const SCREENS: { href: Href & string; label: string; icon: Icon; also?: string[] }[] = [
+  { href: '/collection', label: 'Mi colección', icon: 'albums', also: ['/cards'] },
   { href: '/wishlist', label: 'Deseados', icon: 'heart' },
   { href: '/deals', label: 'Tratos', icon: 'swap-horizontal' },
-  { href: '/decks', label: 'Mazos', icon: 'layers' },
+  { href: '/decks', label: 'Mazos', icon: 'layers', also: ['/deck'] },
 ];
 
 export function AppDrawer({ navigation }: DrawerContentComponentProps) {
@@ -43,7 +43,7 @@ export function AppDrawer({ navigation }: DrawerContentComponentProps) {
 
       <View style={styles.group}>
         {SCREENS.map((s) => (
-          <Item key={s.href} icon={s.icon} label={s.label} active={pathname === s.href} onPress={() => go(s.href)} />
+          <Item key={s.href} icon={s.icon} label={s.label} active={pathname === s.href || !!s.also?.includes(pathname)} onPress={() => go(s.href)} />
         ))}
       </View>
 
