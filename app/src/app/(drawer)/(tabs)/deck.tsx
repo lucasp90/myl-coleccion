@@ -270,7 +270,7 @@ export default function DeckScreen() {
             return { printing: p, subtitle: `Ya tiene el máximo (${max}) en el mazo`, max: 0 };
           }
           const inDeck = inDeckLabel(p, items);
-          return { printing: p, subtitle: [`${costTxt}${ownedTxt}`, inDeck].filter(Boolean).join(' · '), max: left };
+          return { printing: p, subtitle: [inDeck, `${costTxt}${ownedTxt}`].filter(Boolean).join(' · '), max: left };
         });
       }
       if (query.trim().length < 2) return [];
@@ -278,7 +278,7 @@ export default function DeckScreen() {
       return m.search(query, 60).map((p) => {
         const have = haveByKey.get(deckKey(p)) ?? 0;
         const ownedTxt = have ? `Tenés ${have} sin ofrecer` : 'No la tenés';
-        return { printing: p, subtitle: [ownedTxt, inDeckLabel(p, items)].filter(Boolean).join(' · ') };
+        return { printing: p, subtitle: [inDeckLabel(p, items), ownedTxt].filter(Boolean).join(' · ') };
       });
     },
     [haveByKey, activeFormat, activeBanlist, race, items, legalPool, poolType, ownedOnly],
