@@ -48,7 +48,8 @@ export default function HomeScreen() {
         },
         decks: {
           count: decks.length,
-          complete: decks.filter((d) => deckCount(d.deck_cards) === DECK_SIZE).length,
+          complete: decks.filter((d) => deckCount(d.deck_cards.filter((c) => getPrinting(c.printing_id))) === DECK_SIZE)
+            .length,
         },
         wanted: wishlist.filter((r) => getPrinting(r.printing_id)).reduce((n, r) => n + r.quantity, 0),
         deals: {
