@@ -1,5 +1,14 @@
 [
   {
+    "version": "0.37.0",
+    "date": "2027-01-02",
+    "changes": [
+      "Inicio: tarjetas para entrar a Mi colección y a Mazos.",
+      "Mi colección: abre un resumen con totales, cartas por edición y productos; \"Ver cartas\" lleva a la lista.",
+      "Mazos: resumen arriba de la lista con mazos completos y legales, cartas que te faltan y mazos por formato."
+    ]
+  },
+  {
     "version": "0.36.0",
     "date": "2027-01-02",
     "changes": [

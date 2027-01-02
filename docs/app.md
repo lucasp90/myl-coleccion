@@ -27,7 +27,8 @@ src/app/
     index.tsx               Inicio
     scan.tsx                Cargar (cámara, sin encabezado)
     search.tsx              Buscar
-    collection.tsx          Mi colección   (href: null: fuera de la barra)
+    collection.tsx          Mi colección: resumen (href: null: fuera de la barra)
+    cards.tsx               Mis cartas: la lista (href: null; atrás vuelve a Mi colección)
     wishlist.tsx            Deseados       (href: null)
     deals.tsx               Tratos         (href: null)
     decks.tsx               Mazos          (href: null)
@@ -36,18 +37,19 @@ src/app/
 
 - **Pestañas:** Inicio, Cargar y Buscar.
 - **Menú lateral (☰ o deslizando desde el borde):** Mi colección, Deseados, Tratos, Mazos, Novedades, Carpeta web (`EXPO_PUBLIC_WEB_URL`), Cerrar sesión, email y versión.
-- Mi colección, Deseados y Tratos son pestañas ocultas, así la barra inferior sigue visible en ellas. Inicio también lleva a las tres.
+- Mi colección, Deseados y Tratos son pestañas ocultas, así la barra inferior sigue visible en ellas. Inicio lleva a Mi colección y a Mazos con dos tarjetas, y también a Deseados y Tratos.
 
 ## Pantallas
 
 | Pantalla | Qué hace |
 |---|---|
-| Inicio | Totales (cartas, distintas, ofrecidas, reservadas), accesos a escanear y buscar, resumen por edición, productos con más cartas, Deseados, Tratos y Novedades. |
+| Inicio | Tarjetas de **Mi colección** (cartas, distintas, ofrecidas) y **Mazos** (cantidad y completos), accesos a escanear y buscar, Deseados, Tratos y Novedades. |
 | Cargar | Cámara con modo **Agregar** o **Quitar**, disparo manual o **Ráfaga** (cada 1,2 s). Las cartas reconocidas van a pendientes; si la confianza es baja, se elige entre candidatas o en otra impresión (`PrintingPicker`). |
 | Buscar | Búsqueda por nombre, producto o número; suma a pendientes. |
-| Mi colección | Filtro por texto y **Sin precio**, detalle de cada carta (`CardDetail`: copias, ofrecidas, precio, notas, link a Tradeck), cambiar de impresión (`PrintingPicker` + `change_printing`), **Ofrecer todas / filtradas**, selección múltiple para poner precio (`PriceDialog`), **Lote** y **Compartir**. |
+| Mi colección | Resumen (`lib/stats.ts` → `collectionStats`): totales, valor cargado, cartas por edición y productos con más cartas, y **Ver cartas**. |
+| Mis cartas | Filtro por texto y **Sin precio**, detalle de cada carta (`CardDetail`: copias, ofrecidas, precio, notas, link a Tradeck), cambiar de impresión (`PrintingPicker` + `change_printing`), **Ofrecer todas / filtradas**, selección múltiple para poner precio (`PriceDialog`), **Lote** y **Compartir**. |
 | Deseados | Lista de deseados con cantidades y link a Tradeck. |
-| Mazos | Tarjetas con la portada, N/50 y las que faltan; crear uno por nombre. |
+| Mazos | Resumen (`decksSummary`): mazos, completos, legales, cartas que faltan (cada carta una vez, tomando el mazo que más copias pide) y mazos por formato. Debajo, tarjetas con la portada, N/50 y las que faltan; crear uno por nombre. |
 | Mazo | Cartas agrupadas por tipo con su estado (✓ Tenés N / Faltan N, y las ofrecidas aparte). Agregar por **Buscar** (`CardPicker`), **Escanear** (`DeckScanner`) o **Pegar** una lista (`DeckPaste`), **Compartir** y borrar. |
 | Tratos | Selector **Reservas \| Cambios**. Reservas agrupadas por persona con Agregar, Enviar lista y Entregar todo. Cambios con cartas que doy y recibo, dinero, Concretar y Pagado (`TradeEditor`). |
 
