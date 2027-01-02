@@ -43,7 +43,7 @@
         <p class="muted">Primero definí las reglas; después elegís la raza y las cartas.</p>
         <div id="wizard-formats" class="wizard-options"></div>
       </div>
-      <div id="wizard-race-step" hidden>
+      <form id="wizard-race-step" hidden>
         <h2 id="wizard-race-title">Elegí la raza</h2>
         <p id="wizard-race-sub" class="muted"></p>
         <div id="wizard-races" class="wizard-races"></div>
@@ -52,9 +52,9 @@
           <input id="wizard-name" placeholder="Ej. Faraón · PB Edición" />
         </label>
         <div class="wizard-actions">
-          <button id="wizard-submit" type="button" class="primary" disabled>Crear y elegir cartas</button>
+          <button id="wizard-submit" type="submit" class="primary" disabled>Crear y elegir cartas</button>
         </div>
-      </div>
+      </form>
     </dialog>
 
     <section id="deck" hidden>

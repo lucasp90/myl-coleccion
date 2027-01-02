@@ -268,7 +268,9 @@ function openNewDeckWizard() {
   $('#wizard-back').onclick = showFormatStep;
   $('#wizard-close').onclick = () => dialog.close();
   $('#wizard-name').oninput = updateSubmit;
-  $('#wizard-submit').onclick = async () => {
+  $('#wizard-race-step').onsubmit = async (ev) => {
+    ev.preventDefault();
+    if ($('#wizard-submit').disabled) return;
     const finalName = $('#wizard-name').value.trim() || defaultDeckName(selectedFormat, selectedRace);
     if (!finalName) return;
     $('#wizard-submit').disabled = true;
