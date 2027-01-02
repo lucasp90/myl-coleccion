@@ -1,5 +1,5 @@
 import { config } from './config.js';
-import { cardImage as thumbImage, loadCatalog, norm } from './catalog.js';
+import { cardImage as thumbImage, loadCatalog, matchesSaga, norm, printingSagas } from './catalog.js';
 
 const PER_PAGE = 9;
 const $ = (s) => document.querySelector(s);
@@ -55,7 +55,7 @@ function applyFilters() {
   const trade = state.source === 'collection' && $('#trade').checked;
   state.filtered = state.entries.filter(({ p, for_trade, reserved }) =>
     (!q || norm(p.name).includes(q)) &&
-    (!saga || p.saga === saga) && (!ed || p.edition.title === ed) && (!type || p.type === type) &&
+    matchesSaga(p, saga) && (!ed || p.edition.title === ed) && (!type || p.type === type) &&
     (!race || p.race === race) && (!rarity || p.rarity === rarity) && (!trade || for_trade > 0 || reserved > 0));
   state.page = 0;
   syncUrl();
@@ -425,11 +425,17 @@ function setSource(source) {
   state.entries = state.sources[source];
   $('#trade-filter').hidden = source !== 'collection';
   $('#export-png').textContent = source === 'wishlist' ? 'Imagen de deseados' : 'Imagen de la página';
-  for (const [sel, key] of [['#saga', (p) => p.saga], ['#edition', (p) => p.edition.title], ['#type', (p) => p.type], ['#race', (p) => p.race], ['#rarity', (p) => p.rarity]]) {
+  for (const [sel, values] of [
+    ['#saga', (p) => printingSagas(p)],
+    ['#edition', (p) => [p.edition.title]],
+    ['#type', (p) => [p.type]],
+    ['#race', (p) => [p.race]],
+    ['#rarity', (p) => [p.rarity]],
+  ]) {
     const el = $(sel);
     const current = el.value;
     el.replaceChildren(el.options[0]);
-    fillSelect(el, new Set(state.entries.map((e) => key(e.p))));
+    fillSelect(el, new Set(state.entries.flatMap((e) => values(e.p))));
     el.value = [...el.options].some((o) => o.value === current) ? current : '';
   }
   applyFilters();

@@ -1,5 +1,5 @@
 // Reglas para editar las cartas de mitos-y-leyendas-cards (data/). Sin DOM ni red, para poder testearlas.
-import { norm } from './catalog.js';
+import { matchesSaga, norm } from './catalog.js';
 
 const FIELDS = ['id', 'number', 'name', 'type', 'race', 'rarity', 'saga', 'cost', 'damage', 'ability', 'flavour', 'total', 'image', 'key', 'hidden'];
 export const EDITABLE = ['name', 'number', 'type', 'race', 'rarity', 'saga', 'cost', 'damage', 'ability', 'flavour', 'hidden'];
@@ -78,7 +78,7 @@ export function filterCards(cards, { q = '', block = '', saga = '', product = ''
   return cards.filter((p) =>
     (status === 'ocultas' ? p.hidden : !p.hidden) &&
     (status !== 'sin-imagen' || (files && !files.has(p.file))) &&
-    (!block || p.edition.block === block) && (!saga || p.saga === saga) &&
+    (!block || p.edition.block === block) && matchesSaga(p, saga) &&
     (!product || p.edition.id === Number(product)) && (!type || p.type === type) &&
     words.every((w) => norm(`${p.name} ${p.number}`).includes(w)));
 }
