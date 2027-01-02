@@ -41,6 +41,20 @@ export function deckStatus(items: DeckItem[], owned: OwnedRow[]): Map<string, Ca
   return status;
 }
 
+/** Copias de la carta que ya lleva el mazo, en cualquier versión: "2 en el mazo (1 de esta versión)". `null` si no está. */
+export function inDeckLabel(p: Printing, items: DeckItem[]): string | null {
+  const key = deckKey(p);
+  let total = 0;
+  let same = 0;
+  for (const i of items) {
+    if (deckKey(i.printing) !== key) continue;
+    total += i.quantity;
+    if (i.printing.id === p.id) same += i.quantity;
+  }
+  if (!total) return null;
+  return same === total ? `${total} en el mazo` : `${total} en el mazo (${same} de esta versión)`;
+}
+
 export function deckCount(items: { quantity: number }[]) {
   return items.reduce((n, i) => n + i.quantity, 0);
 }

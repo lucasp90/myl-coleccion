@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
 
 import {
-  costCurve, deckCover, deckKey, deckMissing, deckStatus, deckText, parseDeckList, searchPrintings, statusLabel, typeCounts,
+  costCurve, deckCover, deckKey, deckMissing, deckStatus, deckText, inDeckLabel, parseDeckList, searchPrintings, statusLabel, typeCounts,
 } from '../deck.js';
 
 let nextId = 1;
@@ -109,5 +109,18 @@ describe('costCurve / typeCounts / deckCover', () => {
     assert.equal(deckCover(aliado.id, items), aliado);
     assert.equal(deckCover(999999, items), null);
     assert.equal(deckCover(null, items), null);
+  });
+});
+
+describe('inDeckLabel', () => {
+  it('cuenta las copias en el mazo de cualquier versión y separa las de esta', () => {
+    const original = card({});
+    const reprint = card({ edition: { title: 'Leyendas PB 4.0', block: 'PB' } });
+    const otherBlock = card({ edition: { title: 'El Reto', block: 'PE' } });
+    assert.equal(inDeckLabel(original, []), null);
+    assert.equal(inDeckLabel(original, [{ p: original, quantity: 2 }]), '2 en el mazo');
+    assert.equal(inDeckLabel(reprint, [{ p: original, quantity: 2 }]), '2 en el mazo (0 de esta versión)');
+    assert.equal(inDeckLabel(original, [{ p: original, quantity: 1 }, { p: reprint, quantity: 2 }]), '3 en el mazo (1 de esta versión)');
+    assert.equal(inDeckLabel(otherBlock, [{ p: original, quantity: 2 }]), null);
   });
 });

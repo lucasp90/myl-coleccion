@@ -43,14 +43,27 @@ export function CardRow({ printing, right, onPress, onLongPress, subtitle, dange
   );
 }
 
-export function Stepper({ value, onChange }: { value: number; onChange: (v: number) => void }) {
+export function Stepper({
+  value,
+  onChange,
+  canIncrease = true,
+}: {
+  value: number;
+  onChange: (v: number) => void;
+  /** `false` deja el + apagado (p. ej. ya está el máximo de copias). */
+  canIncrease?: boolean;
+}) {
   return (
     <View style={styles.stepper}>
       <Pressable onPress={() => onChange(value - 1)} hitSlop={8} style={styles.stepBtn}>
         <Text style={styles.stepTxt}>−</Text>
       </Pressable>
       <Text style={styles.qty}>{value}</Text>
-      <Pressable onPress={() => onChange(value + 1)} hitSlop={8} style={styles.stepBtn}>
+      <Pressable
+        onPress={() => onChange(value + 1)}
+        disabled={!canIncrease}
+        hitSlop={8}
+        style={[styles.stepBtn, !canIncrease && { opacity: 0.35 }]}>
         <Text style={styles.stepTxt}>+</Text>
       </Pressable>
     </View>

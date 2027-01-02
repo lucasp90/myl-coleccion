@@ -13,6 +13,20 @@ export const deckKey = (p) => `${p.edition?.block ?? ''}|${cardKey(p.name)}`;
 /** Edición y número; las de Juego Organizado sin número se distinguen por la frecuencia. */
 export const printingRef = (p) => (p.number ? `${p.edition.title} #${p.number}` : [p.edition.title, p.rarity].filter(Boolean).join(' · '));
 
+/** Copias de la carta que ya lleva el mazo, en cualquier versión: "2 en el mazo (1 de esta versión)". `null` si no está. */
+export function inDeckLabel(p, items) {
+  const key = deckKey(p);
+  let total = 0;
+  let same = 0;
+  for (const i of items) {
+    if (deckKey(i.p) !== key) continue;
+    total += i.quantity;
+    if (i.p.id === p.id) same += i.quantity;
+  }
+  if (!total) return null;
+  return same === total ? `${total} en el mazo` : `${total} en el mazo (${same} de esta versión)`;
+}
+
 export const deckCount = (items) => items.reduce((n, i) => n + i.quantity, 0);
 
 /**

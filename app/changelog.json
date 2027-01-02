@@ -1,5 +1,14 @@
 [
   {
+    "version": "0.36.0",
+    "date": "2027-01-02",
+    "changes": [
+      "Mazos: el buscador muestra cuántas copias de cada carta ya tiene el mazo, en cualquier versión, antes de agregarla.",
+      "Mazos: en el buscador cada carta tiene su −/+ con las copias que ya están en el mazo, en lugar de \"Copias por carta\".",
+      "El botón Listo del buscador ya no queda tapado por la barra de Android."
+    ]
+  },
+  {
     "version": "0.35.0",
     "date": "2027-01-02",
     "changes": [

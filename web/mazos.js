@@ -3,7 +3,7 @@ import { cardImage, loadCatalog } from './catalog.js';
 import { createData } from './shared/data.js';
 import {
   DECK_SIZE, costCurve, deckCount, deckCover, deckKey, deckMissing, deckStatus, deckText, groupByType, parseDeckList,
-  printingRef, searchPrintings, statusLabel, typeCounts,
+  inDeckLabel, printingRef, searchPrintings, statusLabel, typeCounts,
 } from './deck.js';
 import {
   basicGoldsInDeck, copiesLeft, defaultDeckName, errorsForItem, filterPoolPrintings, legalPoolPrintings, maxCopiesForCard,
@@ -585,8 +585,22 @@ function renderResults(resetLimit = false) {
     const add = document.createElement('button');
     add.textContent = inDeck.has(p.id) ? `+ (${inDeck.get(p.id)})` : '+';
     add.onclick = () => addCopies([{ p, quantity: 1 }]);
+    const after = [add];
+    if (inDeck.has(p.id)) {
+      const minus = document.createElement('button');
+      minus.textContent = '−';
+      minus.title = 'Sacar una copia';
+      minus.onclick = () => apply([{ p, quantity: inDeck.get(p.id) - 1 }]);
+      after.unshift(minus);
+    }
     const li = document.createElement('li');
     const info = [ownedLabel(p)];
+    const inDeckTxt = inDeckLabel(p, state.items);
+    if (inDeckTxt) {
+      const span = document.createElement('span');
+      span.textContent = inDeckTxt;
+      info.push(span);
+    }
     if (format && copiesLeft(p, state.items, format, banlist, race) <= 0) {
       add.disabled = true;
       li.className = 'maxed';
@@ -594,7 +608,7 @@ function renderResults(resetLimit = false) {
       max.textContent = `Ya tiene el máximo (${maxCopiesForCard(p, format, banlist, race)}) en el mazo`;
       info.push(max);
     }
-    li.append(row(p, { info, after: [add] }));
+    li.append(row(p, { info, after }));
     return li;
   });
   if (legalOnly && allFound.length > found.length) {

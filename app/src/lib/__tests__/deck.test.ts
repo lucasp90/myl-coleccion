@@ -6,6 +6,7 @@ import {
   deckStatus,
   deckText,
   groupByType,
+  inDeckLabel,
   parseDeckList,
   statusLabel,
   typeCounts,
@@ -184,5 +185,23 @@ describe('costCurve / typeCounts / deckCover', () => {
     expect(deckCover(aliado.id, items)).toBe(aliado);
     expect(deckCover(999999, items)).toBeNull();
     expect(deckCover(null, items)).toBeNull();
+  });
+});
+
+describe('inDeckLabel', () => {
+  it('cuenta las copias en el mazo de cualquier versión y separa las de esta', () => {
+    const original = card({});
+    const reprint = card({ editionTitle: 'Leyendas PB 4.0' });
+    const otherBlock = card({ block: 'PE' });
+    expect(inDeckLabel(original, [])).toBeNull();
+    expect(inDeckLabel(original, [{ printing: original, quantity: 2 }])).toBe('2 en el mazo');
+    expect(inDeckLabel(reprint, [{ printing: original, quantity: 2 }])).toBe('2 en el mazo (0 de esta versión)');
+    expect(
+      inDeckLabel(original, [
+        { printing: original, quantity: 1 },
+        { printing: reprint, quantity: 2 },
+      ]),
+    ).toBe('3 en el mazo (1 de esta versión)');
+    expect(inDeckLabel(otherBlock, [{ printing: original, quantity: 2 }])).toBeNull();
   });
 });
