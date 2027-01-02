@@ -3,7 +3,7 @@ import { describe, it } from 'node:test';
 
 import { expandCatalog } from '../catalog.js';
 import {
-  basicGoldsInDeck, defaultDeckName, errorsForItem, filterPoolPrintings, isPrintingLegalInFormat,
+  basicGoldsInDeck, copiesLeft, defaultDeckName, errorsForItem, filterPoolPrintings, isPrintingLegalInFormat,
   legalPoolPrintings, maxCopiesForCard, nextFormatPatch, raceMatches, shortFormatName, validateDeck,
 } from '../deckFormat.js';
 
@@ -194,5 +194,20 @@ describe('web/deckFormat', () => {
     const v20 = card({ name: 'Alejo', edition: { id: 20, title: 'Leyendas 2.0', block: 'PB' }, number: '005' });
     const cruzadas = card({ name: 'Alejo', edition: { id: 21, title: 'Cruzadas', block: 'PB' }, number: '020' });
     assert.deepEqual(filterPoolPrintings([v20, cruzadas], { query: 'Alejo 2.0' }).map((p) => p.id), [v20.id]);
+  });
+});
+
+describe('copiesLeft', () => {
+  it('agota todas las impresiones de una carta limitada por banlist (Jeroglíficos a 1)', () => {
+    const banlist = { ...pbBanlist, limits: { ...pbBanlist.limits, 'PB|jeroglificos': 1 } };
+    const ra = card({ name: 'Jeroglíficos', type: 'Oro', race: '', saga: 'Dominios de Ra' });
+    const reprint = card({ name: 'Jeroglíficos', type: 'Oro', race: '', saga: 'Dominios de Ra', number: '7' });
+    assert.equal(copiesLeft(reprint, [], pbEdicion, banlist, 'Faraón'), 1);
+    assert.equal(copiesLeft(reprint, [{ p: ra, quantity: 1 }], pbEdicion, banlist, 'Faraón'), 0);
+    const lancelot = card();
+    assert.equal(copiesLeft(lancelot, [{ p: card(), quantity: 2 }], pbEdicion, banlist, 'Caballero'), 1);
+    assert.equal(copiesLeft(lancelot, [{ p: lancelot, quantity: 4 }], pbEdicion, banlist, 'Caballero'), 0);
+    const gold = card({ name: 'Oro', type: 'Oro', race: '', basicGold: true });
+    assert.equal(copiesLeft(gold, [{ p: gold, quantity: 20 }], pbEdicion, banlist, 'Caballero'), Infinity);
   });
 });

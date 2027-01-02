@@ -88,6 +88,19 @@ export function maxCopiesForCard(
   return Math.min(baseLimit, uniqueCap, banLimit ?? Infinity);
 }
 
+/** Copias que todavía se pueden sumar de una carta, contando todas sus impresiones ya incluidas en el mazo. */
+export function copiesLeft(
+  printing: Printing,
+  items: DeckItem[],
+  format: Format,
+  banlist: Banlist | undefined,
+  deckRace: string | null,
+): number {
+  const key = deckKey(printing);
+  const used = items.reduce((n, i) => (deckKey(i.printing) === key ? n + i.quantity : n), 0);
+  return Math.max(0, maxCopiesForCard(printing, format, banlist, deckRace) - used);
+}
+
 function isInEditionPool(
   printing: Printing,
   format: Format,

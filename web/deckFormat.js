@@ -37,6 +37,13 @@ export function maxCopiesForCard(p, format, banlist, deckRace) {
   return Math.min(baseLimit, uniqueCap, banLimit ?? Infinity);
 }
 
+/** Copias que todavía se pueden sumar de una carta, contando todas sus impresiones ya incluidas en el mazo. */
+export function copiesLeft(p, items, format, banlist, deckRace) {
+  const key = deckKey(p);
+  const used = items.reduce((n, i) => (deckKey(i.p) === key ? n + i.quantity : n), 0);
+  return Math.max(0, maxCopiesForCard(p, format, banlist, deckRace) - used);
+}
+
 function isInEditionPool(p, format, banlist, deckRace, rules) {
   if (p.basicGold) return true;
   const key = deckKey(p);

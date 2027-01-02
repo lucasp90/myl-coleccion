@@ -7,6 +7,7 @@ import { CardRow, Stepper } from './CardRow';
 
 type Added = { id: number; label: string; status: 'saving' | 'ok' | 'error' };
 
+/** `max: 0` deja la opción grisada y sin poder elegirse (p. ej. ya está el máximo de copias en el mazo). */
 export type PickerOption = { printing: Printing; subtitle?: string; max?: number };
 
 type Props = {
@@ -102,7 +103,15 @@ export function CardPicker({ title, placeholder, search, header, autoFocus = tru
                 <Text style={styles.empty}>Sin resultados.</Text>
               )
             }
-            renderItem={({ item }) => <CardRow printing={item.printing} onPress={() => pick(item)} subtitle={item.subtitle} />}
+            renderItem={({ item }) =>
+              item.max === 0 ? (
+                <View style={styles.maxed}>
+                  <CardRow printing={item.printing} subtitle={item.subtitle} />
+                </View>
+              ) : (
+                <CardRow printing={item.printing} onPress={() => pick(item)} subtitle={item.subtitle} />
+              )
+            }
           />
           <Pressable style={styles.close} onPress={onClose} disabled={pending > 0}>
             <Text style={[styles.closeTxt, pending > 0 && { color: colors.muted }]}>
@@ -135,6 +144,7 @@ const styles = StyleSheet.create({
   saving: { color: colors.muted },
   ok: { color: colors.ok },
   error: { color: colors.danger },
+  maxed: { opacity: 0.4 },
   empty: { color: colors.muted, textAlign: 'center', marginTop: 16 },
   close: { alignSelf: 'center', paddingVertical: 10, paddingHorizontal: 24 },
   closeTxt: { color: colors.accent, fontSize: 16, fontWeight: '700' },
