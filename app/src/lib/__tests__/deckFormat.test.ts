@@ -427,4 +427,19 @@ describe('validateDeck', () => {
     const gold = card({ name: 'Oro', type: 'Oro', race: '', basicGold: true });
     expect(copiesLeft(gold, [{ printing: gold, quantity: 20 }], pbEdicion, banlist, 'Caballero')).toBe(Infinity);
   });
+
+  it('copiesLeft usa el mismo criterio que validateDeck: Carta Única, Oros ilimitados e impresiones prohibidas', () => {
+    const unique = card({ name: 'Excalibur', type: 'Arma', race: '', unique: true });
+    const reprint = card({ name: 'Excalibur', type: 'Arma', race: '' });
+    expect(copiesLeft(reprint, [{ printing: unique, quantity: 1 }], pbEdicion, pbBanlist, 'Caballero')).toBe(0);
+
+    const basic = card({ name: 'Oro', type: 'Oro', race: '', basicGold: true });
+    const withAbility = card({ name: 'Oro', type: 'Oro', race: '' });
+    expect(copiesLeft(withAbility, [{ printing: basic, quantity: 10 }], pbEdicion, pbBanlist, 'Caballero')).toBe(3);
+
+    const banned = card({ name: 'Percival' });
+    const legal = card({ name: 'Percival' });
+    const banlist = { ...pbBanlist, bannedPrintings: [banned.id] } as Banlist;
+    expect(copiesLeft(legal, [{ printing: banned, quantity: 3 }], pbEdicion, banlist, 'Caballero')).toBe(3);
+  });
 });

@@ -97,8 +97,20 @@ export function copiesLeft(
   deckRace: string | null,
 ): number {
   const key = deckKey(printing);
-  const used = items.reduce((n, i) => (deckKey(i.printing) === key ? n + i.quantity : n), 0);
-  return Math.max(0, maxCopiesForCard(printing, format, banlist, deckRace) - used);
+  let limit = maxCopiesForCard(printing, format, banlist, deckRace);
+  if (printing.basicGold && limit === Infinity) return Infinity;
+  let used = 0;
+  // Mismo criterio que validateDeck: no cuentan Fichas, impresiones prohibidas ni Oros sin habilidad ilimitados.
+  for (const i of items) {
+    const p = i.printing;
+    if (i.quantity <= 0 || deckKey(p) !== key || p.rarity === 'Ficha') continue;
+    if (banlist?.bannedPrintings?.includes(p.id)) continue;
+    const itemLimit = maxCopiesForCard(p, format, banlist, deckRace);
+    if (p.basicGold && itemLimit === Infinity) continue;
+    used += i.quantity;
+    limit = Math.min(limit, itemLimit);
+  }
+  return Math.max(0, limit - used);
 }
 
 function isInEditionPool(
