@@ -116,6 +116,8 @@ export default function DeckScreen() {
       setFormatId(null);
       setRace(null);
       setInitialGoldId(null);
+      setPoolType(null);
+      setOwnedOnly(false);
       setReady(false);
     }
     setLoading(true);

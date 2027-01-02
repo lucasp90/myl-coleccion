@@ -301,8 +301,14 @@ function openDeck(id) {
   $('#deck-name').value = d.name;
   $('#search').value = '';
   $('#paste').value = '';
+  $('#legal-only').checked = true;
+  $('#pool-type').value = '';
+  $('#pool-owned').checked = false;
+  document.querySelectorAll('[data-add]').forEach((x) => x.classList.toggle('active', x.dataset.add === 'search'));
+  $('#add-search').hidden = false;
+  $('#add-paste').hidden = true;
   updatePaste();
-  renderResults();
+  renderResults(true);
   renderDeck();
   show('deck');
   history.replaceState(null, '', `?mazo=${id}`);
